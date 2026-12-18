@@ -1,0 +1,2 @@
+policy_id,policyholder_id,product_code,broker_id,currency_code,status,inception_date,updated_at
+POL004,PH004,CA,BR002,USD,active,2024-09-01,2024-09-01

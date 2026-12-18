@@ -1,0 +1,69 @@
+# Model prices in USD per 1M tokens. This is the only place FlowSmith keeps prices.
+# Checked 2026-12-17. Prices change; re-check the provider pages before quoting a cost.
+#
+#   input        uncached prompt tokens
+#   output       completion tokens (reasoning tokens are billed as output)
+#   cache_read   prompt tokens served from the provider's prompt cache
+#   cache_write  prompt tokens written to the cache (Anthropic charges 1.25x input
+#                for the 5-minute TTL; OpenAI does not charge a write premium)
+#
+# Source: Anthropic model pricing table (2026-11-03 snapshot).
+# Values marked "estimate" were not on an official page when this file was written.
+
+[default]
+# Used for a model that is not listed below. FlowSmith prints a warning when it applies.
+input = 1.0
+output = 3.0
+cache_read = 1.0
+cache_write = 1.0
+
+[models.mock]
+input = 0.0
+output = 0.0
+cache_read = 0.0
+cache_write = 0.0
+
+# --- Anthropic ---------------------------------------------------------
+[models."claude-opus-5-5"]
+input = 4.0
+output = 20.0
+cache_read = 0.20
+cache_write = 5.0
+
+[models."claude-sonnet-5-5"]
+input = 2.0
+output = 10.0
+cache_read = 0.10
+cache_write = 2.50
+
+[models."claude-haiku-5-5"]
+# Prompts up to 100k tokens. cache_read and cache_write are estimates (0.1x and 1.25x input).
+input = 0.10
+output = 0.50
+cache_read = 0.01
+cache_write = 0.125
+
+[models."claude-fable-5-2"]
+input = 8.0
+output = 40.0
+cache_read = 0.20
+cache_write = 10.0
+
+[models."claude-sonnet-4-5"]
+input = 3.0
+output = 15.0
+cache_read = 0.30
+cache_write = 3.75
+
+# --- OpenAI ------------------------------------------------------------
+[models."gpt-4o-mini"]
+input = 0.15
+output = 0.60
+cache_read = 0.075
+cache_write = 0.15
+
+[models."gpt-4o"]
+input = 2.50
+output = 10.0
+cache_read = 1.25
+cache_write = 2.50

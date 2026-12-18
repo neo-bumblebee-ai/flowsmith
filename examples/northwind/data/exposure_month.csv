@@ -1,0 +1,5 @@
+month_end,policyholder_id,buyer_id,policy_id,approved_limit,utilized_amount,currency_code,over_limit_flag
+2024-08-31,PH001,BY001,POL001,150000,90000,USD,false
+2024-08-31,PH002,BY002,POL002,80000,20000,EUR,false
+2024-08-31,PH003,BY003,POL003,50000,60000,EUR,false
+2024-09-30,PH002,BY002,POL002,80000,90000,EUR,true

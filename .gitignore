@@ -1,0 +1,14 @@
+.env
+requirements-audit.txt
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+runs/
+docs/eval-results-*.json
+*.duckdb
+.DS_Store
+.flowsmith-cache/

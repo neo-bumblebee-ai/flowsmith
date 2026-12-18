@@ -1,0 +1,36 @@
+# Optional local profile. Not the default.
+# uv run flowsmith eval --all --live --profile ollama
+# Riya, Ava, Tess, Dex, and Leo use Ollama. Dev stays on Claude unless you override it.
+
+[ollama]
+host = "http://localhost:11434/v1"
+
+[models]
+request_timeout_s = 600
+num_ctx = 16384
+keep_alive = "30m"
+anthropic_request_timeout_s = 900
+
+[roles.riya]
+provider = "ollama"
+model = "qwen2.5-coder:14b"
+
+[roles.ava]
+provider = "ollama"
+model = "qwen2.5-coder:14b"
+
+[roles.tess]
+provider = "ollama"
+model = "qwen2.5-coder:14b"
+
+[roles.dev]
+provider = "claude-code"
+model = "claude-opus-5-5"
+
+[roles.dex]
+provider = "ollama"
+model = "qwen2.5-coder:14b"
+
+[roles.leo]
+provider = "ollama"
+model = "qwen2.5-coder:14b"

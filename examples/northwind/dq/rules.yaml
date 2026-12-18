@@ -1,0 +1,199 @@
+# Declarative data-quality rules for the Northwind Assurance warehouse.
+# The runner treats "block" as a failed batch step and "warn" as a recorded exception.
+as_of: "2024-12-31"
+tables:
+  fact_premium:
+    grain: [premium_id]
+    rules:
+      - id: premium_id_not_null
+        type: not_null
+        column: premium_id
+        severity: block
+      - id: premium_written_non_negative
+        type: range
+        column: written_amount
+        min: 0
+        severity: block
+      - id: premium_earned_non_negative
+        type: range
+        column: earned_amount
+        min: 0
+        severity: block
+      - id: premium_policy_fk
+        type: foreign_key
+        column: policy_sk
+        ref_table: dim_policy
+        ref_column: policy_sk
+        severity: block
+      - id: premium_currency_fk
+        type: foreign_key
+        column: currency_code
+        ref_table: dim_currency
+        ref_column: currency_code
+        severity: block
+      - id: premium_freshness
+        type: freshness
+        column: posted_at
+        max_age_days: 400
+        severity: warn
+  fact_claim:
+    grain: [claim_txn_id]
+    rules:
+      - id: claim_txn_not_null
+        type: not_null
+        column: claim_txn_id
+        severity: block
+      - id: claim_type_allowed
+        type: allowed_values
+        column: txn_type
+        values: [reported, paid, reserve, closed]
+        severity: block
+      - id: claim_policy_fk
+        type: foreign_key
+        column: policy_sk
+        ref_table: dim_policy
+        ref_column: policy_sk
+        severity: block
+  fact_credit_decision:
+    grain: [decision_id]
+    rules:
+      - id: decision_type_allowed
+        type: allowed_values
+        column: decision_type
+        values: [new, increase, reduce, cancel]
+        severity: block
+      - id: decision_buyer_fk
+        type: foreign_key
+        column: buyer_sk
+        ref_table: dim_buyer
+        ref_column: buyer_sk
+        severity: block
+      - id: decision_amounts_non_negative
+        type: range
+        column: approved_amount
+        min: 0
+        severity: block
+  fact_credit_exposure_month:
+    grain: [month_end, policyholder_id, buyer_id]
+    rules:
+      - id: exposure_within_limit
+        type: compare
+        left: utilized_amount
+        op: "<="
+        right: approved_limit
+        unless: over_limit_flag
+        severity: block
+      - id: exposure_over_limit_flagged
+        type: compare
+        left: utilized_amount
+        op: "<="
+        right: approved_limit
+        severity: warn
+      - id: exposure_buyer_fk
+        type: foreign_key
+        column: buyer_sk
+        ref_table: dim_buyer
+        ref_column: buyer_sk
+        severity: block
+  fact_policy_exposure_month:
+    grain: [month_end, policy_id]
+    rules:
+      - id: policy_exposure_written_non_negative
+        type: range
+        column: written_amount
+        min: 0
+        severity: block
+  fact_claim_lifecycle:
+    grain: [claim_id]
+    rules:
+      - id: lifecycle_paid_non_negative
+        type: range
+        column: total_paid
+        min: 0
+        severity: block
+  mart_loss_ratio:
+    grain: [policy_id]
+    rules:
+      - id: loss_ratio_non_negative
+        type: range
+        column: loss_ratio
+        min: 0
+        severity: block
+      - id: loss_ratio_sanity
+        type: range
+        column: loss_ratio
+        max: 1.5
+        severity: warn
+  dim_policyholder:
+    rules:
+      - id: policyholder_no_overlap
+        type: scd2_overlap
+        key: policyholder_id
+        severity: block
+  dim_buyer:
+    rules:
+      - id: buyer_no_overlap
+        type: scd2_overlap
+        key: buyer_id
+        severity: block
+  dim_policy:
+    rules:
+      - id: policy_no_overlap
+        type: scd2_overlap
+        key: policy_id
+        severity: block
+  dim_credit_limit:
+    rules:
+      - id: credit_limit_no_overlap
+        type: scd2_overlap
+        key: limit_id
+        severity: block
+events:
+  credit_decision:
+    rules:
+      - id: decision_id_not_null
+        type: not_null
+        column: decision_id
+        severity: block
+      - id: stream_decision_type
+        type: allowed_values
+        column: decision_type
+        values: [new, increase, reduce, cancel]
+        severity: block
+  exposure:
+    rules:
+      - id: exposure_buyer_present
+        type: not_null
+        column: buyer_id
+        severity: block
+      - id: exposure_within_limit
+        type: compare
+        left: utilized_amount
+        op: "<="
+        right: approved_limit
+        unless: over_limit_flag
+        severity: block
+  claim_notification:
+    rules:
+      - id: claim_id_not_null
+        type: not_null
+        column: claim_id
+        severity: block
+  premium_posting:
+    rules:
+      - id: stream_premium_non_negative
+        type: range
+        column: written_amount
+        min: 0
+        severity: block
+  risk_grade_change:
+    rules:
+      - id: grade_buyer_present
+        type: not_null
+        column: buyer_id
+        severity: block
+      - id: grade_allowed
+        type: allowed_values
+        column: risk_grade
+        values: [A, BBB, BB, B, CCC]
+        severity: block

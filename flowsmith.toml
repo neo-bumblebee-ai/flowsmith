@@ -1,0 +1,60 @@
+# Per-role models for `flowsmith eval --live` and `flowsmith autopilot`.
+# Every role calls Claude (claude-opus-5-5) through the signed-in `claude` CLI
+# (provider "claude-code"): no API key needed. Use provider "anthropic" to call the
+# Messages API directly with ANTHROPIC_API_KEY. Prices live in src/flowsmith/pricing.toml.
+# Override Dev with --dev-model.
+# The optional Ollama profile is flowsmith.ollama.toml:
+#   uv run flowsmith eval --all --live --profile ollama
+# Set roles.dev.skill to "dev_build", or set Dev's provider to ollama,
+# to inject the dev_build playbook and the validate-before-write loop.
+
+[ollama]
+host = "http://localhost:11434/v1"
+
+# request_timeout_s, num_ctx, and keep_alive apply only when a role's provider is ollama.
+# num_ctx 16384 fits qwen2.5-coder:14b on a 24GB machine.
+# anthropic_request_timeout_s bounds each claude-code or anthropic call.
+[models]
+request_timeout_s = 600
+num_ctx = 16384
+keep_alive = "30m"
+anthropic_request_timeout_s = 900
+
+[roles.riya]
+provider = "claude-code"
+model = "claude-opus-5-5"
+
+[roles.ava]
+provider = "claude-code"
+model = "claude-opus-5-5"
+
+[roles.tess]
+provider = "claude-code"
+model = "claude-opus-5-5"
+
+[roles.dev]
+provider = "claude-code"
+model = "claude-opus-5-5"
+
+[roles.dex]
+provider = "claude-code"
+model = "claude-opus-5-5"
+
+[roles.leo]
+provider = "claude-code"
+model = "claude-opus-5-5"
+
+[budget]
+build_token_budget = 100000
+plan_token_budget = 200000
+
+[autopilot]
+max_iterations_per_stage = 3
+plan_max_rounds = 3
+max_iterations_per_spec = 12
+max_cost_usd_per_run = 2.0
+max_cost_usd_per_spec = 1.0
+max_tokens = 40000
+plan_token_budget = 200000
+timeout_s = 3600
+max_identical_failures = 2

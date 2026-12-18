@@ -1,0 +1,63 @@
+[project]
+name = "flowsmith"
+version = "0.1.0"
+description = "An agent harness that turns data-engineering specs into tested, reviewed pipelines and warehouse code."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Jignesh Patel" }]
+keywords = ["agents", "data-engineering", "mcp", "guardrails", "warehouse"]
+dependencies = [
+    "anthropic>=2.22",
+    "duckdb>=1.1",
+    "mcp>=2,<3",
+    "pydantic>=2.6",
+    "pytest>=8",
+    "pyyaml>=6",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+stream = ["confluent-kafka>=2.6", "psycopg[binary]>=3.2"]
+
+[project.scripts]
+flowsmith = "flowsmith.cli:app"
+fs = "flowsmith.cli:app"
+
+[dependency-groups]
+dev = ["ruff>=0.8"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/flowsmith"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src" = ""
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/flowsmith/skills/playbooks/dev_build.md" = "flowsmith/skills/playbooks/dev_build.md"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+src = ["src", "tests", "examples", "deploy"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Typer documents options as function-call defaults.
+"src/flowsmith/cli.py" = ["B008"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "examples/northwind/tests"]
+addopts = "-q"

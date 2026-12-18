@@ -1,0 +1,4 @@
+premium_id,policy_id,posted_at,written_amount,earned_amount,currency_code
+PRM005,POL999,2024-05-01,1000,0,USD
+PRM006,POL002,2024-05-02,-50,0,EUR
+PRM007,POL003,2024-05-03,900,100,EUR

@@ -1,1 +1,261 @@
-# software-factory
+# FlowSmith
+
+FlowSmith is an agent harness that turns a data-engineering spec into a tested, reviewed pipeline and the warehouse code behind it.
+
+Six named agents share one bounded loop: **Riya** (Requirements Analyst), **Ava** (Architect), **Dev** (Developer), **Tess** (Code Reviewer and Tester), **Dex** (Deploy/CI-CD), and **Leo** (Production Launch Lead). Guardrails sit on every file write, every command, and the decision to open a pull request. The reference project is **Northwind Assurance**, a fictional property, casualty, and trade-credit insurer. The specs build one star schema: conformed dimensions (including SCD2 policyholders, buyers, policies, and credit limits), premium and claim facts, credit-decision and exposure snapshots, declarative data-quality rules, restartable batches, and a streaming serving path.
+
+By Jignesh Patel.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  spec[Spec markdown] --> riya[Riya Requirements Analyst]
+  riya --> ava[Ava Architect]
+  ava --> dev[Dev Data Engineer build]
+  dev --> tess[Tess Code Reviewer and Tester]
+  tess -->|test or contract failure| dev
+  tess -->|design defect| ava
+  tess -->|approved| dex[Dex Deploy/CI-CD deploy]
+  dex --> leo[Leo Production Launch Lead]
+  leo --> report[launch_report.md]
+  dex --> gate[Human approval]
+  gate --> pr[Local branch and pr.md]
+  skills[SKILL.md packs] --> riya
+  skills --> ava
+  skills --> dev
+  skills --> tess
+  skills --> dex
+  skills --> leo
+  policy[guardrails.yaml] --> dev
+  policy --> tess
+  policy --> gate
+
+  subgraph batch [Northwind batch warehouse]
+    stage[Staging and schema checks]
+    dims[SCD2 dimensions and credit limits]
+    facts[Premium, claims, snapshots]
+    dq[DQ rules, quarantine, corrections]
+    stage --> dims --> facts --> dq
+  end
+
+  subgraph live [Optional Docker demo]
+    producer[Synthetic producer]
+    redpanda[Redpanda]
+    consumer[Stream consumer]
+    postgres[Postgres serving store]
+    superset[Superset]
+    producer --> redpanda --> consumer --> postgres --> superset
+  end
+
+  pr --> batch
+  facts --> producer
+```
+
+The batch warehouse is what `flowsmith eval` builds and tests. The Docker stack is a separate demo. CI does not start it. Stream tests use an in-memory broker.
+
+## 60-second quickstart
+
+No API key. From a clone of this repo:
+
+```bash
+uv sync
+uv run flowsmith eval
+uv run flowsmith trace show runs/eval/facts_and_late_arrivals
+```
+
+`flowsmith` and `fs` are the same command. The eval writes `runs/eval/pr.md` (status `pending_approval` until you pass `--approve`) and a git branch `flowsmith/northwind` inside `runs/eval/workspace`. Opening a GitHub pull request is `--open-pr` and stays off unless you also pass `--approve` and set `GITHUB_TOKEN` and `GITHUB_REPOSITORY`.
+
+To run the specs yourself, in order, on one workspace:
+
+```bash
+uv run flowsmith run specs/*.md --approve
+```
+
+## Eval results
+
+These numbers are the mock-provider run recorded in [`docs/eval-results.json`](docs/eval-results.json). CI runs `flowsmith eval --check docs/eval-results.json` and fails if they drift. Cost is 0 because the mock provider reports zero cost. A step is one model call or one MCP tool call.
+
+| Spec | Result | Review iterations | Steps | Cost USD |
+| --- | --- | ---: | ---: | ---: |
+| staging_ingest | pass | 1 | 19 | 0 |
+| conformed_dimensions | pass | 1 | 17 | 0 |
+| facts_and_late_arrivals | pass | 2 | 24 | 0 |
+| credit_and_snapshots | pass | 1 | 17 | 0 |
+| data_quality | pass | 1 | 18 | 0 |
+| operate_and_correct | pass | 1 | 19 | 0 |
+| streaming_serving | pass | 1 | 19 | 0 |
+
+Pass rate **7/7**. Review iterations **8** (mean 1.14). Steps **133**. Cost **0 USD**.
+
+`facts_and_late_arrivals` takes two iterations. The first attempt's `WATERMARK_OP` does not match the locked constant, so the interface check sends it back to Dev before pytest. Tess never calls a model unless `--review` is set. The second iteration uses the exclusive watermark and passes.
+
+`flowsmith trace show` prints one line per role. A Ava line looks like `Ava (Architect): contract written, 3 functions, 2 tables, 812 tokens, $0.0011`.
+
+## What the loop does
+
+1. **Riya** writes `requirements.md`: business rules, entities, grain, SCD, data quality, SLAs, acceptance, assumptions, and open questions.
+2. **Ava** reads only `requirements.md` plus its skill, then writes `design.md` and `contract.yaml`. The contract names the modules, public functions, tables, layer flow, restart behavior, and quarantine.
+3. **Dev** reads only that design and contract, plus Tess's last feedback, and the write allowlist. It does not see the spec, the requirements, or test source. A denied write is feedback for the next iteration, not a crash.
+4. **Tess** copies the hidden reference tests, checks that each contract name exists, runs pytest, and runs ruff. Dex does not start until Tess approves. A missing name or a failed test goes back to Dev. A contract that drops a name the spec required goes back to Ava. Both loops stay inside the iteration cap. If the cap is hit, the run stops at Tess.
+5. **Dex** writes `sql/<spec>.sql` and `VERSION` for the local branch. It does not push. `pr.md` is rendered after the sequence. GitHub stays behind `--approve` and `--open-pr`.
+6. **Leo** runs only after that approval. It opens a local DuckDB file under `prod/`, re-reads the synthetic source extract, and writes `launch_report.md` with go or no-go.
+
+Each role's full output is saved under `runs/eval/<spec>/artifacts/`. A live run prints one summary line per role, then `pipeline: complete end-to-end` or `pipeline: stopped at <Role> (<reason>)`.
+
+Failed iterations append a note to the run's `lessons.md`. The next prompt includes that note. FlowSmith does not rewrite `SKILL.md`. That promotion is a person's job. See `skills/lessons.md`.
+
+## Guardrails
+
+| Guardrail | What it stops | Where it is configured |
+| --- | --- | --- |
+| Path allowlist | Writes outside the workspace, `..`, and paths outside `guardrails.yaml` globs | `guardrails.yaml` |
+| Command allowlist | Anything other than `python -m pytest` or `python -m ruff` with safe arguments | `guardrails.yaml` |
+| Secret scan | Configured patterns in a file before it is written | `guardrails.yaml` |
+| Max diff size | A run whose new bytes exceed the cap | `guardrails.yaml` |
+| Human approval | `--open-pr` without `--approve` | `require_human_approval` |
+| Tests required | Ending the loop, or accepting a review, when pytest failed | enforced in the loop |
+
+Every firing decision is a JSON line on stderr and a `guardrail` event in the trace, with the reason and a redacted match. Details: [docs/GUARDRAILS.md](docs/GUARDRAILS.md).
+
+## Northwind Assurance
+
+The warehouse in `examples/northwind` is the reference build.
+
+- **Dimensions.** Date, country, currency, product, broker. SCD2 for policyholder, buyer (country, industry, risk grade), policy, and credit limit.
+- **Facts.** Premium transactions and claim movements with surrogate lookups. Credit-limit decisions (new, increase, reduce, cancel). Monthly credit exposure (approved limit, utilized exposure, utilization, over-limit flag). Periodic policy exposure. Accumulating claim lifecycle. A loss-ratio mart.
+- **Quality.** Declarative YAML rules, block versus warn, a `dq_result` table, quarantine, an outbox feedback file, and email/webhook notifiers that record a payload and do not send. Corrections re-validate, load, and write an audit row. See [docs/DATA_QUALITY.md](docs/DATA_QUALITY.md).
+- **Streaming.** An in-memory broker in tests. Optional Redpanda, Postgres, and Superset via `make demo`.
+
+All names and rows are synthetic. Northwind Assurance is fictional.
+
+## Docker demo
+
+```bash
+cp .env.example .env
+# edit .env; the placeholders are local-demo values, not credentials
+make demo
+uv run python deploy/superset/bootstrap.py
+```
+
+`make demo` binds Redpanda, Postgres, and Superset to `127.0.0.1` and starts a producer and a consumer. Superset's secret key comes from `SUPERSET_SECRET_KEY`. This path is not part of CI.
+
+Offline checks stay `uv run pytest` and `uv run flowsmith eval`.
+
+## Live evals
+
+`flowsmith eval` with the mock provider replays the reference files for every role. That is what CI runs. A non-mock provider calls each role. Riya, Ava, and Leo are single calls with small output caps. Dev writes the modules. Dev sees the full source of the seeded prior modules and this spec's tests. Tess does not call a model: the verdict comes from the contract check, pytest, and ruff, and Dev's feedback is built from the pytest output (failing test ids, the failing line, `E` lines, capped near 4k characters). Tess checks the contract names before pytest, so a missing `connect` comes back as an import error without spending a test run. `--review` adds an LLM review on a green build; its notes are advisory and cannot block.
+
+Ava's user message is `requirements.md`. Dev's system prompt is the role skill plus `contract.yaml`, and that prefix stays the same across retries. The user message is the design plus Tess's feedback. Cached prompt tokens are stored when the API reports them. The USD figure is an estimate priced from `src/flowsmith/pricing.toml`, the only place prices live, including cache-read and cache-write rates. Ollama costs 0.
+
+On a retry, Dev sends search/replace edits against its current files instead of rewriting them. If an edit does not apply, none are kept and Dev is asked once for full files. A Dev reply cut off at the output limit is not written; the cut-off file is sent back instead of landing as a SyntaxError.
+
+Live defaults, overridable with flags: 16384 completion tokens for a Dev call (`--max-output-tokens`), 100000 build tokens per spec (`[budget] build_token_budget` or `--budget-tokens`; cache reads do not count, uncached input and output do), 200000 plan tokens per spec, 3 Dev attempts per spec (`--max-dev-attempts`), 3 USD per spec at list prices (`--max-cost-usd`). A spec stops early with `repeated_failure` when two Dev attempts in a row fail the same tests with the same first assertion. Every role uses `claude-opus-5-5` through the signed-in `claude` CLI (provider `claude-code`: `claude -p` with no tools, no MCP servers, no settings, and a replaced system prompt; no API key). Each call has a 900s timeout. `--provider anthropic` calls the Messages API directly instead, with `ANTHROPIC_API_KEY` and prompt caching on the stable system prefix. At most 3 Dev calls run at once. `--dev-model` overrides Dev without editing the config. Plan review does not spend the build budget. Hitting a cap stops the spec with a budget stop reason before the next model call; a reply that crossed the cap is still written and tested.
+
+```bash
+# estimate the first Dev call; no API request
+uv run flowsmith eval --provider claude-code --spec staging_ingest --dry-run
+
+# all seven specs at once on Claude through the claude CLI, with hidden-test grades
+uv run flowsmith eval --all --live --jobs 7 --grade
+
+# only the specs that failed in the latest runs/eval results file
+uv run flowsmith eval --failed --live --jobs 7 --grade
+
+# or name them
+uv run flowsmith eval --only data_quality,streaming_serving --live --jobs 7 --grade
+
+# one spec
+uv run flowsmith eval --spec staging_ingest --live
+
+# swap Dev's model without a commit
+uv run flowsmith eval --all --live --jobs 7 --grade --dev-model claude-sonnet-5-5
+
+# compare two results files: pass rate and cost per spec, side by side
+uv run flowsmith compare docs/eval-results-claude-code-claude-opus-5-5.json docs/eval-results-<other>.json
+
+# a passing live spec is cached by spec, tests, harness, and models; --force reruns it
+uv run flowsmith eval --all --live --jobs 7 --grade --force
+
+# optional local Ollama profile. Dev stays on Claude.
+uv run flowsmith eval --spec staging_ingest --live --profile ollama
+
+# one role can be overridden without changing the others
+uv run flowsmith eval --spec staging_ingest --live --role-provider tess=ollama --role-model tess=qwen2.5-coder:14b
+
+# local Ollama. No key. Host and model are flags.
+uv run flowsmith eval --provider ollama --model llama3.2 --spec staging_ingest
+
+# Move one role to Ollama. The others stay on Claude.
+uv run flowsmith eval --spec staging_ingest --live --role-provider dev=ollama
+
+# Grade any Dev output. Each failure is printed, and grade.txt is saved in the artifacts directory.
+uv run flowsmith grade --spec staging_ingest --artifacts runs/eval/staging_ingest/artifacts/dev
+```
+
+## Autopilot
+
+`flowsmith autopilot` runs the queue with no person between stages. The default queue is all seven specs and the default provider is mock. `--resume` continues from the last checkpointed stage and does not repeat that stage's model call. A hard stop writes `runs/autopilot/status.json` and `runs/autopilot/ALERT.md` and exits non-zero. It does not send mail or chat, and it does not push, open a pull request, or merge. `--open-pr` stays on `flowsmith run`.
+
+```bash
+uv run flowsmith autopilot
+uv run flowsmith autopilot --spec staging_ingest
+uv run flowsmith autopilot --resume
+```
+
+```mermaid
+flowchart TD
+  queue[Spec queue] --> riya[Riya]
+  riya --> ava[Ava]
+  ava --> contract[Contract check]
+  contract -->|gap| ava
+  contract --> dev[Dev]
+  dev --> tess[Tess]
+  tess -->|soft failure| dev
+  tess --> dex[Dex]
+  dex --> leo[Leo]
+  leo --> next[Next spec]
+  tess -->|hard failure| alert[status.json and ALERT.md]
+  dev -->|ceiling, timeout, or stuck| alert
+```
+
+Policies in `flowsmith.toml` under `[autopilot]`: max iterations per stage, max iterations per spec, cost ceiling per run, cost ceiling per spec, token ceiling, wall-clock timeout, and max consecutive identical failures.
+
+When a live run finishes, it overwrites `docs/eval-results-<provider>-<model>.json` with pass/fail, review iterations, steps, tokens in and out, cached tokens, cost, wall time, and the role it stopped at. A crash does not replace that file and exits non-zero with `Live eval failed:`. The file is gitignored. This repository does not contain a measured live score.
+
+Set `ANTHROPIC_MODEL` or pass `--model` to change the Claude model. Set `OLLAMA_HOST` (default `http://localhost:11434`) or `--ollama-host`, and `OLLAMA_MODEL` or `--model`, for Ollama. `FLOWSITH_LIVE=1` is the opt-in for an optional test that would call a live model; CI does not set it.
+
+## Design decisions
+
+- **Mock is the default.** CI never calls a model. `--provider claude-code`, `anthropic`, `ollama`, or `openai` calls all six roles. `claude-code` runs the signed-in `claude` CLI and needs no key. `anthropic` needs `ANTHROPIC_API_KEY` and uses the Messages API with prompt caching on the stable system prefix. Ollama needs no key. The mock still replays the reference files, including one deliberate first-iteration bug.
+- **The harness owns the tool sequence.** Each role has a skill pack, a prompt, and an artifact. The model does not choose arbitrary tools.
+- **Full-file writes first, edits on retries.** Dev's first attempt writes whole files. Retries send search/replace edits that are applied all-or-nothing, then written through the same allowlist.
+- **Lessons are notes.** Appending a failure to a markdown file is not training.
+- **Agents cannot push.** `git push` and the GitHub API sit behind `--open-pr`, after tests and the approval gate. The token is not written into the trace.
+- **One sequence, one warehouse.** Specs run in filename order on one workspace. A later spec sees the modules the earlier specs wrote.
+- **Stream tests do not need Docker.** Kafka and Postgres are optional imports used by `make demo`.
+
+## Roadmap
+
+1. Measure a live coder on one Northwind spec and check that score in only after it is real. The command exists; no live score is stored here. The mock eval stays the regression.
+2. Let Dev emit tool calls instead of the fixed role sequence.
+3. Switch warehouse edits from full-file writes to reviewed diffs.
+4. Add a testcontainers job for Redpanda and Postgres so the stream path is not only the in-memory broker.
+5. Execute the Superset bootstrap in that job and fail if the Credit Risk Live dashboard does not load.
+6. Schedule independent specs together when the dependency graph allows it.
+7. Cluster repeated `lessons.md` notes and turn the stable ones into skill packs by hand, then by a reviewed change.
+8. Publish the harness, the warehouse, and the demo stack as separate milestones once each one stays green on its own.
+
+## Security
+
+No secrets belong in this repo. `.env` is gitignored. `.env.example` has placeholders only. CI runs gitleaks, TruffleHog, detect-secrets, and pip-audit with `contents: read`. Third-party actions are pinned to commit SHAs. Pre-commit runs ruff, gitleaks, detect-secrets, and the usual file checks. See [SECURITY.md](SECURITY.md).
+
+## Docs
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- [docs/GUARDRAILS.md](docs/GUARDRAILS.md)
+- [docs/DATA_QUALITY.md](docs/DATA_QUALITY.md)
+
+## License
+
+MIT. See [LICENSE](LICENSE).

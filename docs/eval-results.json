@@ -1,0 +1,68 @@
+{
+  "provider": "mock",
+  "pass_count": 7,
+  "spec_count": 7,
+  "pass_rate": "7/7",
+  "total_iterations": 8,
+  "mean_iterations": 1.14,
+  "total_steps": 133,
+  "total_cost_usd": 0.0,
+  "specs": [
+    {
+      "id": "staging_ingest",
+      "passed": true,
+      "iterations": 1,
+      "steps": 19,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    },
+    {
+      "id": "conformed_dimensions",
+      "passed": true,
+      "iterations": 1,
+      "steps": 17,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    },
+    {
+      "id": "facts_and_late_arrivals",
+      "passed": true,
+      "iterations": 2,
+      "steps": 24,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    },
+    {
+      "id": "credit_and_snapshots",
+      "passed": true,
+      "iterations": 1,
+      "steps": 17,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    },
+    {
+      "id": "data_quality",
+      "passed": true,
+      "iterations": 1,
+      "steps": 18,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    },
+    {
+      "id": "operate_and_correct",
+      "passed": true,
+      "iterations": 1,
+      "steps": 19,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    },
+    {
+      "id": "streaming_serving",
+      "passed": true,
+      "iterations": 1,
+      "steps": 19,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    }
+  ]
+}

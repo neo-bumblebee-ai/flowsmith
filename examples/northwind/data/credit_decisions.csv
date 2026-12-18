@@ -1,0 +1,5 @@
+decision_id,buyer_id,policyholder_id,requested_amount,approved_amount,decision_type,decision_date,reason
+CD001,BY001,PH001,100000,100000,new,2024-01-20,initial facility
+CD002,BY001,PH001,180000,150000,increase,2024-08-01,trading history
+CD003,BY002,PH002,80000,80000,new,2024-02-01,initial facility
+CD004,BY004,PH001,20000,0,cancel,2024-09-01,grade review

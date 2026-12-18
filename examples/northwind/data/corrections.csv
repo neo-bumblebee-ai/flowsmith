@@ -1,0 +1,3 @@
+record_key,original_batch_id,premium_id,policy_id,posted_at,written_amount,earned_amount,currency_code
+PRM005,batch-bad,PRM005,POL003,2024-05-01,1000,0,EUR
+PRM006,batch-bad,PRM006,POL002,2024-05-02,50,0,EUR

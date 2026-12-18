@@ -1,0 +1,72 @@
+# Local demo. Bind addresses are loopback only.
+# Secrets come from the environment. Copy ../../.env.example to ../../.env first.
+# `docker compose --env-file .env -f deploy/docker-compose.yml up` is what `make demo` runs.
+
+services:
+  redpanda:
+    image: redpandadata/redpanda:v24.2.11
+    command:
+      - redpanda
+      - start
+      - --kafka-addr
+      - internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr
+      - internal://redpanda:9092,external://127.0.0.1:19092
+      - --mode
+      - dev-container
+      - --smp
+      - "1"
+      - --default-log-level=warn
+    ports:
+      - "127.0.0.1:19092:19092"
+
+  postgres:
+    image: postgres:16.6
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-northwind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-northwind}
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  superset:
+    image: apache/superset:4.1.1
+    depends_on:
+      - postgres
+    environment:
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Set SUPERSET_SECRET_KEY in .env}
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:?Set SUPERSET_ADMIN_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:8088:8088"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        superset db upgrade
+        superset fab create-admin --username admin --firstname Ada --lastname Meridian --email admin@northwind.example --password "$$SUPERSET_ADMIN_PASSWORD" || true
+        superset init
+        superset run -h 0.0.0.0 -p 8088
+
+  producer:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    depends_on:
+      - redpanda
+    environment:
+      BROKER: kafka
+      KAFKA_BOOTSTRAP: redpanda:9092
+    command: ["python", "-m", "warehouse.streaming", "produce"]
+
+  consumer:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    depends_on:
+      - redpanda
+      - postgres
+    environment:
+      BROKER: kafka
+      KAFKA_BOOTSTRAP: redpanda:9092
+      SERVING_DSN: postgresql://${POSTGRES_USER:-northwind}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-northwind}
+    command: ["python", "-m", "warehouse.streaming", "consume", "--wait-seconds", "30"]

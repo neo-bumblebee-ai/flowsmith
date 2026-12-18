@@ -1,0 +1,6 @@
+buyer_id,legal_name,country_code,industry,risk_grade,updated_at
+BY001,Harbor Pine Trading,GB,timber,A,2024-01-01
+BY001,Harbor Pine Trading,GB,timber,BBB,2024-07-01
+BY002,Solstice Metals,DE,metals,BB,2024-01-15
+BY003,Cinderglass Ceramics,FR,ceramics,A,2024-03-01
+BY004,Lowcountry Grain,US,agriculture,B,2024-02-01

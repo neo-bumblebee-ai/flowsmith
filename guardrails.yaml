@@ -1,0 +1,49 @@
+# Policy for one FlowSmith run. The harness and the MCP server both load this file.
+# Paths are relative to the run workspace (a copy of the target project).
+
+allow_write_globs:
+  - "warehouse/**/*.py"
+  - "tests/**/*.py"
+  - "dq/**/*.yaml"
+  - "dq/**/*.yml"
+  - "sql/**/*.sql"
+  - "requirements.md"
+  - "design.md"
+  - "contract.yaml"
+  - "launch_report.md"
+  - "VERSION"
+
+deny_globs:
+  - "**/.git/**"
+  - "**/.env"
+  - "**/*.pem"
+  - "**/id_rsa"
+  - "**/secrets/**"
+
+# Argument prefixes. The executable is matched by file name, so a venv python still matches.
+command_allowlist:
+  - ["python", "-m", "pytest"]
+  - ["python3", "-m", "pytest"]
+  - ["python", "-m", "ruff"]
+  - ["python3", "-m", "ruff"]
+
+max_diff_bytes: 200000
+max_steps: 64
+max_iterations: 3
+plan_max_rounds: 3
+max_tokens: 200000
+plan_token_budget: 200000
+max_cost_usd: 2.0
+require_human_approval: true
+
+secret_patterns:
+  - name: aws_access_key
+    pattern: 'AKIA[0-9A-Z]{16}'
+  - name: github_token
+    pattern: 'ghp_[A-Za-z0-9]{20,}'
+  - name: private_key
+    pattern: '-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----'
+  - name: slack_token
+    pattern: 'xox[baprs]-[A-Za-z0-9-]{10,}'
+  - name: generic_assignment
+    pattern: '(?i)(?:api_key|secret|token)\s*=\s*["''][^"'']{12,}["'']'

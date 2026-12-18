@@ -1,0 +1,5 @@
+policy_id,policyholder_id,product_code,broker_id,currency_code,status,inception_date,updated_at
+POL001,PH001,TC,BR001,USD,active,2024-01-01,2024-01-01
+POL001,PH001,TC,BR002,USD,active,2024-01-01,2024-06-01
+POL002,PH002,TC,BR002,EUR,active,2024-02-01,2024-02-01
+POL003,PH003,PR,BR001,EUR,active,2024-03-01,2024-03-01
