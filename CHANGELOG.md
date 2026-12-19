@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Three harder specs: `scd2_merge` (incremental SCD2 merge from a change feed), `schema_drift` (detect and decide on added, missing, reordered and mistyped columns), and `cdc_dedupe` (duplicate, out-of-order and deleted change events). Each has a reference module, hidden tests, and sample data. The mock eval is 10/10. They have not been run live yet.
+- Three harder specs: `scd2_merge` (incremental SCD2 merge from a change feed), `schema_drift` (detect and decide on added, missing, reordered and mistyped columns), and `cdc_dedupe` (duplicate, out-of-order and deleted change events). Each has a reference module, hidden tests, and sample data. The mock eval is 10/10. Live on Claude Opus 5.5 all three passed on the first Dev attempt (11 hidden tests, $3.45 at list price).
 
 ## 0.1.0
 
