@@ -88,6 +88,10 @@ Four of five passed on the first Dev attempt, and the hidden test graded each of
 
 **Ablation.** Moving only the plan reviewers to Haiku 5.5 cut review cost from $2.22 to $0.10, but passed 6/7: Haiku sent back 4 of 7 plans, and the Opus re-plans used up one spec's plan budget. Letting reviewer objections block only when they cite the spec, and only in round one, removed the stall: every plan was approved within two rounds, and the run cost $6.24. The one failure was a Dev bug on `streaming_serving`, the same spec that needed three Dev attempts in the previous run. A local `qwen2.5-coder:14b` reviewer approved both plans it saw and kept 2/2. See [docs/ABLATIONS.md](docs/ABLATIONS.md).
 
+## Project graph
+
+`uv run python scripts/build_graph.py` builds a graph of the project from the catalog, the reference code and the committed results: spec → module → hidden test → live result, plus the import edges between modules. It calls no model. `--check` fails on wiring mistakes (a spec with no layer entry, a test no spec owns, a stale `docs/graph.json`), and `--impact warehouse/dims.py` lists everything a change would touch. The graph is also a page, [`docs/graph/index.html`](docs/graph/index.html).
+
 ## Offline eval (mock provider)
 
 These numbers are the mock-provider run recorded in [`docs/eval-results.json`](docs/eval-results.json). CI runs `flowsmith eval --check docs/eval-results.json` and fails if they drift. Cost is 0 because the mock provider reports zero cost. A step is one model call or one MCP tool call.

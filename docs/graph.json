@@ -1,0 +1,846 @@
+{
+  "nodes": [
+    {
+      "id": "spec:staging_ingest",
+      "kind": "spec",
+      "label": "staging_ingest",
+      "title": "Stage Northwind extracts with schema checks",
+      "order": 1,
+      "layers": [
+        "staging"
+      ],
+      "file": "specs/01_staging_ingest.md"
+    },
+    {
+      "id": "spec:conformed_dimensions",
+      "kind": "spec",
+      "label": "conformed_dimensions",
+      "title": "Conformed dimensions, including SCD2 parties and credit limits",
+      "order": 2,
+      "layers": [
+        "staging",
+        "dims"
+      ],
+      "file": "specs/02_conformed_dimensions.md"
+    },
+    {
+      "id": "spec:facts_and_late_arrivals",
+      "kind": "spec",
+      "label": "facts_and_late_arrivals",
+      "title": "Premium and claim facts, watermarks, and late policies",
+      "order": 3,
+      "layers": [
+        "staging",
+        "dims",
+        "facts"
+      ],
+      "file": "specs/03_facts_and_late_arrivals.md"
+    },
+    {
+      "id": "spec:credit_and_snapshots",
+      "kind": "spec",
+      "label": "credit_and_snapshots",
+      "title": "Credit decisions and snapshot facts",
+      "order": 4,
+      "layers": [
+        "dims",
+        "facts"
+      ],
+      "file": "specs/04_credit_and_snapshots.md"
+    },
+    {
+      "id": "spec:data_quality",
+      "kind": "spec",
+      "label": "data_quality",
+      "title": "Declarative data-quality rules",
+      "order": 5,
+      "layers": [
+        "dq",
+        "dims",
+        "facts"
+      ],
+      "file": "specs/05_data_quality.md"
+    },
+    {
+      "id": "spec:operate_and_correct",
+      "kind": "spec",
+      "label": "operate_and_correct",
+      "title": "Restartable batches, feedback files, and corrections",
+      "order": 6,
+      "layers": [
+        "staging",
+        "dq",
+        "facts"
+      ],
+      "file": "specs/06_operate_and_correct.md"
+    },
+    {
+      "id": "spec:streaming_serving",
+      "kind": "spec",
+      "label": "streaming_serving",
+      "title": "In-memory stream, dead letters, and serving aggregates",
+      "order": 7,
+      "layers": [
+        "dq",
+        "serving"
+      ],
+      "file": "specs/07_streaming_serving.md"
+    },
+    {
+      "id": "spec:scd2_merge",
+      "kind": "spec",
+      "label": "scd2_merge",
+      "title": "Incremental SCD2 merge from a change feed",
+      "order": 8,
+      "layers": [
+        "dims"
+      ],
+      "file": "specs/08_scd2_merge.md"
+    },
+    {
+      "id": "spec:schema_drift",
+      "kind": "spec",
+      "label": "schema_drift",
+      "title": "Detect and handle schema drift in an extract",
+      "order": 9,
+      "layers": [
+        "staging"
+      ],
+      "file": "specs/09_schema_drift.md"
+    },
+    {
+      "id": "spec:cdc_dedupe",
+      "kind": "spec",
+      "label": "cdc_dedupe",
+      "title": "Apply a CDC feed with duplicates, out-of-order events, and deletes",
+      "order": 10,
+      "layers": [
+        "facts"
+      ],
+      "file": "specs/10_cdc_dedupe.md"
+    },
+    {
+      "id": "module:warehouse/sqlutil.py",
+      "kind": "module",
+      "label": "warehouse/sqlutil.py",
+      "spec": "staging_ingest"
+    },
+    {
+      "id": "module:warehouse/staging.py",
+      "kind": "module",
+      "label": "warehouse/staging.py",
+      "spec": "staging_ingest"
+    },
+    {
+      "id": "test:tests/conftest.py",
+      "kind": "test",
+      "label": "tests/conftest.py",
+      "spec": "staging_ingest"
+    },
+    {
+      "id": "test:tests/test_staging.py",
+      "kind": "test",
+      "label": "tests/test_staging.py",
+      "spec": "staging_ingest"
+    },
+    {
+      "id": "run:staging_ingest",
+      "kind": "run",
+      "label": "live staging_ingest",
+      "passed": true,
+      "cost_usd": 0.53,
+      "dev_attempts": 1,
+      "grade": "2 passed, 0 failed",
+      "source": "docs/live/claude-code-claude-opus-5-5.json"
+    },
+    {
+      "id": "module:warehouse/dims.py",
+      "kind": "module",
+      "label": "warehouse/dims.py",
+      "spec": "conformed_dimensions"
+    },
+    {
+      "id": "test:tests/test_dims.py",
+      "kind": "test",
+      "label": "tests/test_dims.py",
+      "spec": "conformed_dimensions"
+    },
+    {
+      "id": "run:conformed_dimensions",
+      "kind": "run",
+      "label": "live conformed_dimensions",
+      "passed": true,
+      "cost_usd": 0.83,
+      "dev_attempts": 1,
+      "grade": "2 passed, 0 failed",
+      "source": "docs/live/claude-code-claude-opus-5-5.json"
+    },
+    {
+      "id": "module:warehouse/quarantine.py",
+      "kind": "module",
+      "label": "warehouse/quarantine.py",
+      "spec": "facts_and_late_arrivals"
+    },
+    {
+      "id": "module:warehouse/incremental.py",
+      "kind": "module",
+      "label": "warehouse/incremental.py",
+      "spec": "facts_and_late_arrivals"
+    },
+    {
+      "id": "module:warehouse/facts.py",
+      "kind": "module",
+      "label": "warehouse/facts.py",
+      "spec": "facts_and_late_arrivals"
+    },
+    {
+      "id": "test:tests/test_facts.py",
+      "kind": "test",
+      "label": "tests/test_facts.py",
+      "spec": "facts_and_late_arrivals"
+    },
+    {
+      "id": "test:tests/test_incremental.py",
+      "kind": "test",
+      "label": "tests/test_incremental.py",
+      "spec": "facts_and_late_arrivals"
+    },
+    {
+      "id": "run:facts_and_late_arrivals",
+      "kind": "run",
+      "label": "live facts_and_late_arrivals",
+      "passed": true,
+      "cost_usd": 1.0,
+      "dev_attempts": 1,
+      "grade": "4 passed, 0 failed",
+      "source": "docs/live/claude-code-claude-opus-5-5.json"
+    },
+    {
+      "id": "module:warehouse/snapshots.py",
+      "kind": "module",
+      "label": "warehouse/snapshots.py",
+      "spec": "credit_and_snapshots"
+    },
+    {
+      "id": "test:tests/test_snapshots.py",
+      "kind": "test",
+      "label": "tests/test_snapshots.py",
+      "spec": "credit_and_snapshots"
+    },
+    {
+      "id": "run:credit_and_snapshots",
+      "kind": "run",
+      "label": "live credit_and_snapshots",
+      "passed": true,
+      "cost_usd": 1.15,
+      "dev_attempts": 1,
+      "grade": "1 passed, 0 failed",
+      "source": "docs/live/claude-code-claude-opus-5-5.json"
+    },
+    {
+      "id": "module:warehouse/quality.py",
+      "kind": "module",
+      "label": "warehouse/quality.py",
+      "spec": "data_quality"
+    },
+    {
+      "id": "module:dq/rules.yaml",
+      "kind": "module",
+      "label": "dq/rules.yaml",
+      "spec": "data_quality"
+    },
+    {
+      "id": "test:tests/test_quality.py",
+      "kind": "test",
+      "label": "tests/test_quality.py",
+      "spec": "data_quality"
+    },
+    {
+      "id": "run:data_quality",
+      "kind": "run",
+      "label": "live data_quality",
+      "passed": true,
+      "cost_usd": 1.03,
+      "dev_attempts": 1,
+      "grade": "3 passed, 0 failed",
+      "source": "docs/live/claude-code-claude-opus-5-5.json"
+    },
+    {
+      "id": "module:warehouse/batch.py",
+      "kind": "module",
+      "label": "warehouse/batch.py",
+      "spec": "operate_and_correct"
+    },
+    {
+      "id": "module:warehouse/corrections.py",
+      "kind": "module",
+      "label": "warehouse/corrections.py",
+      "spec": "operate_and_correct"
+    },
+    {
+      "id": "module:warehouse/pipeline.py",
+      "kind": "module",
+      "label": "warehouse/pipeline.py",
+      "spec": "operate_and_correct"
+    },
+    {
+      "id": "test:tests/test_e2e.py",
+      "kind": "test",
+      "label": "tests/test_e2e.py",
+      "spec": "operate_and_correct"
+    },
+    {
+      "id": "run:operate_and_correct",
+      "kind": "run",
+      "label": "live operate_and_correct",
+      "passed": true,
+      "cost_usd": 1.31,
+      "dev_attempts": 1,
+      "grade": "2 passed, 0 failed",
+      "source": "docs/live/claude-code-claude-opus-5-5.json"
+    },
+    {
+      "id": "module:warehouse/streaming.py",
+      "kind": "module",
+      "label": "warehouse/streaming.py",
+      "spec": "streaming_serving"
+    },
+    {
+      "id": "module:warehouse/kafka_io.py",
+      "kind": "module",
+      "label": "warehouse/kafka_io.py",
+      "spec": "streaming_serving"
+    },
+    {
+      "id": "module:warehouse/serving_postgres.py",
+      "kind": "module",
+      "label": "warehouse/serving_postgres.py",
+      "spec": "streaming_serving"
+    },
+    {
+      "id": "test:tests/test_streaming.py",
+      "kind": "test",
+      "label": "tests/test_streaming.py",
+      "spec": "streaming_serving"
+    },
+    {
+      "id": "run:streaming_serving",
+      "kind": "run",
+      "label": "live streaming_serving",
+      "passed": true,
+      "cost_usd": 1.47,
+      "dev_attempts": 1,
+      "grade": "1 passed, 0 failed",
+      "source": "docs/live/claude-code-claude-opus-5-5.json",
+      "pass_at_k": "4/5"
+    },
+    {
+      "id": "module:warehouse/scd2_merge.py",
+      "kind": "module",
+      "label": "warehouse/scd2_merge.py",
+      "spec": "scd2_merge"
+    },
+    {
+      "id": "test:tests/test_scd2_merge.py",
+      "kind": "test",
+      "label": "tests/test_scd2_merge.py",
+      "spec": "scd2_merge"
+    },
+    {
+      "id": "run:scd2_merge",
+      "kind": "run",
+      "label": "live scd2_merge",
+      "passed": true,
+      "cost_usd": 1.1,
+      "dev_attempts": 1,
+      "grade": "4 passed, 0 failed",
+      "source": "docs/live/claude-code-claude-opus-5-5_harder-specs.json"
+    },
+    {
+      "id": "module:warehouse/schema_drift.py",
+      "kind": "module",
+      "label": "warehouse/schema_drift.py",
+      "spec": "schema_drift"
+    },
+    {
+      "id": "test:tests/test_schema_drift.py",
+      "kind": "test",
+      "label": "tests/test_schema_drift.py",
+      "spec": "schema_drift"
+    },
+    {
+      "id": "run:schema_drift",
+      "kind": "run",
+      "label": "live schema_drift",
+      "passed": true,
+      "cost_usd": 1.22,
+      "dev_attempts": 1,
+      "grade": "4 passed, 0 failed",
+      "source": "docs/live/claude-code-claude-opus-5-5_harder-specs.json"
+    },
+    {
+      "id": "module:warehouse/cdc.py",
+      "kind": "module",
+      "label": "warehouse/cdc.py",
+      "spec": "cdc_dedupe"
+    },
+    {
+      "id": "test:tests/test_cdc.py",
+      "kind": "test",
+      "label": "tests/test_cdc.py",
+      "spec": "cdc_dedupe"
+    },
+    {
+      "id": "run:cdc_dedupe",
+      "kind": "run",
+      "label": "live cdc_dedupe",
+      "passed": true,
+      "cost_usd": 1.13,
+      "dev_attempts": 1,
+      "grade": "3 passed, 0 failed",
+      "source": "docs/live/claude-code-claude-opus-5-5_harder-specs.json"
+    }
+  ],
+  "edges": [
+    {
+      "from": "spec:staging_ingest",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:staging_ingest",
+      "to": "module:warehouse/staging.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:staging_ingest",
+      "to": "test:tests/conftest.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:staging_ingest",
+      "to": "test:tests/test_staging.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:staging_ingest",
+      "to": "run:staging_ingest",
+      "kind": "ran"
+    },
+    {
+      "from": "spec:conformed_dimensions",
+      "to": "module:warehouse/dims.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:conformed_dimensions",
+      "to": "test:tests/test_dims.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:conformed_dimensions",
+      "to": "run:conformed_dimensions",
+      "kind": "ran"
+    },
+    {
+      "from": "spec:facts_and_late_arrivals",
+      "to": "module:warehouse/quarantine.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:facts_and_late_arrivals",
+      "to": "module:warehouse/incremental.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:facts_and_late_arrivals",
+      "to": "module:warehouse/facts.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:facts_and_late_arrivals",
+      "to": "test:tests/test_facts.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:facts_and_late_arrivals",
+      "to": "test:tests/test_incremental.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:facts_and_late_arrivals",
+      "to": "run:facts_and_late_arrivals",
+      "kind": "ran"
+    },
+    {
+      "from": "spec:credit_and_snapshots",
+      "to": "module:warehouse/snapshots.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:credit_and_snapshots",
+      "to": "test:tests/test_snapshots.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:credit_and_snapshots",
+      "to": "run:credit_and_snapshots",
+      "kind": "ran"
+    },
+    {
+      "from": "spec:data_quality",
+      "to": "module:warehouse/quality.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:data_quality",
+      "to": "module:dq/rules.yaml",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:data_quality",
+      "to": "test:tests/test_quality.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:data_quality",
+      "to": "run:data_quality",
+      "kind": "ran"
+    },
+    {
+      "from": "spec:operate_and_correct",
+      "to": "module:warehouse/batch.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:operate_and_correct",
+      "to": "module:warehouse/corrections.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:operate_and_correct",
+      "to": "module:warehouse/pipeline.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:operate_and_correct",
+      "to": "test:tests/test_e2e.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:operate_and_correct",
+      "to": "run:operate_and_correct",
+      "kind": "ran"
+    },
+    {
+      "from": "spec:streaming_serving",
+      "to": "module:warehouse/streaming.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:streaming_serving",
+      "to": "module:warehouse/kafka_io.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:streaming_serving",
+      "to": "module:warehouse/serving_postgres.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:streaming_serving",
+      "to": "test:tests/test_streaming.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:streaming_serving",
+      "to": "run:streaming_serving",
+      "kind": "ran"
+    },
+    {
+      "from": "spec:scd2_merge",
+      "to": "module:warehouse/scd2_merge.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:scd2_merge",
+      "to": "test:tests/test_scd2_merge.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:scd2_merge",
+      "to": "run:scd2_merge",
+      "kind": "ran"
+    },
+    {
+      "from": "spec:schema_drift",
+      "to": "module:warehouse/schema_drift.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:schema_drift",
+      "to": "test:tests/test_schema_drift.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:schema_drift",
+      "to": "run:schema_drift",
+      "kind": "ran"
+    },
+    {
+      "from": "spec:cdc_dedupe",
+      "to": "module:warehouse/cdc.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:cdc_dedupe",
+      "to": "test:tests/test_cdc.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:cdc_dedupe",
+      "to": "run:cdc_dedupe",
+      "kind": "ran"
+    },
+    {
+      "from": "module:warehouse/staging.py",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/dims.py",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/incremental.py",
+      "to": "module:warehouse/dims.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/incremental.py",
+      "to": "module:warehouse/facts.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/incremental.py",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/facts.py",
+      "to": "module:warehouse/dims.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/facts.py",
+      "to": "module:warehouse/incremental.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/facts.py",
+      "to": "module:warehouse/quarantine.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/facts.py",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/snapshots.py",
+      "to": "module:warehouse/dims.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/snapshots.py",
+      "to": "module:warehouse/quarantine.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/quality.py",
+      "to": "module:warehouse/dims.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/quality.py",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/corrections.py",
+      "to": "module:warehouse/dims.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/corrections.py",
+      "to": "module:warehouse/facts.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/corrections.py",
+      "to": "module:warehouse/quarantine.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/pipeline.py",
+      "to": "module:warehouse/batch.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/pipeline.py",
+      "to": "module:warehouse/corrections.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/pipeline.py",
+      "to": "module:warehouse/dims.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/pipeline.py",
+      "to": "module:warehouse/facts.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/pipeline.py",
+      "to": "module:warehouse/incremental.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/pipeline.py",
+      "to": "module:warehouse/quality.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/pipeline.py",
+      "to": "module:warehouse/quarantine.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/pipeline.py",
+      "to": "module:warehouse/snapshots.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/pipeline.py",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/pipeline.py",
+      "to": "module:warehouse/staging.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/streaming.py",
+      "to": "module:warehouse/kafka_io.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/streaming.py",
+      "to": "module:warehouse/quality.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/streaming.py",
+      "to": "module:warehouse/serving_postgres.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/scd2_merge.py",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/schema_drift.py",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/cdc.py",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "imports"
+    },
+    {
+      "from": "spec:cdc_dedupe",
+      "to": "spec:staging_ingest",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:conformed_dimensions",
+      "to": "spec:staging_ingest",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:credit_and_snapshots",
+      "to": "spec:conformed_dimensions",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:credit_and_snapshots",
+      "to": "spec:facts_and_late_arrivals",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:data_quality",
+      "to": "spec:conformed_dimensions",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:data_quality",
+      "to": "spec:staging_ingest",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:facts_and_late_arrivals",
+      "to": "spec:conformed_dimensions",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:facts_and_late_arrivals",
+      "to": "spec:staging_ingest",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:operate_and_correct",
+      "to": "spec:conformed_dimensions",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:operate_and_correct",
+      "to": "spec:credit_and_snapshots",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:operate_and_correct",
+      "to": "spec:data_quality",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:operate_and_correct",
+      "to": "spec:facts_and_late_arrivals",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:operate_and_correct",
+      "to": "spec:staging_ingest",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:scd2_merge",
+      "to": "spec:staging_ingest",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:schema_drift",
+      "to": "spec:staging_ingest",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:streaming_serving",
+      "to": "spec:data_quality",
+      "kind": "depends_on"
+    }
+  ]
+}
