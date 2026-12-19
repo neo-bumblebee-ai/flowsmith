@@ -44,7 +44,7 @@ uv run flowsmith run specs/*.md --approve
 
 The Run Explorer above replays these runs. Rebuild it from local traces with `uv run python scripts/build_run_explorer.py`.
 
-All seven specs, every role on `claude-opus-5-5`, run in parallel (`flowsmith eval --all --live --jobs 7 --grade --force`) at commit `ce36af8`. Each spec passed on its first Dev attempt, and the hidden reference tests (15 in total) graded every one. The record is [`docs/live/claude-code-claude-opus-5-5.json`](docs/live/claude-code-claude-opus-5-5.json). Cost is an estimate at list prices.
+All seven specs, every role on `claude-opus-5-5`, run in parallel (`flowsmith eval --all --live --jobs 7 --grade --force`) on a development-branch commit (`ce36af8`, since squash-merged). Each spec passed on its first Dev attempt, and the hidden reference tests (15 in total) graded every one. The record is [`docs/live/claude-code-claude-opus-5-5.json`](docs/live/claude-code-claude-opus-5-5.json). Cost is an estimate at list prices.
 
 | Spec | Result | Hidden tests | Cost USD | Wall time |
 | --- | --- | ---: | ---: | ---: |

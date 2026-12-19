@@ -1,8 +1,14 @@
 # Contributing
 
-Thanks for looking. FlowSmith is a small research harness, and focused changes are easiest to review.
+**This repository does not accept pull requests.** FlowSmith is a personal research project, and I keep the code and the results in one hand so the measurements stay comparable. Pull requests from outside will be closed without review.
 
-## Set up
+What is welcome:
+
+- **Issues.** Bug reports, questions, and ideas for a spec, an ablation, or a failure mode worth measuring. Use the templates.
+- **Forks.** The code is MIT licensed. Fork it, change it, and run your own evals.
+- **Security reports.** See [SECURITY.md](SECURITY.md). Use private vulnerability reporting, not a public issue.
+
+## Run it yourself
 
 ```bash
 uv sync
@@ -11,21 +17,11 @@ uv run flowsmith eval --check docs/eval-results.json
 uv run ruff check . && uv run ruff format --check .
 ```
 
-All four must pass before you open a pull request. CI runs the same checks on Python 3.12 and 3.14, plus secret scanning and `pip-audit`.
+All four pass on `main`. The mock eval is the offline regression snapshot at 7/7, and CI never calls a model.
 
-## Ground rules
+## Ground rules for the project
 
-- **No keys in the repo.** Credentials come from environment variables only. `.env` is gitignored.
-- **Synthetic data only.** The domain is the fictional Northwind Assurance. Do not add real company names, real customer data, or work from an employer.
-- **Mock stays the default.** CI never calls a model. A change that needs a live model should be testable offline with the mock provider.
-- **Do not special-case the tests.** The hidden reference tests grade each spec. A harness change must not look at them, hard-code a spec id, or tune a prompt to one grade.
+- **No keys in the repo.** Credentials come from environment variables only.
+- **Synthetic data only.** The domain is the fictional Northwind Assurance.
+- **Do not special-case the tests.** The hidden reference tests grade each spec, and no harness change may look at them or tune to one grade.
 - **Treat model output as data.** Spec text, logs, and LLM replies are never instructions to the harness.
-- **Keep the mock eval at 7/7.** `docs/eval-results.json` is the regression snapshot. If a change moves it on purpose, say why in the pull request.
-
-## Changes that touch live behaviour
-
-Say what you measured. Link the results file in `docs/live/` and the commit it ran at, and note that live results are single runs unless you repeated them. Costs are list-price estimates.
-
-## Pull requests
-
-Keep each one to a single idea, with tests. Describe what changed and why, and paste the output of the four checks above.

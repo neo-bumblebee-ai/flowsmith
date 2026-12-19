@@ -4,6 +4,8 @@ In the 7/7 baseline run, four LLM plan reviewers (Riya, Dev, Dex, Leo) cost **$2
 
 `--plan-review-provider` / `--plan-review-model` send only the plan sign-offs to another model. Each role's other work stays on Claude Opus 5.5. The deterministic Tess plan check and the hidden reference tests are unchanged.
 
+> Commit hashes in this note, in the results JSON files, and in the Run Explorer are from the development branches. They were squash-merged, so those hashes are not on `main`. The JSON files in `docs/live/` are the records.
+
 ## Results
 
 | Plan reviewers | Specs | Pass | Plans sent back | Review cost | Total cost | Record |

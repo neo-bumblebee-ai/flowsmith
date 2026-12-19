@@ -4,6 +4,8 @@ FlowSmith's first live run on Claude Opus 5.5 passed 3 of 7 specs. Four runs lat
 
 This note records what broke, how I found it, and what each failure says about agent harness design.
 
+> Commit hashes in this note, in the results JSON files, and in the Run Explorer are from the development branches. They were squash-merged, so those hashes are not on `main`. The JSON files in `docs/live/` are the records.
+
 ## Timeline
 
 | Run | Commit | Scope | Result | Cost (list) | What stopped the failures |
