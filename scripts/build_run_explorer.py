@@ -149,6 +149,63 @@ def build_run(key: str, label: str, trace_dir: str, seg: int, results: str | Non
     }
 
 
+AGENT_COLORS = {
+    "riya": "#257de0",
+    "ava": "#f47230",
+    "dev": "#00b894",
+    "tess": "#f2a600",
+    "dex": "#ee7fac",
+    "leo": "#008a17",
+}
+LANES = ["riya", "ava", "dev", "tess", "dex", "leo", "tools", "guardrails"]
+
+
+def preview_svg(run: dict, spec_id: str) -> str:
+    """A static timeline of one spec for the README, drawn without a browser."""
+    spec = next(s for s in run["specs"] if s["id"] == spec_id)
+    width, left, row, top = 880, 96, 26, 74
+    height = top + len(LANES) * row + 54
+    span = max(1.0, max(e["e"] for e in spec["events"]))
+
+    def x(t: float) -> float:
+        return left + t / span * (width - left - 24)
+
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" '
+        f'aria-label="Timeline of {spec_id}: agent calls, tool calls and guardrail checks">',
+        f'<rect width="{width}" height="{height}" rx="12" fill="#ffffff" stroke="#e4e4e0"/>',
+        '<g font-family="-apple-system,Segoe UI,Roboto,sans-serif" fill="#666666" font-size="12">',
+        f'<text x="24" y="34" font-size="16" font-weight="600" fill="#191919">FlowSmith Run Explorer: '
+        f"{spec_id.replace('_', ' ')}</text>",
+        f'<text x="24" y="54">{"passed" if spec["passed"] else "stopped"} · ${spec["cost"]:.2f} · '
+        f"{int(spec['wall'])}s · every agent call, tool call and guardrail check</text>",
+    ]
+    for i in range(6):
+        gx = x(span * i / 5)
+        out.append(
+            f'<line x1="{gx:.1f}" x2="{gx:.1f}" y1="{top}" y2="{top + len(LANES) * row}" stroke="#eeeeea"/>'
+            f'<text x="{gx:.1f}" y="{top + len(LANES) * row + 18}" text-anchor="middle">{int(span * i / 5)}s</text>'
+        )
+    for i, lane in enumerate(LANES):
+        y = top + i * row
+        out.append(f'<text x="{left - 10}" y="{y + row / 2 + 4}" text-anchor="end">{lane.capitalize()}</text>')
+        out.append(f'<line x1="{left}" x2="{width - 24}" y1="{y + row}" y2="{y + row}" stroke="#eeeeea"/>')
+    for e in spec["events"]:
+        if e["k"] == "llm" and e["n"] in AGENT_COLORS:
+            y = top + LANES.index(e["n"]) * row + 5
+            w = max(3.0, x(e["e"]) - x(e["s"]))
+            out.append(
+                f'<rect x="{x(e["s"]):.1f}" y="{y}" width="{w:.1f}" height="{row - 10}" rx="3" '
+                f'fill="{AGENT_COLORS[e["n"]]}" stroke="#ffffff" stroke-width="2"/>'
+            )
+        elif e["k"] in ("tool", "guardrail"):
+            lane = "tools" if e["k"] == "tool" else "guardrails"
+            y = top + LANES.index(lane) * row + 9
+            out.append(f'<rect x="{x(e["s"]) - 1:.1f}" y="{y}" width="2.5" height="{row - 18}" rx="1" fill="#8a8a85"/>')
+    out.append("</g></svg>")
+    return "\n".join(out)
+
+
 def main() -> None:
     runs = [build_run(*r) for r in RUNS]
     for run in runs:
@@ -157,6 +214,9 @@ def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(html)
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size // 1024} KB)")
+    img = ROOT / "docs" / "img" / "explorer-preview.svg"
+    img.write_text(preview_svg(runs[0], "streaming_serving"))
+    print(f"wrote {img.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

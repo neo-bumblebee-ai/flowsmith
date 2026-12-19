@@ -4,7 +4,7 @@ FlowSmith is a demonstration harness. Report a vulnerability privately. Do not o
 
 ## Reporting
 
-Email the maintainer listed on the repository. Include the version, the file, and a short description. Please allow time to reproduce before any public write-up.
+Use GitHub's private vulnerability reporting (the Security tab, then Report a vulnerability). Include the version, the file, and a short description. Please allow time to reproduce before any public write-up.
 
 ## What this repository promises
 

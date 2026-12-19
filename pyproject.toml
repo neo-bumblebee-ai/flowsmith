@@ -6,7 +6,14 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 authors = [{ name = "Jignesh Patel" }]
-keywords = ["agents", "data-engineering", "mcp", "guardrails", "warehouse"]
+keywords = ["agents", "data-engineering", "mcp", "guardrails", "warehouse", "evals", "llm"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+]
 dependencies = [
     "anthropic>=2.22",
     "duckdb>=1.1",
@@ -19,6 +26,12 @@ dependencies = [
 
 [project.optional-dependencies]
 stream = ["confluent-kafka>=2.6", "psycopg[binary]>=3.2"]
+
+[project.urls]
+Homepage = "https://github.com/neo-bumblebee-ai/software-factory"
+Documentation = "https://github.com/neo-bumblebee-ai/software-factory/tree/main/docs"
+Issues = "https://github.com/neo-bumblebee-ai/software-factory/issues"
+Changelog = "https://github.com/neo-bumblebee-ai/software-factory/blob/main/CHANGELOG.md"
 
 [project.scripts]
 flowsmith = "flowsmith.cli:app"

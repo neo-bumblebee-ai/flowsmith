@@ -1,10 +1,86 @@
 # FlowSmith
 
-FlowSmith is an agent harness that turns a data-engineering spec into a tested, reviewed pipeline and the warehouse code behind it.
+[![CI](https://github.com/neo-bumblebee-ai/software-factory/actions/workflows/ci.yml/badge.svg)](https://github.com/neo-bumblebee-ai/software-factory/actions/workflows/ci.yml)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Six named agents share one bounded loop: **Riya** (Requirements Analyst), **Ava** (Architect), **Dev** (Developer), **Tess** (Code Reviewer and Tester), **Dex** (Deploy/CI-CD), and **Leo** (Production Launch Lead). Guardrails sit on every file write, every command, and the decision to open a pull request. The reference project is **Northwind Assurance**, a fictional property, casualty, and trade-credit insurer. The specs build one star schema: conformed dimensions (including SCD2 policyholders, buyers, policies, and credit limits), premium and claim facts, credit-decision and exposure snapshots, declarative data-quality rules, restartable batches, and a streaming serving path.
+**An agent harness that turns a data-engineering spec into a tested, reviewed pipeline, and measures how well it did.**
 
-By Jignesh Patel.
+Six named agents share one bounded loop: **Riya** (requirements), **Ava** (architecture), **Dev** (code), **Tess** (review and tests), **Dex** (deploy), and **Leo** (launch). Guardrails sit on every file write, every command, and the decision to open a pull request. Hidden reference tests grade every spec, so a pass means the code works, not that a model said it does.
+
+![FlowSmith Run Explorer: a timeline of one live run](docs/img/explorer-preview.svg)
+
+## At a glance
+
+- **7/7 specs pass on Claude Opus 5.5**, each on Dev's first attempt, for $7.33 at list price. [Live results](#live-results-on-claude).
+- **The first live run passed 3/7.** The fixes were all in the harness, not the model or the tests: a budget that discarded paid work, a parser bug, and a launch gate that vetoed green builds. [Failure analysis](docs/FAILURE_ANALYSIS.md).
+- **Plan review was 30% of the spend and changed no outcome.** A cheaper, stricter reviewer moved cost onto the planner until its objections were bounded. [Ablations](docs/ABLATIONS.md).
+- **Offline by default.** The mock provider replays reference files, so CI runs the whole loop with no API key and no spend.
+- **Everything is synthetic.** The domain is Northwind Assurance, a fictional property, casualty and trade-credit insurer. The specs build one star schema: SCD2 dimensions, premium and claim facts, credit snapshots, declarative data-quality rules, restartable batches, and a streaming serving path.
+
+**[Open the Run Explorer](https://neo-bumblebee-ai.github.io/software-factory/explorer/)** to replay the real runs: per-spec timelines of every agent call, tool call and guardrail check, with cost by agent. It also loads the first 3/7 run and the reviewer ablations.
+
+## 60-second quickstart
+
+No API key. From a clone of this repo:
+
+```bash
+uv sync
+uv run flowsmith eval
+uv run flowsmith trace show runs/eval/facts_and_late_arrivals
+```
+
+`flowsmith` and `fs` are the same command. The eval writes `runs/eval/pr.md` (status `pending_approval` until you pass `--approve`) and a git branch `flowsmith/northwind` inside `runs/eval/workspace`. Opening a GitHub pull request is `--open-pr` and stays off unless you also pass `--approve` and set `GITHUB_TOKEN` and `GITHUB_REPOSITORY`.
+
+To run the specs yourself, in order, on one workspace:
+
+```bash
+uv run flowsmith run specs/*.md --approve
+```
+
+## Live results on Claude
+
+![Live eval: 7/7 passed, $7.33](docs/img/live-results.svg)
+
+The Run Explorer above replays these runs. Rebuild it from local traces with `uv run python scripts/build_run_explorer.py`.
+
+All seven specs, every role on `claude-opus-5-5`, run in parallel (`flowsmith eval --all --live --jobs 7 --grade --force`) at commit `ce36af8`. Each spec passed on its first Dev attempt, and the hidden reference tests (15 in total) graded every one. The record is [`docs/live/claude-code-claude-opus-5-5.json`](docs/live/claude-code-claude-opus-5-5.json). Cost is an estimate at list prices.
+
+| Spec | Result | Hidden tests | Cost USD | Wall time |
+| --- | --- | ---: | ---: | ---: |
+| staging_ingest | pass | 2/2 | 0.53 | 109s |
+| conformed_dimensions | pass | 2/2 | 0.83 | 273s |
+| facts_and_late_arrivals | pass | 4/4 | 1.00 | 228s |
+| credit_and_snapshots | pass | 1/1 | 1.15 | 251s |
+| data_quality | pass | 3/3 | 1.03 | 195s |
+| operate_and_correct | pass | 2/2 | 1.31 | 368s |
+| streaming_serving | pass | 1/1 | 1.47 | 391s |
+
+The first live run passed 3/7. Every fix between that run and this one was in the harness, not the model or the tests: a budget that discarded paid work, a spec parser that dropped a locked column, and a launch gate that vetoed green builds. [docs/FAILURE_ANALYSIS.md](docs/FAILURE_ANALYSIS.md) covers each one and where the money goes. Plan review is 30% of the spend.
+
+This is one run. It is not yet a pass@k measurement.
+
+**Ablation.** Moving only the plan reviewers to Haiku 5.5 cut review cost from $2.22 to $0.10, but passed 6/7: Haiku sent back 4 of 7 plans, and the Opus re-plans used up one spec's plan budget. Letting reviewer objections block only when they cite the spec, and only in round one, removed the stall: every plan was approved within two rounds, and the run cost $6.24. The one failure was a Dev bug on `streaming_serving`, the same spec that needed three Dev attempts in the previous run. A local `qwen2.5-coder:14b` reviewer approved both plans it saw and kept 2/2. See [docs/ABLATIONS.md](docs/ABLATIONS.md).
+
+## Offline eval (mock provider)
+
+These numbers are the mock-provider run recorded in [`docs/eval-results.json`](docs/eval-results.json). CI runs `flowsmith eval --check docs/eval-results.json` and fails if they drift. Cost is 0 because the mock provider reports zero cost. A step is one model call or one MCP tool call.
+
+| Spec | Result | Review iterations | Steps | Cost USD |
+| --- | --- | ---: | ---: | ---: |
+| staging_ingest | pass | 1 | 19 | 0 |
+| conformed_dimensions | pass | 1 | 17 | 0 |
+| facts_and_late_arrivals | pass | 2 | 24 | 0 |
+| credit_and_snapshots | pass | 1 | 17 | 0 |
+| data_quality | pass | 1 | 18 | 0 |
+| operate_and_correct | pass | 1 | 19 | 0 |
+| streaming_serving | pass | 1 | 19 | 0 |
+
+Pass rate **7/7**. Review iterations **8** (mean 1.14). Steps **133**. Cost **0 USD**.
+
+`facts_and_late_arrivals` takes two iterations. The first attempt's `WATERMARK_OP` does not match the locked constant, so the interface check sends it back to Dev before pytest. Tess never calls a model unless `--review` is set. The second iteration uses the exclusive watermark and passes.
+
+`flowsmith trace show` prints one line per role. A Ava line looks like `Ava (Architect): contract written, 3 functions, 2 tables, 812 tokens, $0.0011`.
 
 ## Architecture
 
@@ -53,68 +129,6 @@ flowchart TD
 ```
 
 The batch warehouse is what `flowsmith eval` builds and tests. The Docker stack is a separate demo. CI does not start it. Stream tests use an in-memory broker.
-
-## 60-second quickstart
-
-No API key. From a clone of this repo:
-
-```bash
-uv sync
-uv run flowsmith eval
-uv run flowsmith trace show runs/eval/facts_and_late_arrivals
-```
-
-`flowsmith` and `fs` are the same command. The eval writes `runs/eval/pr.md` (status `pending_approval` until you pass `--approve`) and a git branch `flowsmith/northwind` inside `runs/eval/workspace`. Opening a GitHub pull request is `--open-pr` and stays off unless you also pass `--approve` and set `GITHUB_TOKEN` and `GITHUB_REPOSITORY`.
-
-To run the specs yourself, in order, on one workspace:
-
-```bash
-uv run flowsmith run specs/*.md --approve
-```
-
-## Eval results
-
-These numbers are the mock-provider run recorded in [`docs/eval-results.json`](docs/eval-results.json). CI runs `flowsmith eval --check docs/eval-results.json` and fails if they drift. Cost is 0 because the mock provider reports zero cost. A step is one model call or one MCP tool call.
-
-| Spec | Result | Review iterations | Steps | Cost USD |
-| --- | --- | ---: | ---: | ---: |
-| staging_ingest | pass | 1 | 19 | 0 |
-| conformed_dimensions | pass | 1 | 17 | 0 |
-| facts_and_late_arrivals | pass | 2 | 24 | 0 |
-| credit_and_snapshots | pass | 1 | 17 | 0 |
-| data_quality | pass | 1 | 18 | 0 |
-| operate_and_correct | pass | 1 | 19 | 0 |
-| streaming_serving | pass | 1 | 19 | 0 |
-
-Pass rate **7/7**. Review iterations **8** (mean 1.14). Steps **133**. Cost **0 USD**.
-
-`facts_and_late_arrivals` takes two iterations. The first attempt's `WATERMARK_OP` does not match the locked constant, so the interface check sends it back to Dev before pytest. Tess never calls a model unless `--review` is set. The second iteration uses the exclusive watermark and passes.
-
-`flowsmith trace show` prints one line per role. A Ava line looks like `Ava (Architect): contract written, 3 functions, 2 tables, 812 tokens, $0.0011`.
-
-## Live results on Claude
-
-![Live eval: 7/7 passed, $7.33](docs/img/live-results.svg)
-
-**[Open the Run Explorer](https://neo-bumblebee-ai.github.io/software-factory/explorer/)** to replay these runs: per-spec timelines of every agent call, tool call and guardrail check, with cost by agent. It also loads the first 3/7 run and the reviewer ablations. Rebuild it from local traces with `uv run python scripts/build_run_explorer.py`.
-
-All seven specs, every role on `claude-opus-5-5`, run in parallel (`flowsmith eval --all --live --jobs 7 --grade --force`) at commit `ce36af8`. Each spec passed on its first Dev attempt, and the hidden reference tests (15 in total) graded every one. The record is [`docs/live/claude-code-claude-opus-5-5.json`](docs/live/claude-code-claude-opus-5-5.json). Cost is an estimate at list prices.
-
-| Spec | Result | Hidden tests | Cost USD | Wall time |
-| --- | --- | ---: | ---: | ---: |
-| staging_ingest | pass | 2/2 | 0.53 | 109s |
-| conformed_dimensions | pass | 2/2 | 0.83 | 273s |
-| facts_and_late_arrivals | pass | 4/4 | 1.00 | 228s |
-| credit_and_snapshots | pass | 1/1 | 1.15 | 251s |
-| data_quality | pass | 3/3 | 1.03 | 195s |
-| operate_and_correct | pass | 2/2 | 1.31 | 368s |
-| streaming_serving | pass | 1/1 | 1.47 | 391s |
-
-The first live run passed 3/7. Every fix between that run and this one was in the harness, not the model or the tests: a budget that discarded paid work, a spec parser that dropped a locked column, and a launch gate that vetoed green builds. [docs/FAILURE_ANALYSIS.md](docs/FAILURE_ANALYSIS.md) covers each one and where the money goes. Plan review is 30% of the spend.
-
-This is one run. It is not yet a pass@k measurement.
-
-**Ablation.** Moving only the plan reviewers to Haiku 5.5 cut review cost from $2.22 to $0.10, but passed 6/7: Haiku sent back 4 of 7 plans, and the Opus re-plans used up one spec's plan budget. Letting reviewer objections block only when they cite the spec, and only in round one, removed the stall: every plan was approved within two rounds, and the run cost $6.24. The one failure was a Dev bug on `streaming_serving`, the same spec that needed three Dev attempts in the previous run. A local `qwen2.5-coder:14b` reviewer approved both plans it saw and kept 2/2. See [docs/ABLATIONS.md](docs/ABLATIONS.md).
 
 ## What the loop does
 
@@ -276,12 +290,17 @@ No secrets belong in this repo. `.env` is gitignored. `.env.example` has placeho
 
 ## Docs
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- [docs/GUARDRAILS.md](docs/GUARDRAILS.md)
-- [docs/DATA_QUALITY.md](docs/DATA_QUALITY.md)
-- [docs/FAILURE_ANALYSIS.md](docs/FAILURE_ANALYSIS.md)
-- [docs/ABLATIONS.md](docs/ABLATIONS.md)
+- [Architecture](docs/ARCHITECTURE.md): the loop, providers, budgets, and trace format.
+- [Failure analysis](docs/FAILURE_ANALYSIS.md): how 3/7 became 7/7, and where the money goes.
+- [Ablations](docs/ABLATIONS.md): who should review the plan, measured.
+- [Guardrails](docs/GUARDRAILS.md): what the harness allows and blocks, and why.
+- [Data quality](docs/DATA_QUALITY.md): the declarative rules and the quarantine path.
+- [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
+
+## Scope
+
+This is a research harness, not a product. The live results are single runs, not pass@k. The warehouse is a DuckDB reference project on synthetic data. The Docker demo is a separate stack that CI does not start. The email and webhook notifiers are stubs.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Built by [Jignesh Patel](https://github.com/neo-bumblebee-ai).
