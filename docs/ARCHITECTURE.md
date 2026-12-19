@@ -37,9 +37,9 @@ The server process does not inherit API keys. Pytest is started with a filtered 
 
 `MockProvider` is the default. For the seven bundled specs it returns the reference files in `examples/northwind`. One spec, `facts_and_late_arrivals`, rewrites `WATERMARK_OP` to `>=` on iteration 1 so the exclusive-watermark test fails. Iteration 2 restores `>`.
 
-`AnthropicProvider` is the default live provider. It uses the Anthropic Messages API (`claude-opus-5-5` unless `--model` or flowsmith.toml says otherwise), streams each call, and puts a `cache_control` breakpoint on the stable system prefix. `OpenAIProvider` posts to its own API. `OllamaProvider` uses `http://localhost:11434/v1` and sends no API key.
+`ClaudeCodeProvider` (`claude-code`) is the default live provider. It runs the signed-in `claude` CLI in print mode with no tools, no MCP servers, no settings, and a replaced system prompt, so it needs no API key. Every role uses `claude-opus-5-5` unless `--model` or flowsmith.toml says otherwise. `AnthropicProvider` (`anthropic`) calls the Messages API directly with `ANTHROPIC_API_KEY`, streams each call, and puts a `cache_control` breakpoint on the stable system prefix. `OpenAIProvider` posts to its own API. `OllamaProvider` uses `http://localhost:11434/v1` and sends no API key.
 
-Selecting any provider other than `mock` runs live mode: each role calls the model. Dev is the only role that writes warehouse code. The reference pytest files grade the result and are not part of any prompt. Tess checks contract names before pytest. CI stays on `mock`. No live score is stored in this repo.
+Selecting any provider other than `mock` runs live mode: each role calls the model. Dev is the only role that writes warehouse code. The reference pytest files grade the result and are not part of any prompt. Tess checks contract names before pytest. CI stays on `mock`. Measured live runs are kept in `docs/live/`; see the README and [FAILURE_ANALYSIS.md](FAILURE_ANALYSIS.md).
 
 ## Warehouse
 
@@ -51,5 +51,5 @@ The modules are ordinary Python: staging, SCD2 dimensions, facts, snapshots, qua
 
 - The model does not choose arbitrary tools. The harness does.
 - Lessons are appended text, not updated skill packs.
-- Live-model quality is not measured here. The eval table is the mock run.
+- Live results are single runs, not pass@k. CI regresses on the mock run only.
 - CI does not start Redpanda, Postgres, or Superset.

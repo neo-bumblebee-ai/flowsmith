@@ -92,6 +92,26 @@ Pass rate **7/7**. Review iterations **8** (mean 1.14). Steps **133**. Cost **0 
 
 `flowsmith trace show` prints one line per role. A Ava line looks like `Ava (Architect): contract written, 3 functions, 2 tables, 812 tokens, $0.0011`.
 
+## Live results on Claude
+
+![Live eval: 7/7 passed, $7.33](docs/img/live-results.svg)
+
+All seven specs, every role on `claude-opus-5-5`, run in parallel (`flowsmith eval --all --live --jobs 7 --grade --force`) at commit `ce36af8`. Each spec passed on its first Dev attempt, and the hidden reference tests (15 in total) graded every one. The record is [`docs/live/claude-code-claude-opus-5-5.json`](docs/live/claude-code-claude-opus-5-5.json). Cost is an estimate at list prices.
+
+| Spec | Result | Hidden tests | Cost USD | Wall time |
+| --- | --- | ---: | ---: | ---: |
+| staging_ingest | pass | 2/2 | 0.53 | 109s |
+| conformed_dimensions | pass | 2/2 | 0.83 | 273s |
+| facts_and_late_arrivals | pass | 4/4 | 1.00 | 228s |
+| credit_and_snapshots | pass | 1/1 | 1.15 | 251s |
+| data_quality | pass | 3/3 | 1.03 | 195s |
+| operate_and_correct | pass | 2/2 | 1.31 | 368s |
+| streaming_serving | pass | 1/1 | 1.47 | 391s |
+
+The first live run passed 3/7. Every fix between that run and this one was in the harness, not the model or the tests: a budget that discarded paid work, a spec parser that dropped a locked column, and a launch gate that vetoed green builds. [docs/FAILURE_ANALYSIS.md](docs/FAILURE_ANALYSIS.md) covers each one and where the money goes. Plan review is 30% of the spend.
+
+This is one run. It is not yet a pass@k measurement.
+
 ## What the loop does
 
 1. **Riya** writes `requirements.md`: business rules, entities, grain, SCD, data quality, SLAs, acceptance, assumptions, and open questions.
@@ -221,7 +241,7 @@ flowchart TD
 
 Policies in `flowsmith.toml` under `[autopilot]`: max iterations per stage, max iterations per spec, cost ceiling per run, cost ceiling per spec, token ceiling, wall-clock timeout, and max consecutive identical failures.
 
-When a live run finishes, it overwrites `docs/eval-results-<provider>-<model>.json` with pass/fail, review iterations, steps, tokens in and out, cached tokens, cost, wall time, and the role it stopped at. A crash does not replace that file and exits non-zero with `Live eval failed:`. The file is gitignored. This repository does not contain a measured live score.
+When a live run finishes, it overwrites `docs/eval-results-<provider>-<model>.json` with pass/fail, review iterations, steps, tokens in and out, cached tokens, cost, wall time, and the role it stopped at. A crash does not replace that file and exits non-zero with `Live eval failed:`. The file is gitignored. Measured runs worth keeping are copied to `docs/live/`; `python scripts/plot_live_results.py <file> <svg>` draws the chart.
 
 Set `ANTHROPIC_MODEL` or pass `--model` to change the Claude model. Set `OLLAMA_HOST` (default `http://localhost:11434`) or `--ollama-host`, and `OLLAMA_MODEL` or `--model`, for Ollama. `FLOWSITH_LIVE=1` is the opt-in for an optional test that would call a live model; CI does not set it.
 
@@ -237,7 +257,7 @@ Set `ANTHROPIC_MODEL` or pass `--model` to change the Claude model. Set `OLLAMA_
 
 ## Roadmap
 
-1. Measure a live coder on one Northwind spec and check that score in only after it is real. The command exists; no live score is stored here. The mock eval stays the regression.
+1. Repeat the live eval to report pass@k and cost variance, then run ablations: plan reviewers on a smaller or local model, and Dev on Sonnet. The mock eval stays the regression.
 2. Let Dev emit tool calls instead of the fixed role sequence.
 3. Switch warehouse edits from full-file writes to reviewed diffs.
 4. Add a testcontainers job for Redpanda and Postgres so the stream path is not only the in-memory broker.
@@ -255,6 +275,7 @@ No secrets belong in this repo. `.env` is gitignored. `.env.example` has placeho
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - [docs/GUARDRAILS.md](docs/GUARDRAILS.md)
 - [docs/DATA_QUALITY.md](docs/DATA_QUALITY.md)
+- [docs/FAILURE_ANALYSIS.md](docs/FAILURE_ANALYSIS.md)
 
 ## License
 

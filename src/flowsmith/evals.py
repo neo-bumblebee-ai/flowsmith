@@ -112,7 +112,7 @@ def live_summary(reports: list[SpecReport], provider_name: str, model: str) -> d
         "provider": provider_name,
         "model": model,
         "mode": "live",
-        "note": "Written by this command. No live score is checked in.",
+        "note": "Written by flowsmith eval --live. Copy to docs/live/ to check a measured run in.",
         "pass_rate": f"{passed}/{len(reports)}",
         "total_cost_usd": round(sum(report.cost_usd for report in reports), 6),
         "specs": [

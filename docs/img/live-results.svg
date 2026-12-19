@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="358" viewBox="0 0 970 358" font-family="-apple-system, Segoe UI, sans-serif" font-size="13">
+<rect width="970" height="358" fill="#ffffff"/>
+<text x="16" y="28" font-size="16" font-weight="600" fill="#1a202c">FlowSmith live eval: 7/7 passed, $7.33 total (claude-code/claude-opus-5-5)</text>
+<text x="190" y="56" fill="#718096">Cost per spec (USD, list price)</text>
+<text x="600" y="56" fill="#718096">Wall time per spec (s)</text>
+<text x="180" y="87" text-anchor="end" fill="#1a202c">staging_ingest</text>
+<rect x="190" y="74" width="108.3" height="18" rx="3" fill="#2f855a"/>
+<text x="304.3" y="87" fill="#1a202c">$0.53 pass</text>
+<rect x="600" y="74" width="83.8" height="18" rx="3" fill="#4a6fa5"/>
+<text x="689.8" y="87" fill="#1a202c">109s</text>
+<text x="180" y="121" text-anchor="end" fill="#1a202c">conformed_dimensions</text>
+<rect x="190" y="108" width="169.3" height="18" rx="3" fill="#2f855a"/>
+<text x="365.3" y="121" fill="#1a202c">$0.83 pass</text>
+<rect x="600" y="108" width="209.6" height="18" rx="3" fill="#4a6fa5"/>
+<text x="815.6" y="121" fill="#1a202c">273s</text>
+<text x="180" y="155" text-anchor="end" fill="#1a202c">facts_and_late_arrivals</text>
+<rect x="190" y="142" width="204.4" height="18" rx="3" fill="#2f855a"/>
+<text x="400.4" y="155" fill="#1a202c">$1.00 pass</text>
+<rect x="600" y="142" width="174.7" height="18" rx="3" fill="#4a6fa5"/>
+<text x="780.7" y="155" fill="#1a202c">228s</text>
+<text x="180" y="189" text-anchor="end" fill="#1a202c">credit_and_snapshots</text>
+<rect x="190" y="176" width="234.1" height="18" rx="3" fill="#2f855a"/>
+<text x="430.1" y="189" fill="#1a202c">$1.15 pass</text>
+<rect x="600" y="176" width="192.8" height="18" rx="3" fill="#4a6fa5"/>
+<text x="798.8" y="189" fill="#1a202c">251s</text>
+<text x="180" y="223" text-anchor="end" fill="#1a202c">data_quality</text>
+<rect x="190" y="210" width="211.2" height="18" rx="3" fill="#2f855a"/>
+<text x="407.2" y="223" fill="#1a202c">$1.03 pass</text>
+<rect x="600" y="210" width="149.8" height="18" rx="3" fill="#4a6fa5"/>
+<text x="755.8" y="223" fill="#1a202c">195s</text>
+<text x="180" y="257" text-anchor="end" fill="#1a202c">operate_and_correct</text>
+<rect x="190" y="244" width="268.4" height="18" rx="3" fill="#2f855a"/>
+<text x="464.4" y="257" fill="#1a202c">$1.31 pass</text>
+<rect x="600" y="244" width="282.4" height="18" rx="3" fill="#4a6fa5"/>
+<text x="888.4" y="257" fill="#1a202c">368s</text>
+<text x="180" y="291" text-anchor="end" fill="#1a202c">streaming_serving</text>
+<rect x="190" y="278" width="300.0" height="18" rx="3" fill="#2f855a"/>
+<text x="496.0" y="291" fill="#1a202c">$1.47 pass</text>
+<rect x="600" y="278" width="300.0" height="18" rx="3" fill="#4a6fa5"/>
+<text x="906.0" y="291" fill="#1a202c">391s</text>
+<text x="16" y="340" fill="#718096">Commit ce36af8. Each spec: one Dev attempt, graded by hidden reference tests.</text>
+</svg>
