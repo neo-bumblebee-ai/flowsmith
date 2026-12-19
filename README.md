@@ -18,7 +18,7 @@ Six named agents share one bounded loop: **Riya** (requirements), **Ava** (archi
 - **Offline by default.** The mock provider replays reference files, so CI runs the whole loop with no API key and no spend.
 - **Everything is synthetic.** The domain is Northwind Assurance, a fictional property, casualty and trade-credit insurer. The specs build one star schema: SCD2 dimensions, premium and claim facts, credit snapshots, declarative data-quality rules, restartable batches, and a streaming serving path.
 
-**[Open the Run Explorer](https://neo-bumblebee-ai.github.io/flowsmith/explorer/)** to replay the real runs: per-spec timelines of every agent call, tool call and guardrail check, with cost by agent. It also loads the first 3/7 run and the reviewer ablations.
+**[Open the Run Explorer](https://neo-bumblebee-ai.github.io/flowsmith/explorer/)** to replay the real runs: per-spec timelines of every agent call, tool call and guardrail check, with cost by agent. It also loads the first 3/7 run, the reviewer ablations, the three harder specs and all five pass@5 runs of `streaming_serving`.
 
 ## 60-second quickstart
 

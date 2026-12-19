@@ -17,6 +17,7 @@ OUT = ROOT / "docs" / "explorer" / "index.html"
 TEMPLATE = Path(__file__).with_name("run_explorer_template.html")
 
 LIVE = "docs/live/claude-code-claude-opus-5-5"
+PASSK = "docs/live/passk-streaming_serving.json"
 # (key, label, trace dir, which segment of each trace file, results file or None)
 RUNS = [
     ("run4", "Baseline: 7/7", "eval", -1, f"{LIVE}.json"),
@@ -29,6 +30,11 @@ RUNS = [
         -1,
         f"{LIVE}_plan-review-claude-haiku-5-5_grounded.json",
     ),
+    ("harder", "Harder specs: 3/3", "eval-harder", -1, f"{LIVE}_harder-specs.json"),
+    *[
+        (f"passk{i}", f"pass@5 #{i}: {'fail' if i == 1 else 'pass'}", f"passk-{i}", -1, (PASSK, i - 1))
+        for i in range(1, 6)
+    ],
 ]
 # Run 1 predates the committed results files. Outcomes are from its console log and
 # docs/FAILURE_ANALYSIS.md: three specs passed the hidden tests; four stopped at the $1 cap.
@@ -39,6 +45,16 @@ RUN_META = {
     "The traces omit the discarded Dev replies, so cost shows about $2.20 under the $7.51 reported.",
     "haiku": "Commit bb7015c. A stricter, cheaper reviewer sent 4 plans back; one spec ran out of plan budget.",
     "grounded": "Commit 1826309. Objections must cite the spec; one blocking round. The one failure was a Dev bug.",
+    "harder": "Three later specs (SCD2 merge, schema drift, CDC dedupe), run together. All passed first try.",
+    **{
+        f"passk{i}": "One of five independent runs of streaming_serving with the same model and settings. "
+        + (
+            "Dev failed the interface check, then the approval-rate test, and hit the three-attempt cap."
+            if i == 1
+            else "Dev passed on its first attempt and the hidden test graded it."
+        )
+        for i in range(1, 6)
+    },
 }
 SPEC_ORDER = [
     "staging_ingest",
@@ -48,6 +64,9 @@ SPEC_ORDER = [
     "data_quality",
     "operate_and_correct",
     "streaming_serving",
+    "scd2_merge",
+    "schema_drift",
+    "cdc_dedupe",
 ]
 
 
@@ -99,10 +118,14 @@ def _event(rec: dict, t0: float) -> dict:
     }
 
 
-def build_run(key: str, label: str, trace_dir: str, seg: int, results: str | None) -> dict:
+def build_run(key: str, label: str, trace_dir: str, seg: int, results: str | tuple[str, int] | None) -> dict:
     graded = {}
     if results:
-        for spec in json.loads((ROOT / results).read_text())["specs"]:
+        path, index = (results, None) if isinstance(results, str) else results
+        data = json.loads((ROOT / path).read_text())
+        if index is not None:
+            data = data["runs"][index]["result"]
+        for spec in data["specs"]:
             graded[spec["id"]] = spec
     specs = []
     for spec_id in SPEC_ORDER:
