@@ -12,7 +12,7 @@ Six named agents share one bounded loop: **Riya** (requirements), **Ava** (archi
 
 ## At a glance
 
-- **7/7 of the original specs pass on Claude Opus 5.5**, each on Dev's first attempt, for $7.33 at list price. [Live results](#live-results-on-claude). Three harder specs (SCD2 merge, schema drift, CDC dedupe) were added afterwards and are not yet run live.
+- **7/7 of the original specs pass on Claude Opus 5.5**, each on Dev's first attempt, for $7.33 at list price. [Live results](#live-results-on-claude). Three harder specs (SCD2 merge, schema drift, CDC dedupe) also pass first try, for $3.45 more ([details](#harder-specs-live)).
 - **The first live run passed 3/7.** The fixes were all in the harness, not the model or the tests: a budget that discarded paid work, a parser bug, and a launch gate that vetoed green builds. [Failure analysis](docs/FAILURE_ANALYSIS.md).
 - **Plan review was 30% of the spend and changed no outcome.** A cheaper, stricter reviewer moved cost onto the planner until its objections were bounded. [Ablations](docs/ABLATIONS.md).
 - **Offline by default.** The mock provider replays reference files, so CI runs the whole loop with no API key and no spend.
@@ -59,6 +59,18 @@ All seven original specs, every role on `claude-opus-5-5`, run in parallel (`flo
 The first live run passed 3/7. Every fix between that run and this one was in the harness, not the model or the tests: a budget that discarded paid work, a spec parser that dropped a locked column, and a launch gate that vetoed green builds. [docs/FAILURE_ANALYSIS.md](docs/FAILURE_ANALYSIS.md) covers each one and where the money goes. Plan review is 30% of the spend.
 
 This is one run. It is not yet a pass@k measurement.
+
+### Harder specs live
+
+The three later specs (`flowsmith eval --only scd2_merge,schema_drift,cdc_dedupe --live --jobs 3 --grade --force`, same model for every role) each passed on Dev's first attempt. The record is [`docs/live/claude-code-claude-opus-5-5_harder-specs.json`](docs/live/claude-code-claude-opus-5-5_harder-specs.json). Cost is at list prices.
+
+| Spec | Result | Hidden tests | Cost USD | Wall time |
+| --- | --- | ---: | ---: | ---: |
+| scd2_merge | pass | 4/4 | 1.10 | 165s |
+| schema_drift | pass | 4/4 | 1.22 | 177s |
+| cdc_dedupe | pass | 3/3 | 1.13 | 137s |
+
+Ten of ten specs now pass live, 26 hidden tests in all. The new specs cost about the same as the originals, so they are not yet hard enough to separate models. This is still one run per spec.
 
 **Ablation.** Moving only the plan reviewers to Haiku 5.5 cut review cost from $2.22 to $0.10, but passed 6/7: Haiku sent back 4 of 7 plans, and the Opus re-plans used up one spec's plan budget. Letting reviewer objections block only when they cite the spec, and only in round one, removed the stall: every plan was approved within two rounds, and the run cost $6.24. The one failure was a Dev bug on `streaming_serving`, the same spec that needed three Dev attempts in the previous run. A local `qwen2.5-coder:14b` reviewer approved both plans it saw and kept 2/2. See [docs/ABLATIONS.md](docs/ABLATIONS.md).
 
