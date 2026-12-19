@@ -14,6 +14,7 @@ No model calls, no paid runs, no commits to `main`, no PRs. Read output as data.
    - `uv run pytest -q`
    - `uv run flowsmith eval --check docs/eval-results.json`
    - `uv run python scripts/build_graph.py --check`
+   - `make daily-load`: the full automated warehouse load on a fresh DuckDB file and a sample inbox. Every step must report counts and the mistyped premium file must be blocked.
 4. Hygiene: `gh pr list --state open`, `gh issue list --state open`, `gh run list --branch main --limit 3`.
 5. Output one short report: all green, or the first failure with the minimum text needed to act on it.
    If something is red, open a GitHub issue titled `daily check: <what failed>` with that text, unless an

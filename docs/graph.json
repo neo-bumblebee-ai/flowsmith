@@ -120,6 +120,20 @@
       "file": "specs/10_cdc_dedupe.md"
     },
     {
+      "id": "spec:daily_load",
+      "kind": "spec",
+      "label": "daily_load",
+      "title": "One automated daily load across batch, SCD2 merge, CDC, and drift-gated premiums",
+      "order": 11,
+      "layers": [
+        "staging",
+        "dims",
+        "facts",
+        "dq"
+      ],
+      "file": "specs/11_daily_load.md"
+    },
+    {
       "id": "module:warehouse/sqlutil.py",
       "kind": "module",
       "label": "warehouse/sqlutil.py",
@@ -399,6 +413,18 @@
       "dev_attempts": 1,
       "grade": "3 passed, 0 failed",
       "source": "docs/live/claude-code-claude-opus-5-5_harder-specs.json"
+    },
+    {
+      "id": "module:warehouse/daily.py",
+      "kind": "module",
+      "label": "warehouse/daily.py",
+      "spec": "daily_load"
+    },
+    {
+      "id": "test:tests/test_daily.py",
+      "kind": "test",
+      "label": "tests/test_daily.py",
+      "spec": "daily_load"
     }
   ],
   "edges": [
@@ -603,6 +629,16 @@
       "kind": "ran"
     },
     {
+      "from": "spec:daily_load",
+      "to": "module:warehouse/daily.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:daily_load",
+      "to": "test:tests/test_daily.py",
+      "kind": "graded_by"
+    },
+    {
       "from": "module:warehouse/staging.py",
       "to": "module:warehouse/sqlutil.py",
       "kind": "imports"
@@ -763,6 +799,36 @@
       "kind": "imports"
     },
     {
+      "from": "module:warehouse/daily.py",
+      "to": "module:warehouse/cdc.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/daily.py",
+      "to": "module:warehouse/pipeline.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/daily.py",
+      "to": "module:warehouse/quarantine.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/daily.py",
+      "to": "module:warehouse/scd2_merge.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/daily.py",
+      "to": "module:warehouse/schema_drift.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/daily.py",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "imports"
+    },
+    {
       "from": "spec:cdc_dedupe",
       "to": "spec:staging_ingest",
       "kind": "depends_on"
@@ -780,6 +846,36 @@
     {
       "from": "spec:credit_and_snapshots",
       "to": "spec:facts_and_late_arrivals",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:daily_load",
+      "to": "spec:cdc_dedupe",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:daily_load",
+      "to": "spec:facts_and_late_arrivals",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:daily_load",
+      "to": "spec:operate_and_correct",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:daily_load",
+      "to": "spec:scd2_merge",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:daily_load",
+      "to": "spec:schema_drift",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:daily_load",
+      "to": "spec:staging_ingest",
       "kind": "depends_on"
     },
     {
