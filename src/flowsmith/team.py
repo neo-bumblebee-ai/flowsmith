@@ -53,6 +53,7 @@ from flowsmith.plan_gate import (
     failure_signature,
     interface_rejection,
     item_covered_by_lock,
+    item_grounded,
     item_out_of_scope,
     locked_interface_text,
     materialize_plan,
@@ -965,6 +966,11 @@ async def _run_plan_gate(
         else:
             signoffs.append(PlanSignoff(round=round_no, role="tess", verdict="go", items=[]))
             for role in ("riya", "dev", "dex", "leo"):
+                if live and round_no > max(1, policy.plan_review_blocking_rounds):
+                    # Reviewers already had their blocking round. Tess's deterministic check gates this one.
+                    note = "not re-asked: the review round limit is reached, and Tess's plan check passed"
+                    signoffs.append(PlanSignoff(round=round_no, role=role, verdict="go", items=[note]))  # type: ignore[arg-type]
+                    continue
                 signoffs.append(
                     await _reviewer_signoff(
                         role,
@@ -1048,7 +1054,11 @@ async def _reviewer_signoff(
     if signoff.verdict != "changes" or not signoff.items:
         return signoff
     interface = plan.interface or locked_interface_text(spec)
-    blocking = [item for item in signoff.items if not item_out_of_scope(item, spec.body, interface)]
+    blocking = [
+        item
+        for item in signoff.items
+        if not item_out_of_scope(item, spec.body, interface) and item_grounded(item, spec.body, interface)
+    ]
     if not blocking:
         return signoff.model_copy(update={"verdict": "go"})
     signoff = signoff.model_copy(update={"verdict": "changes", "items": blocking})
@@ -1073,7 +1083,11 @@ async def _reviewer_signoff(
     rechecked = _with_usage(rechecked, recall)
     if rechecked.verdict != "changes":
         return rechecked
-    rechecked_blocking = [item for item in rechecked.items if not item_out_of_scope(item, spec.body, interface)]
+    rechecked_blocking = [
+        item
+        for item in rechecked.items
+        if not item_out_of_scope(item, spec.body, interface) and item_grounded(item, spec.body, interface)
+    ]
     if not rechecked_blocking:
         return rechecked.model_copy(update={"verdict": "go"})
     if all(item_covered_by_lock(item, spec.body, interface) for item in rechecked_blocking):

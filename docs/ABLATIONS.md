@@ -10,6 +10,7 @@ In the 7/7 baseline run, four LLM plan reviewers (Riya, Dev, Dex, Leo) cost **$2
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | Opus 5.5 (baseline, `ce36af8`) | 7 | **7/7** | 0 of 7 | $2.22 | $7.33 | [json](live/claude-code-claude-opus-5-5.json) |
 | Haiku 5.5 (`bb7015c`) | 7 | 6/7 | 4 of 7 | $0.10 | $5.91 | [json](live/claude-code-claude-opus-5-5_plan-review-claude-haiku-5-5.json) |
+| Haiku 5.5, grounded objections, round 1 only (`1826309`) | 7 | 6/7 | 3 of 7, all approved in round 2 | $0.16 | $6.24 | [json](live/claude-code-claude-opus-5-5_plan-review-claude-haiku-5-5_grounded.json) |
 | qwen2.5-coder:14b, local (`bb7015c`) | 2 | 2/2 | 0 of 2 | $0.00 | $1.21 (baseline on the same 2: $1.56) | [json](live/claude-code-claude-opus-5-5_plan-review-ollama-qwen2.5-coder-14b.json) |
 
 Costs are estimates at list prices. The local run used a Mac mini (M4, 24 GB) through Ollama.
@@ -26,7 +27,20 @@ Costs are estimates at list prices. The local run used a Mac mini (M4, 24 GB) th
 
 1. **On these specs, the LLM plan reviewers did not change the outcome.** Opus and Qwen approved every plan. The deterministic contract check and the hidden tests did the gating.
 2. **A stricter reviewer is not free, even when its calls are cheap.** The cost moves to whoever has to answer the objection. Any reviewer swap needs to be measured on total cost and pass rate, not on review cost alone.
-3. **Next experiment:** keep Haiku, but let only objections that cite the spec or the locked interface block a plan, and keep style notes as advisory. That keeps the real catches and drops the re-plan loops.
+3. **Bound what a reviewer can block.** See the follow-up below.
+
+## Follow-up: grounded objections, one blocking round
+
+The next run kept Haiku and changed two rules (`1826309`):
+
+- An objection blocks only if it cites a name, constant, or file path from the spec or the locked interface. Anything else is kept as advice.
+- Reviewers can send a plan back once. After that, Tess's deterministic plan check is the only gate (`plan_review_blocking_rounds: 1` in `guardrails.yaml`).
+
+I replayed the earlier Haiku run's objections through the new rule offline, before spending anything. The real catches (`dim_date` columns, `dq/rules.yaml`) still block. The two commit-summary notes become advice.
+
+**Result: the re-planning stall is gone.** Every plan was approved within two rounds, and `data_quality` passed. Review cost $0.16 and the run cost $6.24, 15% below the Opus baseline.
+
+**The one failure was in Dev, not in planning.** `streaming_serving`'s plan was approved in round one. Dev then wrote an `approval_rate` that counted one decision instead of two and repeated the bug on both retries, so the spec stopped with `repeated_failure`. The same spec needed three Dev attempts in the previous Haiku run and one in the baseline. That points at Dev's run-to-run variance on the hardest spec, not at the reviewers, and it is the case for measuring pass@k next.
 
 ## Caveats
 

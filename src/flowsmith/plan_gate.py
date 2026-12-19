@@ -312,6 +312,29 @@ def item_out_of_scope(item: str, spec_body: str, interface: str) -> bool:
     return bool(unknown)
 
 
+_CITED_PATH = re.compile(r"\b[\w-]+(?:/[\w.-]+)*\.(?:py|ya?ml|sql|json|csv)\b")
+_CITED_SNAKE = re.compile(r"(?<![\w])_?[a-z]+(?:_[a-z0-9]+)+\b")
+_CITED_CONSTANT = re.compile(r"\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b")
+
+
+def cited_names(item: str) -> list[str]:
+    """Identifiers, constants, and file paths a reviewer item names."""
+    names = re.findall(r"`([^`]+)`", item)
+    names += _CITED_PATH.findall(item)
+    names += _CITED_SNAKE.findall(item)
+    names += _CITED_CONSTANT.findall(item)
+    return [name.strip() for name in names if name.strip()]
+
+
+def item_grounded(item: str, spec_body: str, interface: str) -> bool:
+    """True when a reviewer item names something the spec or the locked interface contains.
+
+    An item that cites nothing from either is a style note. It is kept as advice and does not block.
+    """
+    blob = f"{spec_body}\n{interface}"
+    return any(name in blob for name in cited_names(item))
+
+
 def item_covered_by_lock(item: str, spec_body: str, interface: str) -> bool:
     """True when a reviewer flagged text the locked interface or the spec already contains."""
     lowered = item.lower()

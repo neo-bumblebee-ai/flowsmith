@@ -579,3 +579,43 @@ def test_leo_cannot_block_a_launch_the_checks_support(tmp_path: Path, capsys: py
     assert "Decision: **go**" in launch
     assert "Leo advisory (not blocking): dq_rules and idempotent_restart were not run" in launch
     assert "pipeline: complete end-to-end" in printed
+
+
+def _reviewers_say(item: str, calls: list[dict[str, object]]):
+    inner = _transport(calls, complete_code=True, bad_contract=False)
+
+    def transport(url: str, headers: dict[str, str], payload: dict[str, object]) -> dict[str, object]:
+        messages = payload["messages"]
+        assert isinstance(messages, list)
+        if "Plan review" in str(messages[0]["content"]):
+            inner(url, headers, payload)
+            return _reply(json.dumps({"verdict": "changes", "items": [item]}))
+        return inner(url, headers, payload)
+
+    return transport
+
+
+def _plan_reviews(calls: list[dict[str, object]]) -> int:
+    return sum(1 for call in calls if "Plan review" in str(call["system"]))
+
+
+def test_a_style_note_does_not_send_the_plan_back(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    calls: list[dict[str, object]] = []
+    note = "The deploy block has no commit summary. Add a one-line summary so Dex can record it."
+    report = asyncio.run(_run(_claude(_reviewers_say(note, calls)), tmp_path))
+    printed = capsys.readouterr().out
+    assert report.passed
+    assert "plan approved: 5/5 go after 1 rounds" in printed
+    assert _plan_reviews(calls) == 4
+
+
+def test_reviewers_block_only_in_the_first_round(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    calls: list[dict[str, object]] = []
+    item = "The plan has no entry for `connect`, which the locked interface requires. Add it."
+    report = asyncio.run(_run(_claude(_reviewers_say(item, calls)), tmp_path))
+    printed = capsys.readouterr().out
+    assert report.passed
+    assert "plan approved: 5/5 go after 2 rounds" in printed
+    assert "not re-asked: the review round limit is reached" in printed
+    # Four reviewers in round 1. Round 2 is gated by Tess's deterministic check only.
+    assert _plan_reviews(calls) == 4

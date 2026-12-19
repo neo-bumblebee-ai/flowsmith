@@ -646,3 +646,17 @@ def test_missing_locked_function_includes_the_full_interface(tmp_path: Path) -> 
     assert "You must define exactly these names" in message
     assert "build_dimensions" in message
     assert any("build_dimensions" in item for item in items)
+
+
+def test_reviewer_items_must_cite_the_spec_or_interface_to_block() -> None:
+    from flowsmith.plan_gate import cited_names, item_grounded
+
+    root = find_repo_root()
+    spec = load_spec(root / "specs" / "05_data_quality.md")
+    interface = locked_interface_text(spec)
+    real = "The plan's modules list has no entry for dq/rules.yaml, which the spec says this change adds."
+    style = "The deploy block has no commit summary. Add a one-line commit summary for the branch."
+    assert "dq/rules.yaml" in cited_names(real)
+    assert item_grounded(real, spec.body, interface)
+    assert not item_grounded(style, spec.body, interface)
+    assert item_grounded("Set `WATERMARK_OP` per the lock.", "WATERMARK_OP = '>'", "")

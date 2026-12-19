@@ -25,6 +25,8 @@ class Policy(BaseModel):
     max_steps: int = 48
     max_iterations: int = 3
     plan_max_rounds: int = 3
+    # Rounds in which an LLM plan reviewer may send the plan back. Later rounds use the deterministic check only.
+    plan_review_blocking_rounds: int = 1
     max_tokens: int = 200_000
     plan_token_budget: int = 200_000
     max_cost_usd: float = 2.0
