@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Spec 11, `daily_load`: one automated load that runs the core batch, then an inbox of SCD2 change feeds, CDC files, and drift-gated premium files. `make daily-load` runs it on a sample inbox, and the daily check runs it every day.
+- Spec 11, `daily_load`: one automated load that runs the core batch, then an inbox of SCD2 change feeds, CDC files, and drift-gated premium files. `make daily-load` runs it on a sample inbox, and the daily check runs it every day. Live on Claude Opus 5.5 it passed on the first Dev attempt (2 hidden tests, $1.48 at list price).
 - Project graph (`scripts/build_graph.py`, `docs/graph.json`): spec, module, test and result nodes, `--check` for wiring and `--impact` for change reach. Project skills in `.claude/skills` for new specs, live evals, shipping a PR and a free daily check.
 - Three harder specs: `scd2_merge` (incremental SCD2 merge from a change feed), `schema_drift` (detect and decide on added, missing, reordered and mistyped columns), and `cdc_dedupe` (duplicate, out-of-order and deleted change events). Each has a reference module, hidden tests, and sample data. The mock eval is 10/10. Live on Claude Opus 5.5 all three passed on the first Dev attempt (11 hidden tests, $3.45 at list price). `streaming_serving` run five times live: 4/5 pass, $7.50 total.
 

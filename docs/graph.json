@@ -425,6 +425,16 @@
       "kind": "test",
       "label": "tests/test_daily.py",
       "spec": "daily_load"
+    },
+    {
+      "id": "run:daily_load",
+      "kind": "run",
+      "label": "live daily_load",
+      "passed": true,
+      "cost_usd": 1.48,
+      "dev_attempts": 1,
+      "grade": "2 passed, 0 failed",
+      "source": "docs/live/claude-code-claude-opus-5-5_daily-load.json"
     }
   ],
   "edges": [
@@ -637,6 +647,11 @@
       "from": "spec:daily_load",
       "to": "test:tests/test_daily.py",
       "kind": "graded_by"
+    },
+    {
+      "from": "spec:daily_load",
+      "to": "run:daily_load",
+      "kind": "ran"
     },
     {
       "from": "module:warehouse/staging.py",

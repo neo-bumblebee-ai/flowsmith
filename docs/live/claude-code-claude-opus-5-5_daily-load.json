@@ -1,0 +1,38 @@
+{
+  "provider": "claude-code",
+  "model": "claude-opus-5-5",
+  "mode": "live",
+  "note": "Written by flowsmith eval --live. Copy to docs/live/ to check a measured run in.",
+  "pass_rate": "1/1",
+  "total_cost_usd": 1.479509,
+  "specs": [
+    {
+      "id": "daily_load",
+      "passed": true,
+      "provider": "claude-code",
+      "model": "claude-opus-5-5",
+      "role_models": {
+        "riya": "claude-code/claude-opus-5-5",
+        "ava": "claude-code/claude-opus-5-5",
+        "dev": "claude-code/claude-opus-5-5",
+        "tess": "claude-code/claude-opus-5-5",
+        "dex": "claude-code/claude-opus-5-5",
+        "leo": "claude-code/claude-opus-5-5"
+      },
+      "iterations": 1,
+      "dev_attempts": 1,
+      "steps": 22,
+      "tokens": 217393,
+      "input_tokens": 191748,
+      "output_tokens": 26164,
+      "cached_input_tokens": 519,
+      "cache_write_tokens": 191209,
+      "uncached_input_tokens": 20,
+      "cost_usd": 1.479509,
+      "wall_time_s": 224.802,
+      "stop_reason": "approved",
+      "stopped_role": "",
+      "grade": "2 passed, 0 failed"
+    }
+  ]
+}

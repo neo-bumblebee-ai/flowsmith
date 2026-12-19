@@ -32,6 +32,7 @@ OUT_HTML = ROOT / "docs" / "graph" / "index.html"
 LIVE_FILES = [
     "docs/live/claude-code-claude-opus-5-5.json",
     "docs/live/claude-code-claude-opus-5-5_harder-specs.json",
+    "docs/live/claude-code-claude-opus-5-5_daily-load.json",
 ]
 PASSK_FILE = "docs/live/passk-streaming_serving.json"
 

@@ -12,7 +12,7 @@ Six named agents share one bounded loop: **Riya** (requirements), **Ava** (archi
 
 ## At a glance
 
-- **7/7 of the original specs pass on Claude Opus 5.5**, each on Dev's first attempt, for $7.33 at list price. [Live results](#live-results-on-claude). Three harder specs (SCD2 merge, schema drift, CDC dedupe) also pass first try, for $3.45 more ([details](#harder-specs-live)).
+- **7/7 of the original specs pass on Claude Opus 5.5**, each on Dev's first attempt, for $7.33 at list price. [Live results](#live-results-on-claude). Four later specs (SCD2 merge, schema drift, CDC dedupe, the automated daily load) also pass first try, for $4.93 more ([details](#harder-specs-live)).
 - **The first live run passed 3/7.** The fixes were all in the harness, not the model or the tests: a budget that discarded paid work, a parser bug, and a launch gate that vetoed green builds. [Failure analysis](docs/FAILURE_ANALYSIS.md).
 - **Plan review was 30% of the spend and changed no outcome.** A cheaper, stricter reviewer moved cost onto the planner until its objections were bounded. [Ablations](docs/ABLATIONS.md).
 - **Offline by default.** The mock provider replays reference files, so CI runs the whole loop with no API key and no spend.
@@ -69,8 +69,9 @@ The three later specs (`flowsmith eval --only scd2_merge,schema_drift,cdc_dedupe
 | scd2_merge | pass | 4/4 | 1.10 | 165s |
 | schema_drift | pass | 4/4 | 1.22 | 177s |
 | cdc_dedupe | pass | 3/3 | 1.13 | 137s |
+| daily_load | pass | 2/2 | 1.48 | 225s |
 
-Ten of ten specs now pass live, 26 hidden tests in all. The new specs cost about the same as the originals, so they are not yet hard enough to separate models. This is still one run per spec. The eleventh spec, `daily_load`, has not been run live yet.
+`daily_load` was run on its own later (`--only daily_load`), also passing on Dev's first attempt; its record is [`docs/live/claude-code-claude-opus-5-5_daily-load.json`](docs/live/claude-code-claude-opus-5-5_daily-load.json). All eleven specs now pass live, 28 hidden tests in all. The new specs cost about the same as the originals, so they are not yet hard enough to separate models. This is still one run per spec.
 
 ### Repeat runs: pass@5 on `streaming_serving`
 
