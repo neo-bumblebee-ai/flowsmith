@@ -12,3 +12,4 @@ docs/eval-results-*.json
 *.duckdb
 .DS_Store
 .flowsmith-cache/
+.claude/settings.local.json

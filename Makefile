@@ -1,4 +1,4 @@
-.PHONY: install lint test eval offline demo
+.PHONY: install lint test eval graph offline demo
 
 install:
 	uv sync
@@ -12,6 +12,9 @@ test:
 
 eval:
 	uv run flowsmith eval --check docs/eval-results.json
+
+graph:
+	uv run python scripts/build_graph.py --check
 
 offline: eval
 
