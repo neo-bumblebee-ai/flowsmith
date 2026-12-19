@@ -25,7 +25,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-stream = ["confluent-kafka>=2.6", "psycopg[binary]>=3.2"]
+stream = ["confluent-kafka>=2.6", "psycopg[binary]>=3.3.10"]
 
 [project.urls]
 Homepage = "https://github.com/neo-bumblebee-ai/flowsmith"
