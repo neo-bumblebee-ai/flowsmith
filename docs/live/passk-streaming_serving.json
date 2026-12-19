@@ -1,0 +1,213 @@
+{
+  "spec": "streaming_serving",
+  "model": "claude-code/claude-opus-5-5",
+  "k": 5,
+  "passed": 4,
+  "runs": [
+    {
+      "run": 1,
+      "result": {
+        "provider": "claude-code",
+        "model": "claude-opus-5-5",
+        "mode": "live",
+        "note": "Written by flowsmith eval --live. Copy to docs/live/ to check a measured run in.",
+        "pass_rate": "0/1",
+        "total_cost_usd": 1.702007,
+        "specs": [
+          {
+            "id": "streaming_serving",
+            "passed": false,
+            "provider": "claude-code",
+            "model": "claude-opus-5-5",
+            "role_models": {
+              "riya": "claude-code/claude-opus-5-5",
+              "ava": "claude-code/claude-opus-5-5",
+              "dev": "claude-code/claude-opus-5-5",
+              "tess": "claude-code/claude-opus-5-5",
+              "dex": "claude-code/claude-opus-5-5",
+              "leo": "claude-code/claude-opus-5-5"
+            },
+            "iterations": 3,
+            "dev_attempts": 3,
+            "steps": 23,
+            "tokens": 214444,
+            "input_tokens": 261530,
+            "output_tokens": 40815,
+            "cached_input_tokens": 87901,
+            "cache_write_tokens": 173611,
+            "uncached_input_tokens": 18,
+            "cost_usd": 1.702007,
+            "wall_time_s": 325.509,
+            "stop_reason": "dev_attempts",
+            "stopped_role": "Dev",
+            "grade": ""
+          }
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "result": {
+        "provider": "claude-code",
+        "model": "claude-opus-5-5",
+        "mode": "live",
+        "note": "Written by flowsmith eval --live. Copy to docs/live/ to check a measured run in.",
+        "pass_rate": "1/1",
+        "total_cost_usd": 1.390217,
+        "specs": [
+          {
+            "id": "streaming_serving",
+            "passed": true,
+            "provider": "claude-code",
+            "model": "claude-opus-5-5",
+            "role_models": {
+              "riya": "claude-code/claude-opus-5-5",
+              "ava": "claude-code/claude-opus-5-5",
+              "dev": "claude-code/claude-opus-5-5",
+              "tess": "claude-code/claude-opus-5-5",
+              "dex": "claude-code/claude-opus-5-5",
+              "leo": "claude-code/claude-opus-5-5"
+            },
+            "iterations": 1,
+            "dev_attempts": 1,
+            "steps": 23,
+            "tokens": 180987,
+            "input_tokens": 150407,
+            "output_tokens": 32330,
+            "cached_input_tokens": 1750,
+            "cache_write_tokens": 148639,
+            "uncached_input_tokens": 18,
+            "cost_usd": 1.390217,
+            "wall_time_s": 263.317,
+            "stop_reason": "approved",
+            "stopped_role": "",
+            "grade": "1 passed, 0 failed"
+          }
+        ]
+      }
+    },
+    {
+      "run": 3,
+      "result": {
+        "provider": "claude-code",
+        "model": "claude-opus-5-5",
+        "mode": "live",
+        "note": "Written by flowsmith eval --live. Copy to docs/live/ to check a measured run in.",
+        "pass_rate": "1/1",
+        "total_cost_usd": 1.554912,
+        "specs": [
+          {
+            "id": "streaming_serving",
+            "passed": true,
+            "provider": "claude-code",
+            "model": "claude-opus-5-5",
+            "role_models": {
+              "riya": "claude-code/claude-opus-5-5",
+              "ava": "claude-code/claude-opus-5-5",
+              "dev": "claude-code/claude-opus-5-5",
+              "tess": "claude-code/claude-opus-5-5",
+              "dex": "claude-code/claude-opus-5-5",
+              "leo": "claude-code/claude-opus-5-5"
+            },
+            "iterations": 1,
+            "dev_attempts": 1,
+            "steps": 23,
+            "tokens": 191750,
+            "input_tokens": 153778,
+            "output_tokens": 39722,
+            "cached_input_tokens": 1750,
+            "cache_write_tokens": 152010,
+            "uncached_input_tokens": 18,
+            "cost_usd": 1.554912,
+            "wall_time_s": 320.282,
+            "stop_reason": "approved",
+            "stopped_role": "",
+            "grade": "1 passed, 0 failed"
+          }
+        ]
+      }
+    },
+    {
+      "run": 4,
+      "result": {
+        "provider": "claude-code",
+        "model": "claude-opus-5-5",
+        "mode": "live",
+        "note": "Written by flowsmith eval --live. Copy to docs/live/ to check a measured run in.",
+        "pass_rate": "1/1",
+        "total_cost_usd": 1.412202,
+        "specs": [
+          {
+            "id": "streaming_serving",
+            "passed": true,
+            "provider": "claude-code",
+            "model": "claude-opus-5-5",
+            "role_models": {
+              "riya": "claude-code/claude-opus-5-5",
+              "ava": "claude-code/claude-opus-5-5",
+              "dev": "claude-code/claude-opus-5-5",
+              "tess": "claude-code/claude-opus-5-5",
+              "dex": "claude-code/claude-opus-5-5",
+              "leo": "claude-code/claude-opus-5-5"
+            },
+            "iterations": 1,
+            "dev_attempts": 1,
+            "steps": 23,
+            "tokens": 187163,
+            "input_tokens": 156568,
+            "output_tokens": 31745,
+            "cached_input_tokens": 1150,
+            "cache_write_tokens": 155400,
+            "uncached_input_tokens": 18,
+            "cost_usd": 1.412202,
+            "wall_time_s": 254.721,
+            "stop_reason": "approved",
+            "stopped_role": "",
+            "grade": "1 passed, 0 failed"
+          }
+        ]
+      }
+    },
+    {
+      "run": 5,
+      "result": {
+        "provider": "claude-code",
+        "model": "claude-opus-5-5",
+        "mode": "live",
+        "note": "Written by flowsmith eval --live. Copy to docs/live/ to check a measured run in.",
+        "pass_rate": "1/1",
+        "total_cost_usd": 1.438604,
+        "specs": [
+          {
+            "id": "streaming_serving",
+            "passed": true,
+            "provider": "claude-code",
+            "model": "claude-opus-5-5",
+            "role_models": {
+              "riya": "claude-code/claude-opus-5-5",
+              "ava": "claude-code/claude-opus-5-5",
+              "dev": "claude-code/claude-opus-5-5",
+              "tess": "claude-code/claude-opus-5-5",
+              "dex": "claude-code/claude-opus-5-5",
+              "leo": "claude-code/claude-opus-5-5"
+            },
+            "iterations": 1,
+            "dev_attempts": 1,
+            "steps": 24,
+            "tokens": 186084,
+            "input_tokens": 154503,
+            "output_tokens": 33850,
+            "cached_input_tokens": 2269,
+            "cache_write_tokens": 152214,
+            "uncached_input_tokens": 20,
+            "cost_usd": 1.438604,
+            "wall_time_s": 274.642,
+            "stop_reason": "approved",
+            "stopped_role": "",
+            "grade": "1 passed, 0 failed"
+          }
+        ]
+      }
+    }
+  ]
+}

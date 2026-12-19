@@ -72,6 +72,20 @@ The three later specs (`flowsmith eval --only scd2_merge,schema_drift,cdc_dedupe
 
 Ten of ten specs now pass live, 26 hidden tests in all. The new specs cost about the same as the originals, so they are not yet hard enough to separate models. This is still one run per spec.
 
+### Repeat runs: pass@5 on `streaming_serving`
+
+`streaming_serving` is the spec that needed three Dev attempts earlier, so I ran it five times, independently, with the same model and settings (`--spec streaming_serving --live --grade --force`). The record is [`docs/live/passk-streaming_serving.json`](docs/live/passk-streaming_serving.json).
+
+| Run | Result | Dev attempts | Cost USD |
+| --- | --- | ---: | ---: |
+| 1 | fail | 3 (cap) | 1.70 |
+| 2 | pass | 1 | 1.39 |
+| 3 | pass | 1 | 1.55 |
+| 4 | pass | 1 | 1.41 |
+| 5 | pass | 1 | 1.44 |
+
+Four of five passed on the first Dev attempt, and the hidden test graded each of them. Run 1 first failed the interface check (wrong signatures for `over_limit_alerts` and `KafkaBroker`). Its next two attempts passed that check but failed the test: the approval-rate aggregate counted 0 decisions where 2 were expected. The five runs cost $7.50 in all. With n=5 this is a rough estimate (80%, wide error bars), not a benchmark.
+
 **Ablation.** Moving only the plan reviewers to Haiku 5.5 cut review cost from $2.22 to $0.10, but passed 6/7: Haiku sent back 4 of 7 plans, and the Opus re-plans used up one spec's plan budget. Letting reviewer objections block only when they cite the spec, and only in round one, removed the stall: every plan was approved within two rounds, and the run cost $6.24. The one failure was a Dev bug on `streaming_serving`, the same spec that needed three Dev attempts in the previous run. A local `qwen2.5-coder:14b` reviewer approved both plans it saw and kept 2/2. See [docs/ABLATIONS.md](docs/ABLATIONS.md).
 
 ## Offline eval (mock provider)
