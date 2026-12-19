@@ -1,14 +1,19 @@
+# Version-update PRs are off: this repository does not accept pull requests.
+# Setting the limit to 0 keeps this file and leaves security updates on.
 version: 2
 updates:
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
   - package-ecosystem: docker
     directory: /deploy
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
