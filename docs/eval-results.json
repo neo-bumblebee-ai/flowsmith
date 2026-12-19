@@ -1,11 +1,11 @@
 {
   "provider": "mock",
-  "pass_count": 10,
-  "spec_count": 10,
-  "pass_rate": "10/10",
-  "total_iterations": 11,
-  "mean_iterations": 1.1,
-  "total_steps": 184,
+  "pass_count": 11,
+  "spec_count": 11,
+  "pass_rate": "11/11",
+  "total_iterations": 12,
+  "mean_iterations": 1.09,
+  "total_steps": 201,
   "total_cost_usd": 0.0,
   "specs": [
     {
@@ -82,6 +82,14 @@
     },
     {
       "id": "cdc_dedupe",
+      "passed": true,
+      "iterations": 1,
+      "steps": 17,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    },
+    {
+      "id": "daily_load",
       "passed": true,
       "iterations": 1,
       "steps": 17,

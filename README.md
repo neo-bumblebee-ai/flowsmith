@@ -70,7 +70,7 @@ The three later specs (`flowsmith eval --only scd2_merge,schema_drift,cdc_dedupe
 | schema_drift | pass | 4/4 | 1.22 | 177s |
 | cdc_dedupe | pass | 3/3 | 1.13 | 137s |
 
-Ten of ten specs now pass live, 26 hidden tests in all. The new specs cost about the same as the originals, so they are not yet hard enough to separate models. This is still one run per spec.
+Ten of ten specs now pass live, 26 hidden tests in all. The new specs cost about the same as the originals, so they are not yet hard enough to separate models. This is still one run per spec. The eleventh spec, `daily_load`, has not been run live yet.
 
 ### Repeat runs: pass@5 on `streaming_serving`
 
@@ -108,8 +108,9 @@ These numbers are the mock-provider run recorded in [`docs/eval-results.json`](d
 | scd2_merge | pass | 1 | 17 | 0 |
 | schema_drift | pass | 1 | 17 | 0 |
 | cdc_dedupe | pass | 1 | 17 | 0 |
+| daily_load | pass | 1 | 17 | 0 |
 
-Pass rate **10/10**. Review iterations **11** (mean 1.1). Steps **184**. Cost **0 USD**. The mock replays the reference files, so this checks that the specs, contracts, reference warehouse, and hidden tests agree. It does not measure a model.
+Pass rate **11/11**. Review iterations **12** (mean 1.1). Steps **201**. Cost **0 USD**. The mock replays the reference files, so this checks that the specs, contracts, reference warehouse, and hidden tests agree. It does not measure a model.
 
 `facts_and_late_arrivals` takes two iterations. The first attempt's `WATERMARK_OP` does not match the locked constant, so the interface check sends it back to Dev before pytest. Tess never calls a model unless `--review` is set. The second iteration uses the exclusive watermark and passes.
 
@@ -200,6 +201,14 @@ The warehouse in `examples/northwind` is the reference build.
 
 All names and rows are synthetic. Northwind Assurance is fictional.
 
+### Daily load
+
+`warehouse/daily.py` (spec 11) joins everything into one automated load. It runs the core batch, then applies whatever landed in an inbox folder: policyholder change feeds (SCD2 merge), claim CDC files, and new premium files (schema-drift gate, then an incremental batch). A blocked file goes to `rejected/`, the rest of the load still runs, and handled files move to `processed/`. Later runs keep the merged dimension history. Replaying a file changes nothing.
+
+```bash
+make daily-load        # fresh warehouse plus a sample inbox, prints what each step did
+```
+
 ## Docker demo
 
 ```bash
@@ -227,7 +236,7 @@ Live defaults, overridable with flags: 16384 completion tokens for a Dev call (`
 # estimate the first Dev call; no API request
 uv run flowsmith eval --provider claude-code --spec staging_ingest --dry-run
 
-# all ten specs at once on Claude through the claude CLI, with hidden-test grades
+# all eleven specs at once on Claude through the claude CLI, with hidden-test grades
 uv run flowsmith eval --all --live --jobs 7 --grade
 
 # only the specs that failed in the latest runs/eval results file
@@ -266,7 +275,7 @@ uv run flowsmith grade --spec staging_ingest --artifacts runs/eval/staging_inges
 
 ## Autopilot
 
-`flowsmith autopilot` runs the queue with no person between stages. The default queue is all ten specs and the default provider is mock. `--resume` continues from the last checkpointed stage and does not repeat that stage's model call. A hard stop writes `runs/autopilot/status.json` and `runs/autopilot/ALERT.md` and exits non-zero. It does not send mail or chat, and it does not push, open a pull request, or merge. `--open-pr` stays on `flowsmith run`.
+`flowsmith autopilot` runs the queue with no person between stages. The default queue is all eleven specs and the default provider is mock. `--resume` continues from the last checkpointed stage and does not repeat that stage's model call. A hard stop writes `runs/autopilot/status.json` and `runs/autopilot/ALERT.md` and exits non-zero. It does not send mail or chat, and it does not push, open a pull request, or merge. `--open-pr` stays on `flowsmith run`.
 
 ```bash
 uv run flowsmith autopilot

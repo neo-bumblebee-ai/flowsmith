@@ -1,4 +1,4 @@
-.PHONY: install lint test eval graph offline demo
+.PHONY: install lint test eval graph daily-load offline demo
 
 install:
 	uv sync
@@ -15,6 +15,9 @@ eval:
 
 graph:
 	uv run python scripts/build_graph.py --check
+
+daily-load:
+	cd examples/northwind && PYTHONPATH=. uv run --project ../.. python -m warehouse.daily --demo
 
 offline: eval
 

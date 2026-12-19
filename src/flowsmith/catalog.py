@@ -177,6 +177,20 @@ SCENARIOS: dict[str, Scenario] = {
                 "A higher-seq update reinstates a deleted claim.",
             ),
         ),
+        Scenario(
+            id="daily_load",
+            title="One automated daily load across batch, SCD2 merge, CDC, and drift-gated premiums",
+            summary="Run the core batch, then apply an inbox of change feeds, CDC files, and new premium files.",
+            skills=("python-pipeline", "pytest-writer"),
+            files=("warehouse/daily.py",),
+            tests=("tests/test_daily.py",),
+            sample_sql="SELECT count(*) AS n FROM read_csv_auto('data/policyholder_changes.csv')",
+            acceptance=(
+                "Later runs keep merged dimension history instead of rebuilding it.",
+                "A blocked premium file is set aside and the rest of the load still runs.",
+                "Handled files leave the inbox, and replaying them changes nothing.",
+            ),
+        ),
     )
 }
 

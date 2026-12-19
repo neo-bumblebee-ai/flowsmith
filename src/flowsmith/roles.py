@@ -47,6 +47,7 @@ _LAYERS = {
     "scd2_merge": ["dims"],
     "schema_drift": ["staging"],
     "cdc_dedupe": ["facts"],
+    "daily_load": ["staging", "dims", "facts", "dq"],
 }
 
 _JSON = "Reply with one JSON object and no markdown fence."
