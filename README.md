@@ -1,6 +1,6 @@
 # FlowSmith
 
-[![CI](https://github.com/neo-bumblebee-ai/software-factory/actions/workflows/ci.yml/badge.svg)](https://github.com/neo-bumblebee-ai/software-factory/actions/workflows/ci.yml)
+[![CI](https://github.com/neo-bumblebee-ai/flowsmith/actions/workflows/ci.yml/badge.svg)](https://github.com/neo-bumblebee-ai/flowsmith/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -18,7 +18,7 @@ Six named agents share one bounded loop: **Riya** (requirements), **Ava** (archi
 - **Offline by default.** The mock provider replays reference files, so CI runs the whole loop with no API key and no spend.
 - **Everything is synthetic.** The domain is Northwind Assurance, a fictional property, casualty and trade-credit insurer. The specs build one star schema: SCD2 dimensions, premium and claim facts, credit snapshots, declarative data-quality rules, restartable batches, and a streaming serving path.
 
-**[Open the Run Explorer](https://neo-bumblebee-ai.github.io/software-factory/explorer/)** to replay the real runs: per-spec timelines of every agent call, tool call and guardrail check, with cost by agent. It also loads the first 3/7 run and the reviewer ablations.
+**[Open the Run Explorer](https://neo-bumblebee-ai.github.io/flowsmith/explorer/)** to replay the real runs: per-spec timelines of every agent call, tool call and guardrail check, with cost by agent. It also loads the first 3/7 run and the reviewer ablations.
 
 ## 60-second quickstart
 

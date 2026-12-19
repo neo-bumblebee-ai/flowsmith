@@ -28,10 +28,10 @@ dependencies = [
 stream = ["confluent-kafka>=2.6", "psycopg[binary]>=3.2"]
 
 [project.urls]
-Homepage = "https://github.com/neo-bumblebee-ai/software-factory"
-Documentation = "https://github.com/neo-bumblebee-ai/software-factory/tree/main/docs"
-Issues = "https://github.com/neo-bumblebee-ai/software-factory/issues"
-Changelog = "https://github.com/neo-bumblebee-ai/software-factory/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/neo-bumblebee-ai/flowsmith"
+Documentation = "https://github.com/neo-bumblebee-ai/flowsmith/tree/main/docs"
+Issues = "https://github.com/neo-bumblebee-ai/flowsmith/issues"
+Changelog = "https://github.com/neo-bumblebee-ai/flowsmith/blob/main/CHANGELOG.md"
 
 [project.scripts]
 flowsmith = "flowsmith.cli:app"
