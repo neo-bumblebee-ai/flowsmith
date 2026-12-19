@@ -138,6 +138,45 @@ SCENARIOS: dict[str, Scenario] = {
                 "The over-limit event is on the dead-letter topic and in error_reject.",
             ),
         ),
+        Scenario(
+            id="scd2_merge",
+            title="Incremental SCD2 merge from a change feed",
+            summary="Apply upserts and deletes to an SCD2 dimension without a rebuild, and ignore stale changes.",
+            skills=("sql-quality", "python-pipeline", "pytest-writer"),
+            files=("warehouse/scd2_merge.py",),
+            tests=("tests/test_scd2_merge.py",),
+            sample_sql="SELECT count(*) AS n FROM read_csv_auto('data/policyholder_changes.csv')",
+            acceptance=(
+                "A newer upsert closes the current version and inserts a new one.",
+                "Running the same feed twice inserts and closes nothing the second time.",
+            ),
+        ),
+        Scenario(
+            id="schema_drift",
+            title="Detect and handle schema drift in an extract",
+            summary="Detect added, missing, reordered, and mistyped columns, then accept, warn, or block the load.",
+            skills=("python-pipeline", "pytest-writer"),
+            files=("warehouse/schema_drift.py",),
+            tests=("tests/test_schema_drift.py",),
+            sample_sql="SELECT count(*) AS n FROM read_csv_auto('data/premiums_drift_added.csv')",
+            acceptance=(
+                "A missing required column or an uncastable value blocks the load and leaves the table untouched.",
+                "Every attempt, including a blocked one, is logged.",
+            ),
+        ),
+        Scenario(
+            id="cdc_dedupe",
+            title="Apply a CDC feed with duplicates, out-of-order events, and deletes",
+            summary="Keep a current-state table correct when events repeat, arrive late, or delete records.",
+            skills=("sql-quality", "python-pipeline", "pytest-writer"),
+            files=("warehouse/cdc.py",),
+            tests=("tests/test_cdc.py",),
+            sample_sql="SELECT count(*) AS n FROM read_csv_auto('data/claim_cdc_1.csv')",
+            acceptance=(
+                "A replayed or stale event changes nothing.",
+                "A higher-seq update reinstates a deleted claim.",
+            ),
+        ),
     )
 }
 

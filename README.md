@@ -12,7 +12,7 @@ Six named agents share one bounded loop: **Riya** (requirements), **Ava** (archi
 
 ## At a glance
 
-- **7/7 specs pass on Claude Opus 5.5**, each on Dev's first attempt, for $7.33 at list price. [Live results](#live-results-on-claude).
+- **7/7 of the original specs pass on Claude Opus 5.5**, each on Dev's first attempt, for $7.33 at list price. [Live results](#live-results-on-claude). Three harder specs (SCD2 merge, schema drift, CDC dedupe) were added afterwards and are not yet run live.
 - **The first live run passed 3/7.** The fixes were all in the harness, not the model or the tests: a budget that discarded paid work, a parser bug, and a launch gate that vetoed green builds. [Failure analysis](docs/FAILURE_ANALYSIS.md).
 - **Plan review was 30% of the spend and changed no outcome.** A cheaper, stricter reviewer moved cost onto the planner until its objections were bounded. [Ablations](docs/ABLATIONS.md).
 - **Offline by default.** The mock provider replays reference files, so CI runs the whole loop with no API key and no spend.
@@ -44,7 +44,7 @@ uv run flowsmith run specs/*.md --approve
 
 The Run Explorer above replays these runs. Rebuild it from local traces with `uv run python scripts/build_run_explorer.py`.
 
-All seven specs, every role on `claude-opus-5-5`, run in parallel (`flowsmith eval --all --live --jobs 7 --grade --force`) on a development-branch commit (`ce36af8`, since squash-merged). Each spec passed on its first Dev attempt, and the hidden reference tests (15 in total) graded every one. The record is [`docs/live/claude-code-claude-opus-5-5.json`](docs/live/claude-code-claude-opus-5-5.json). Cost is an estimate at list prices.
+All seven original specs, every role on `claude-opus-5-5`, run in parallel (`flowsmith eval --all --live --jobs 7 --grade --force`) on a development-branch commit (`ce36af8`, since squash-merged). Each spec passed on its first Dev attempt, and the hidden reference tests (15 in total) graded every one. The record is [`docs/live/claude-code-claude-opus-5-5.json`](docs/live/claude-code-claude-opus-5-5.json). Cost is an estimate at list prices.
 
 | Spec | Result | Hidden tests | Cost USD | Wall time |
 | --- | --- | ---: | ---: | ---: |
@@ -75,8 +75,11 @@ These numbers are the mock-provider run recorded in [`docs/eval-results.json`](d
 | data_quality | pass | 1 | 18 | 0 |
 | operate_and_correct | pass | 1 | 19 | 0 |
 | streaming_serving | pass | 1 | 19 | 0 |
+| scd2_merge | pass | 1 | 17 | 0 |
+| schema_drift | pass | 1 | 17 | 0 |
+| cdc_dedupe | pass | 1 | 17 | 0 |
 
-Pass rate **7/7**. Review iterations **8** (mean 1.14). Steps **133**. Cost **0 USD**.
+Pass rate **10/10**. Review iterations **11** (mean 1.1). Steps **184**. Cost **0 USD**. The mock replays the reference files, so this checks that the specs, contracts, reference warehouse, and hidden tests agree. It does not measure a model.
 
 `facts_and_late_arrivals` takes two iterations. The first attempt's `WATERMARK_OP` does not match the locked constant, so the interface check sends it back to Dev before pytest. Tess never calls a model unless `--review` is set. The second iteration uses the exclusive watermark and passes.
 
@@ -194,7 +197,7 @@ Live defaults, overridable with flags: 16384 completion tokens for a Dev call (`
 # estimate the first Dev call; no API request
 uv run flowsmith eval --provider claude-code --spec staging_ingest --dry-run
 
-# all seven specs at once on Claude through the claude CLI, with hidden-test grades
+# all ten specs at once on Claude through the claude CLI, with hidden-test grades
 uv run flowsmith eval --all --live --jobs 7 --grade
 
 # only the specs that failed in the latest runs/eval results file
@@ -233,7 +236,7 @@ uv run flowsmith grade --spec staging_ingest --artifacts runs/eval/staging_inges
 
 ## Autopilot
 
-`flowsmith autopilot` runs the queue with no person between stages. The default queue is all seven specs and the default provider is mock. `--resume` continues from the last checkpointed stage and does not repeat that stage's model call. A hard stop writes `runs/autopilot/status.json` and `runs/autopilot/ALERT.md` and exits non-zero. It does not send mail or chat, and it does not push, open a pull request, or merge. `--open-pr` stays on `flowsmith run`.
+`flowsmith autopilot` runs the queue with no person between stages. The default queue is all ten specs and the default provider is mock. `--resume` continues from the last checkpointed stage and does not repeat that stage's model call. A hard stop writes `runs/autopilot/status.json` and `runs/autopilot/ALERT.md` and exits non-zero. It does not send mail or chat, and it does not push, open a pull request, or merge. `--open-pr` stays on `flowsmith run`.
 
 ```bash
 uv run flowsmith autopilot

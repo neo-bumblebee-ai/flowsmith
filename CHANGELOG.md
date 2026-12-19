@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Three harder specs: `scd2_merge` (incremental SCD2 merge from a change feed), `schema_drift` (detect and decide on added, missing, reordered and mistyped columns), and `cdc_dedupe` (duplicate, out-of-order and deleted change events). Each has a reference module, hidden tests, and sample data. The mock eval is 10/10. They have not been run live yet.
+
 ## 0.1.0
 
 First public release.

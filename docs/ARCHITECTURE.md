@@ -35,7 +35,7 @@ The server process does not inherit API keys. Pytest is started with a filtered 
 
 ## Providers
 
-`MockProvider` is the default. For the seven bundled specs it returns the reference files in `examples/northwind`. One spec, `facts_and_late_arrivals`, rewrites `WATERMARK_OP` to `>=` on iteration 1 so the exclusive-watermark test fails. Iteration 2 restores `>`.
+`MockProvider` is the default. For the ten bundled specs it returns the reference files in `examples/northwind`. One spec, `facts_and_late_arrivals`, rewrites `WATERMARK_OP` to `>=` on iteration 1 so the exclusive-watermark test fails. Iteration 2 restores `>`.
 
 `ClaudeCodeProvider` (`claude-code`) is the default live provider. It runs the signed-in `claude` CLI in print mode with no tools, no MCP servers, no settings, and a replaced system prompt, so it needs no API key. Every role uses `claude-opus-5-5` unless `--model` or flowsmith.toml says otherwise. `AnthropicProvider` (`anthropic`) calls the Messages API directly with `ANTHROPIC_API_KEY`, streams each call, and puts a `cache_control` breakpoint on the stable system prefix. `OpenAIProvider` posts to its own API. `OllamaProvider` uses `http://localhost:11434/v1` and sends no API key.
 
