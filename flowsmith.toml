@@ -12,11 +12,11 @@
 host = "http://localhost:11434/v1"
 
 # request_timeout_s, num_ctx, and keep_alive apply only when a role's provider is ollama.
-# num_ctx 16384 fits qwen2.5-coder:14b on a 24GB machine.
+# num_ctx 32768 fits qwen2.5-coder:14b on a 24GB machine (14GB loaded) and holds a full plan-review prompt.
 # anthropic_request_timeout_s bounds each claude-code or anthropic call.
 [models]
-request_timeout_s = 600
-num_ctx = 16384
+request_timeout_s = 900
+num_ctx = 32768
 keep_alive = "30m"
 anthropic_request_timeout_s = 900
 

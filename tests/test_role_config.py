@@ -6,10 +6,11 @@ import pytest
 
 from flowsmith.models import CompletionRequest, RequirementsDoc
 from flowsmith.policy import find_repo_root
-from flowsmith.providers import DEFAULT_ANTHROPIC_MODEL, LIVE_MAX_OUTPUT_TOKENS
+from flowsmith.providers import DEFAULT_ANTHROPIC_MODEL, LIVE_MAX_OUTPUT_TOKENS, ProviderError
 from flowsmith.role_config import (
     DEFAULT_OLLAMA_MODEL,
     apply_dev_model,
+    apply_plan_review,
     apply_role_overrides,
     build_role_providers,
     load_role_config,
@@ -171,3 +172,40 @@ def test_mixed_providers_use_separate_fake_clients(monkeypatch: pytest.MonkeyPat
     )
     assert f"Dev (Developer, ollama/{DEFAULT_OLLAMA_MODEL})" in line
     assert "$0.0000" in line
+
+
+def test_plan_review_provider_adds_one_client_and_leaves_roles_alone(monkeypatch: pytest.MonkeyPatch) -> None:
+    from flowsmith.team import _reviewer_provider
+
+    config = load_role_config(find_repo_root() / "flowsmith.toml")
+    assert config.plan_review is None
+    assert apply_plan_review(config, None, None) is config
+    updated = apply_plan_review(config, "ollama", None)
+    assert updated.plan_review is not None
+    assert updated.plan_review.provider == "ollama"
+    assert updated.plan_review.model == DEFAULT_OLLAMA_MODEL
+    assert updated.roles == config.roles
+    assert uses_provider(updated, "ollama")
+    local = DEFAULT_OLLAMA_MODEL.replace(":", "-")
+    expected = f"eval-results-claude-code-{DEFAULT_ANTHROPIC_MODEL}_plan-review-ollama-{local}.json"
+    assert results_filename(updated) == expected
+    providers = build_role_providers(updated, find_repo_root(), transport=lambda *_a, **_k: {})
+    assert providers["plan_review"].name == "ollama"
+    assert providers["dex"].name == "claude-code"
+    for role in ("riya", "dev", "dex", "leo"):
+        assert _reviewer_provider(providers, role) is providers["plan_review"]
+    plain = build_role_providers(config, find_repo_root())
+    assert "plan_review" not in plain
+    assert _reviewer_provider(plain, "leo") is plain["leo"]
+    haiku = apply_plan_review(config, "claude-code", "claude-haiku-5-5")
+    assert haiku.plan_review is not None and haiku.plan_review.model == "claude-haiku-5-5"
+    with pytest.raises(ProviderError):
+        apply_plan_review(config, None, "claude-haiku-5-5")
+
+
+def test_plan_review_table_in_toml(tmp_path) -> None:
+    path = tmp_path / "flowsmith.toml"
+    path.write_text('[plan_review]\nprovider = "ollama"\n', encoding="utf-8")
+    config = load_role_config(path)
+    assert config.plan_review is not None
+    assert config.plan_review.model == DEFAULT_OLLAMA_MODEL

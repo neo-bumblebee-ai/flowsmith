@@ -37,6 +37,7 @@ from flowsmith.publish import push_and_open
 from flowsmith.role_config import (
     ROLES,
     apply_dev_model,
+    apply_plan_review,
     apply_role_overrides,
     build_role_providers,
     load_role_config,
@@ -256,6 +257,16 @@ def eval(
         "--dev-model",
         help="Dev's model id. Overrides flowsmith.toml. Example: claude-sonnet-5-5.",
     ),
+    plan_review_provider: str | None = typer.Option(
+        None,
+        "--plan-review-provider",
+        help="One provider for the four LLM plan reviewers, as ollama. Their other work is unchanged.",
+    ),
+    plan_review_model: str | None = typer.Option(
+        None,
+        "--plan-review-model",
+        help="Model for the plan reviewers. Default: the provider's default model.",
+    ),
 ) -> None:
     """Run specs in order. mock replays reference files. --live uses flowsmith.toml per role."""
     root = find_repo_root()
@@ -296,6 +307,8 @@ def eval(
         or bool(role_model)
         or bool(profile)
         or bool(dev_model)
+        or bool(plan_review_provider)
+        or bool(plan_review_model)
     )
     live = use_roles or provider != "mock"
     role_providers = None
@@ -318,6 +331,7 @@ def eval(
             if whole_team or model:
                 config = set_all_roles(config, provider.lower() if whole_team else None, model)
             config = apply_dev_model(apply_role_overrides(config, role_provider, role_model), dev_model)
+            config = apply_plan_review(config, plan_review_provider, plan_review_model)
             role_providers = build_role_providers(
                 config,
                 root,

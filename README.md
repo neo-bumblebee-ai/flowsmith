@@ -112,6 +112,8 @@ The first live run passed 3/7. Every fix between that run and this one was in th
 
 This is one run. It is not yet a pass@k measurement.
 
+**Ablation.** Moving only the plan reviewers to Haiku 5.5 cut review cost from $2.22 to $0.10, but passed 6/7: Haiku sent back 4 of 7 plans, and the Opus re-plans used up one spec's plan budget. A local `qwen2.5-coder:14b` reviewer approved both plans it saw and kept 2/2. See [docs/ABLATIONS.md](docs/ABLATIONS.md).
+
 ## What the loop does
 
 1. **Riya** writes `requirements.md`: business rules, entities, grain, SCD, data quality, SLAs, acceptance, assumptions, and open questions.
@@ -170,7 +172,7 @@ Ava's user message is `requirements.md`. Dev's system prompt is the role skill p
 
 On a retry, Dev sends search/replace edits against its current files instead of rewriting them. If an edit does not apply, none are kept and Dev is asked once for full files. A Dev reply cut off at the output limit is not written; the cut-off file is sent back instead of landing as a SyntaxError.
 
-Live defaults, overridable with flags: 16384 completion tokens for a Dev call (`--max-output-tokens`), 100000 build tokens per spec (`[budget] build_token_budget` or `--budget-tokens`; cache reads do not count, uncached input and output do), 200000 plan tokens per spec, 3 Dev attempts per spec (`--max-dev-attempts`), 3 USD per spec at list prices (`--max-cost-usd`). A spec stops early with `repeated_failure` when two Dev attempts in a row fail the same tests with the same first assertion. Every role uses `claude-opus-5-5` through the signed-in `claude` CLI (provider `claude-code`: `claude -p` with no tools, no MCP servers, no settings, and a replaced system prompt; no API key). Each call has a 900s timeout. `--provider anthropic` calls the Messages API directly instead, with `ANTHROPIC_API_KEY` and prompt caching on the stable system prefix. At most 3 Dev calls run at once. `--dev-model` overrides Dev without editing the config. Plan review does not spend the build budget. Hitting a cap stops the spec with a budget stop reason before the next model call; a reply that crossed the cap is still written and tested.
+Live defaults, overridable with flags: 16384 completion tokens for a Dev call (`--max-output-tokens`), 100000 build tokens per spec (`[budget] build_token_budget` or `--budget-tokens`; cache reads do not count, uncached input and output do), 200000 plan tokens per spec, 3 Dev attempts per spec (`--max-dev-attempts`), 3 USD per spec at list prices (`--max-cost-usd`). A spec stops early with `repeated_failure` when two Dev attempts in a row fail the same tests with the same first assertion. Every role uses `claude-opus-5-5` through the signed-in `claude` CLI (provider `claude-code`: `claude -p` with no tools, no MCP servers, no settings, and a replaced system prompt; no API key). Each call has a 900s timeout. `--provider anthropic` calls the Messages API directly instead, with `ANTHROPIC_API_KEY` and prompt caching on the stable system prefix. At most 3 Dev calls run at once. `--dev-model` overrides Dev without editing the config. `--plan-review-provider` and `--plan-review-model` move only the four LLM plan reviewers. Plan review does not spend the build budget. Hitting a cap stops the spec with a budget stop reason before the next model call; a reply that crossed the cap is still written and tested.
 
 ```bash
 # estimate the first Dev call; no API request
@@ -257,7 +259,7 @@ Set `ANTHROPIC_MODEL` or pass `--model` to change the Claude model. Set `OLLAMA_
 
 ## Roadmap
 
-1. Repeat the live eval to report pass@k and cost variance, then run ablations: plan reviewers on a smaller or local model, and Dev on Sonnet. The mock eval stays the regression.
+1. Repeat the live eval to report pass@k and cost variance, then more ablations: blocking only on spec-cited reviewer objections, and Dev on Sonnet. The mock eval stays the regression.
 2. Let Dev emit tool calls instead of the fixed role sequence.
 3. Switch warehouse edits from full-file writes to reviewed diffs.
 4. Add a testcontainers job for Redpanda and Postgres so the stream path is not only the in-memory broker.
@@ -276,6 +278,7 @@ No secrets belong in this repo. `.env` is gitignored. `.env.example` has placeho
 - [docs/GUARDRAILS.md](docs/GUARDRAILS.md)
 - [docs/DATA_QUALITY.md](docs/DATA_QUALITY.md)
 - [docs/FAILURE_ANALYSIS.md](docs/FAILURE_ANALYSIS.md)
+- [docs/ABLATIONS.md](docs/ABLATIONS.md)
 
 ## License
 

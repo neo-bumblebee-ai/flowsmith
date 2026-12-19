@@ -36,6 +36,8 @@ class RoleConfig(BaseModel):
     num_ctx: int = 16384
     keep_alive: str = "30m"
     anthropic_request_timeout_s: int = 900
+    # Optional: one provider for all four LLM plan reviewers (Riya, Dev, Dex, Leo). None keeps each role's own.
+    plan_review: RoleChoice | None = None
 
 
 def default_role_config() -> RoleConfig:
@@ -76,6 +78,14 @@ def load_role_config(path: Path | None) -> RoleConfig:
     models = loaded.get("models") or {}
     if not isinstance(models, dict):
         models = {}
+    review = loaded.get("plan_review") or {}
+    plan_review = None
+    if isinstance(review, dict) and review.get("provider"):
+        review_provider = str(review["provider"])
+        plan_review = RoleChoice(
+            provider=review_provider,
+            model=str(review.get("model") or default_model_for(review_provider) or ""),
+        )
     return RoleConfig(
         ollama_host=host,
         roles=roles,
@@ -85,6 +95,7 @@ def load_role_config(path: Path | None) -> RoleConfig:
         anthropic_request_timeout_s=int(
             models.get("anthropic_request_timeout_s") or config.anthropic_request_timeout_s
         ),
+        plan_review=plan_review,
     )
 
 
@@ -126,6 +137,20 @@ def apply_dev_model(config: RoleConfig, model: str | None) -> RoleConfig:
     return config.model_copy(update={"roles": roles})
 
 
+def apply_plan_review(config: RoleConfig, provider: str | None, model: str | None) -> RoleConfig:
+    """Send the four LLM plan reviewers to one provider and model. The roles' other work is unchanged."""
+    if not provider and not model:
+        return config
+    current = config.plan_review
+    chosen = provider or (current.provider if current else None)
+    if not chosen:
+        raise ProviderError("--plan-review-model needs --plan-review-provider")
+    picked = model or (current.model if current and current.provider == chosen else None) or default_model_for(chosen)
+    if not picked:
+        raise ProviderError(f"no default model for provider {chosen!r}; pass --plan-review-model")
+    return config.model_copy(update={"plan_review": RoleChoice(provider=chosen, model=picked)})
+
+
 def apply_role_overrides(
     config: RoleConfig,
     providers: list[str] | None,
@@ -163,11 +188,13 @@ def results_filename(config: RoleConfig) -> str:
 
     pairs = [(role, config.roles[role].provider, config.roles[role].model) for role in ROLES if role in config.roles]
     unique = {(provider, model) for _role, provider, model in pairs}
+    review = config.plan_review
+    suffix = f"_plan-review-{safe(review.provider)}-{safe(review.model)}" if review else ""
     if len(unique) == 1:
         provider, model = next(iter(unique))
-        return f"eval-results-{safe(provider)}-{safe(model)}.json"
+        return f"eval-results-{safe(provider)}-{safe(model)}{suffix}.json"
     mix = "_".join(f"{role}-{safe(provider)}-{safe(model)}" for role, provider, model in pairs)
-    return f"eval-results-{mix}.json"
+    return f"eval-results-{mix}{suffix}.json"
 
 
 def _split_override(text: str, flag: str) -> tuple[str, str]:
@@ -184,7 +211,8 @@ def _split_override(text: str, flag: str) -> tuple[str, str]:
 
 
 def uses_provider(config: RoleConfig, name: str) -> bool:
-    return any(choice.provider == name for choice in config.roles.values())
+    choices = [*config.roles.values(), *([config.plan_review] if config.plan_review else [])]
+    return any(choice.provider == name for choice in choices)
 
 
 def build_role_providers(
@@ -197,7 +225,10 @@ def build_role_providers(
     """Build one client per role. A key is read only when a role uses that provider."""
     cache: dict[tuple[str, str], LLMProvider] = {}
     built: dict[str, LLMProvider] = {}
-    for role, choice in config.roles.items():
+    choices = dict(config.roles)
+    if config.plan_review is not None:
+        choices["plan_review"] = config.plan_review
+    for role, choice in choices.items():
         key = (choice.provider, choice.model)
         if key not in cache:
             cache[key] = _build_one(

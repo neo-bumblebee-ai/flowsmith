@@ -1095,7 +1095,7 @@ async def _ask_reviewer(
 ) -> tuple[PlanSignoff, ModelCall | None]:
     try:
         call = await _ask(
-            providers[role],
+            _reviewer_provider(providers, role),
             tracer,
             budget,
             role=role,  # type: ignore[arg-type]
@@ -1121,6 +1121,11 @@ async def _ask_reviewer(
     return PlanSignoff(round=round_no, role=role, verdict=verdict, items=list(parsed.items)), call
 
 
+def _reviewer_provider(providers: dict[str, LLMProvider], role: str) -> LLMProvider:
+    """The plan_review provider, when configured, answers for all four LLM plan reviewers."""
+    return providers.get("plan_review") or providers[role]
+
+
 def _with_usage(signoff: PlanSignoff, call: ModelCall | None) -> PlanSignoff:
     if call is None:
         return signoff
@@ -1143,7 +1148,7 @@ def _log_signoffs(
         if item.role == "tess":
             provider_name, model = "deterministic", "plan-check"
         else:
-            provider = providers[item.role]
+            provider = _reviewer_provider(providers, item.role)
             provider_name, model = provider.name, str(provider.model)
         if item.verdict == "go":
             action = "plan go" if not item.items else f"plan go, note: {item.items[0]}"

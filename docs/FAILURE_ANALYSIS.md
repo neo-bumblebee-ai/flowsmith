@@ -67,7 +67,7 @@ Cost by role in run 4 (list price, all 7 specs):
 | Leo | 14 | $0.66 | 9% |
 | Tess (deterministic) | 14 | $0.00 | 0% |
 
-Plan review alone, four LLM reviewers per spec, cost **$2.22, 30% of the run**, and approved every plan in round one. Dev's code-writing calls cost $2.95. That makes plan review the first thing to measure next: run it on a smaller or local model and check whether the pass rate holds.
+Plan review alone, four LLM reviewers per spec, cost **$2.22, 30% of the run**, and approved every plan in round one. Dev's code-writing calls cost $2.95. That made plan review the first thing to measure. The results are in [ABLATIONS.md](ABLATIONS.md).
 
 ## What did not change
 

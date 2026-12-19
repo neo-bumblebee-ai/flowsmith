@@ -1,0 +1,70 @@
+{
+  "provider": "claude-code",
+  "model": "claude-opus-5-5",
+  "mode": "live",
+  "note": "Ablation at bb7015c: all roles on Opus 5.5, plan reviewers on local qwen2.5-coder:14b (Mac mini M4, 24GB). Two specs only. flowsmith eval --only staging_ingest,data_quality --live --jobs 1 --grade --force --plan-review-provider ollama.",
+  "pass_rate": "2/2",
+  "total_cost_usd": 1.212292,
+  "specs": [
+    {
+      "id": "staging_ingest",
+      "passed": true,
+      "provider": "claude-code+ollama",
+      "model": "claude-opus-5-5",
+      "role_models": {
+        "riya": "claude-code/claude-opus-5-5",
+        "ava": "claude-code/claude-opus-5-5",
+        "dev": "claude-code/claude-opus-5-5",
+        "tess": "claude-code/claude-opus-5-5",
+        "dex": "claude-code/claude-opus-5-5",
+        "leo": "claude-code/claude-opus-5-5",
+        "plan_review": "ollama/qwen2.5-coder:14b"
+      },
+      "iterations": 1,
+      "dev_attempts": 1,
+      "steps": 23,
+      "tokens": 52230,
+      "input_tokens": 44271,
+      "output_tokens": 11776,
+      "cached_input_tokens": 3817,
+      "cache_write_tokens": 17310,
+      "uncached_input_tokens": 23144,
+      "cost_usd": 0.321593,
+      "wall_time_s": 348.109,
+      "stop_reason": "approved",
+      "stopped_role": "",
+      "grade": "2 passed, 0 failed"
+    },
+    {
+      "id": "data_quality",
+      "passed": true,
+      "provider": "claude-code+ollama",
+      "model": "claude-opus-5-5",
+      "role_models": {
+        "riya": "claude-code/claude-opus-5-5",
+        "ava": "claude-code/claude-opus-5-5",
+        "dev": "claude-code/claude-opus-5-5",
+        "tess": "claude-code/claude-opus-5-5",
+        "dex": "claude-code/claude-opus-5-5",
+        "leo": "claude-code/claude-opus-5-5",
+        "plan_review": "ollama/qwen2.5-coder:14b"
+      },
+      "iterations": 1,
+      "dev_attempts": 1,
+      "steps": 22,
+      "tokens": 121279,
+      "input_tokens": 91679,
+      "output_tokens": 32370,
+      "cached_input_tokens": 2770,
+      "cache_write_tokens": 48797,
+      "uncached_input_tokens": 40112,
+      "cost_usd": 0.890699,
+      "wall_time_s": 761.536,
+      "stop_reason": "approved",
+      "stopped_role": "",
+      "grade": "3 passed, 0 failed"
+    }
+  ],
+  "commit": "bb7015c",
+  "date": "2026-12-18"
+}
