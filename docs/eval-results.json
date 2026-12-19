@@ -1,11 +1,11 @@
 {
   "provider": "mock",
-  "pass_count": 7,
-  "spec_count": 7,
-  "pass_rate": "7/7",
-  "total_iterations": 8,
-  "mean_iterations": 1.14,
-  "total_steps": 133,
+  "pass_count": 10,
+  "spec_count": 10,
+  "pass_rate": "10/10",
+  "total_iterations": 11,
+  "mean_iterations": 1.1,
+  "total_steps": 184,
   "total_cost_usd": 0.0,
   "specs": [
     {
@@ -61,6 +61,30 @@
       "passed": true,
       "iterations": 1,
       "steps": 19,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    },
+    {
+      "id": "scd2_merge",
+      "passed": true,
+      "iterations": 1,
+      "steps": 17,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    },
+    {
+      "id": "schema_drift",
+      "passed": true,
+      "iterations": 1,
+      "steps": 17,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    },
+    {
+      "id": "cdc_dedupe",
+      "passed": true,
+      "iterations": 1,
+      "steps": 17,
       "cost_usd": 0.0,
       "stop_reason": "approved"
     }

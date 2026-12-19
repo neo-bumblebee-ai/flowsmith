@@ -1,0 +1,7 @@
+policyholder_id,name,country_code,updated_at,op
+PH001,Ada Meridian,GB,2024-06-01,upsert
+PH001,Ada Meridian,FR,2024-09-01,upsert
+PH001,Ada Meridian,US,2024-01-01,upsert
+PH002,Ben Calder,AT,2024-04-01,upsert
+PH003,Chiara Voss,FR,2024-08-01,delete
+PH005,Omar Haddad,AE,2024-10-01,upsert

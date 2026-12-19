@@ -1,0 +1,7 @@
+event_id,claim_id,op,seq,status,amount,event_at
+E01,CLM010,c,1,open,5000,2024-03-01
+E02,CLM010,u,3,reserved,4200,2024-03-05
+E03,CLM011,c,1,open,900,2024-03-02
+E03,CLM011,c,1,open,900,2024-03-02
+E04,CLM012,c,1,open,100,2024-03-03
+E05,CLM012,d,2,,,2024-03-04

@@ -44,6 +44,9 @@ _LAYERS = {
     "data_quality": ["dq", "dims", "facts"],
     "operate_and_correct": ["staging", "dq", "facts"],
     "streaming_serving": ["dq", "serving"],
+    "scd2_merge": ["dims"],
+    "schema_drift": ["staging"],
+    "cdc_dedupe": ["facts"],
 }
 
 _JSON = "Reply with one JSON object and no markdown fence."
