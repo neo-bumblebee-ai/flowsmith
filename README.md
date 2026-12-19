@@ -96,6 +96,8 @@ Pass rate **7/7**. Review iterations **8** (mean 1.14). Steps **133**. Cost **0 
 
 ![Live eval: 7/7 passed, $7.33](docs/img/live-results.svg)
 
+**[Open the Run Explorer](https://neo-bumblebee-ai.github.io/software-factory/explorer/)** to replay these runs: per-spec timelines of every agent call, tool call and guardrail check, with cost by agent. It also loads the first 3/7 run and the reviewer ablations. Rebuild it from local traces with `uv run python scripts/build_run_explorer.py`.
+
 All seven specs, every role on `claude-opus-5-5`, run in parallel (`flowsmith eval --all --live --jobs 7 --grade --force`) at commit `ce36af8`. Each spec passed on its first Dev attempt, and the hidden reference tests (15 in total) graded every one. The record is [`docs/live/claude-code-claude-opus-5-5.json`](docs/live/claude-code-claude-opus-5-5.json). Cost is an estimate at list prices.
 
 | Spec | Result | Hidden tests | Cost USD | Wall time |
