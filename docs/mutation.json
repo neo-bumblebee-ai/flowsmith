@@ -1,8 +1,8 @@
 {
-  "mutants": 350,
-  "killed": 318,
-  "survived": 32,
-  "kill_rate": 0.909,
+  "mutants": 424,
+  "killed": 389,
+  "survived": 35,
+  "kill_rate": 0.917,
   "not_mutated": {
     "kafka_io.py": "Docker demo only",
     "serving_postgres.py": "Docker demo only"
@@ -49,6 +49,16 @@
       "mutants": 6,
       "killed": 6,
       "survivors": []
+    },
+    "earning.py": {
+      "mutants": 32,
+      "killed": 31,
+      "survivors": [
+        {
+          "line": 119,
+          "change": "Python < -> <="
+        }
+      ]
     },
     "facts.py": {
       "mutants": 15,
@@ -118,6 +128,20 @@
         {
           "line": 199,
           "change": "Python True -> False"
+        }
+      ]
+    },
+    "scd2_backdated.py": {
+      "mutants": 28,
+      "killed": 26,
+      "survivors": [
+        {
+          "line": 85,
+          "change": "Python < -> <="
+        },
+        {
+          "line": 102,
+          "change": "Python > -> >="
         }
       ]
     },
@@ -230,6 +254,11 @@
           "change": "Python >= -> >"
         }
       ]
+    },
+    "triangle.py": {
+      "mutants": 14,
+      "killed": 14,
+      "survivors": []
     }
   }
 }

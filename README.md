@@ -12,14 +12,16 @@ Six named agents share one bounded loop: **Riya** (requirements), **Ava** (archi
 
 ## At a glance
 
-- **12/12 specs pass live on Claude Opus 5.5**, graded by 47 hidden tests, for $15.88 at list price. Ten pass on Dev's first attempt; two need retries now that the tests are stricter. [Latest run](#re-run-against-the-stronger-tests). The original seven-spec run cost $7.33 ([details](#live-results-on-claude)).
+- **Three models, three hard specs, tests hidden from the coder.** Opus 5.5 passed 9 of 9 runs on its first attempt at $1.64 a spec. Sonnet 5.5 passed 9 of 9 but needed retries on one spec, at $0.61. Haiku 5.5 passed 7 of 9 at $0.07. [Results](#live-results-with-hidden-tests).
+- **I caught my own harness showing the tests to the coder.** Until December 2026, Dev's prompt contained the reference tests, so every earlier pass was a pass on tests the model could read. They are hidden now. On the same three specs Haiku went from 3 of 3 first-try passes to 5 of 9. [What happened](#the-tests-were-not-hidden).
+- **Earlier runs, tests visible to Dev:** 12/12 specs on Opus 5.5 for $15.88. [Record](#earlier-live-runs-dev-could-read-the-tests).
 - **The first live run passed 3/7.** The fixes were all in the harness, not the model or the tests: a budget that discarded paid work, a parser bug, and a launch gate that vetoed green builds. [Failure analysis](docs/FAILURE_ANALYSIS.md).
 - **Plan review was 30% of the spend and changed no outcome.** A cheaper, stricter reviewer moved cost onto the planner until its objections were bounded. [Ablations](docs/ABLATIONS.md).
-- **I tested the tests.** Planting 350 small bugs in the reference code showed the hidden tests caught 71% of them. After strengthening them it is 91%. [What that means](#do-the-hidden-tests-catch-bugs).
+- **I tested the tests.** Planting small bugs in the reference code showed the hidden tests caught 71% of them. After strengthening them it is 92% (389 of 424). [What that means](#do-the-hidden-tests-catch-bugs).
 - **Offline by default.** The mock provider replays reference files, so CI runs the whole loop with no API key and no spend.
 - **Everything is synthetic.** The domain is Northwind Assurance, a fictional property, casualty and trade-credit insurer. The specs build one star schema: SCD2 dimensions, premium and claim facts, credit snapshots, declarative data-quality rules, restartable batches, and a streaming serving path.
 
-**[Open the Run Explorer](https://neo-bumblebee-ai.github.io/flowsmith/explorer/)** to replay the real runs: per-spec timelines of every agent call, tool call and guardrail check, with cost by agent. It also loads the first 3/7 run, the reviewer ablations, the three harder specs and all five pass@5 runs of `streaming_serving`.
+**[Open the Run Explorer](https://neo-bumblebee-ai.github.io/flowsmith/explorer/)** to replay the real runs: per-spec timelines of every agent call, tool call and guardrail check, with cost by agent. It also loads the first 3/7 run, the reviewer ablations, the three harder specs and all five pass@5 runs of `streaming_serving`. All of those were recorded while Dev could read the tests.
 
 ## 60-second quickstart
 
@@ -39,15 +41,74 @@ To run the specs yourself, in order, on one workspace:
 uv run flowsmith run specs/*.md --approve
 ```
 
-## Live results on Claude
+## Live results with hidden tests
+
+![Hard tier: pass rate against cost per spec for Haiku, Sonnet and Opus](docs/img/hard-tier.svg)
+
+The hard tier is three specs with more rules than the first twelve: `earned_premium` (earn premium by day across endorsements and cancellations), `scd2_backdated` (rewrite SCD2 history in the middle and re-point the facts) and `loss_triangle` (a paid-loss triangle, age-to-age factors and projected ultimates). Each is graded by example tests and by 60 seeded random feeds whose results must match the reference module ([how](#random-feed-tests)).
+
+Every model got the same settings: all six roles on that model, the tests hidden from Dev, at most three Dev attempts, a $3 cap per spec, and three independent rounds (`flowsmith eval --only earned_premium,scd2_backdated,loss_triangle --live --jobs 3 --grade --force --budget-tokens 400000 --model <id>`). The records are in [`docs/live/hard-tier/`](docs/live/hard-tier), and `scripts/build_hard_tier.py` turns them into [`docs/hard-tier.json`](docs/hard-tier.json) and the chart.
+
+| Model | Passed | First try | Cost per spec | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Haiku 5.5 | 7/9 | 5/9 | $0.07 | $0.60 |
+| Sonnet 5.5 | 9/9 | 6/9 | $0.61 | $5.50 |
+| Opus 5.5 | 9/9 | 9/9 | $1.64 | $14.72 |
+
+Passes out of three rounds, with first-try passes in brackets:
+
+| Spec | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 |
+| --- | ---: | ---: | ---: |
+| earned_premium | 1 (0) | 3 (0) | 3 (3) |
+| scd2_backdated | 3 (2) | 3 (3) | 3 (3) |
+| loss_triangle | 3 (3) | 3 (3) | 3 (3) |
+
+What I take from it:
+
+- **One spec does the separating.** `earned_premium` has the most interacting rules (seven reject reasons in a fixed order, cumulative rounding, cancellations that cut every layer short). Only Opus got it right first time. Sonnet always got there with the test feedback. Haiku got there once in three.
+- **First try is the blind number.** Dev never sees the test files. When an attempt fails, it gets a short summary of pytest's output: the failing test names, the failing line, and up to eight lines of the assertion message. So "passed" means passed with that feedback, as a developer works from a CI log.
+- **Price is not a straight line.** Sonnet costs about a third of Opus per spec and ended in the same place here. Haiku costs a twenty-fifth and failed two runs.
+- **It is a small sample.** Nine runs per model on three specs. The gap on `earned_premium` is consistent across rounds. The rest is too close to rank.
+
+A fourth Haiku pass over these three specs, inside the 15-spec run below, passed one of three (it failed `loss_triangle` that time). I have not folded it into the table, because the other models have no fourth round.
+
+### All fifteen specs on Haiku 5.5
+
+One run of every spec with the tests hidden, every role on `claude-haiku-5-5`, same limits as above. The record is [`docs/live/claude-code-claude-haiku-5-5_hidden-all.json`](docs/live/claude-code-claude-haiku-5-5_hidden-all.json).
+
+**9 of 15 passed, 4 on the first try, for $0.73.** The six failures were `facts_and_late_arrivals`, `data_quality`, `streaming_serving`, `cdc_dedupe`, `earned_premium` and `loss_triangle`.
+
+Read this one with care. The first twelve specs were written while Dev could see the tests, so a test could rely on a detail the spec never stated. Hiding the tests exposed five such sentences across specs 3, 7, 12, 13 and 14, and I fixed them. The `facts_and_late_arrivals` failure is one of those gaps: the spec did not name the reject source the test filters on. After the fix a re-run of that spec passed on its second attempt ([record](docs/live/claude-code-claude-haiku-5-5_hidden-facts-rerun.json)). Others may remain, so this number is a floor for Haiku on those twelve. I have not yet run Sonnet or Opus on them with hidden tests.
+
+### The tests were not hidden
+
+From the first release, the README said hidden tests graded every spec. The grading was real: the tests ran on the code, outside the model's control. But `team.py` also put the full text of each spec's tests into Dev's system prompt, under the heading "Tests this spec must pass". I found it while checking why the cheapest model had just passed a tier built to be hard.
+
+What I did about it:
+
+1. Dev's prompt no longer contains the tests. `--show-tests` brings the old behaviour back for test-driven runs, and every result now records `tests_visible`.
+2. A unit test (`tests/test_hidden_tests.py`) runs the team and fails if a test name shows up in any Dev prompt.
+3. Every earlier result is labelled as test-visible, here and in [docs/FAILURE_ANALYSIS.md](docs/FAILURE_ANALYSIS.md) and [docs/ABLATIONS.md](docs/ABLATIONS.md). Their harness findings still hold. Their pass rates say less than I claimed.
+
+The size of the effect, on the three hard specs with Haiku 5.5: with the tests in the prompt it passed 3 of 3 on the first try. With them hidden it passed 5 of 9 on the first try.
+
+### Random-feed tests
+
+Example tests check the cases someone thought of. Before trusting the hard tier, I ran one model-written solution per spec against the reference on 6,500 random feeds. Two of the three matched on every feed. The third applied the currency rule to cancellations, which the spec limits to endorsements, and all five example tests had passed it.
+
+So each hard spec now has a second hidden test. It builds 60 feeds from a fixed seed, runs the module, and compares a hash of each result with the hash the reference gives (`examples/northwind/tests/fuzz_expected.json`, written by `scripts/build_fuzz_expected.py`). The feeds stay inside what the spec defines. A hash tells Dev a result is wrong without telling it the answer: on a failure it sees the smallest wrong feed and what its own code returned.
+
+## Earlier live runs (Dev could read the tests)
+
+Everything in this section was recorded before the fix above. In these runs Dev's prompt contained the reference tests, so read each pass as "passed tests the coder could read". The costs and the harness lessons are unaffected.
 
 ![Live eval: 7/7 passed, $7.33](docs/img/live-results.svg)
 
 The Run Explorer above replays these runs. Rebuild it from local traces with `uv run python scripts/build_run_explorer.py`.
 
-All seven original specs, every role on `claude-opus-5-5`, run in parallel (`flowsmith eval --all --live --jobs 7 --grade --force`) on a development-branch commit (`ce36af8`, since squash-merged). Each spec passed on its first Dev attempt, and the hidden reference tests (15 in total) graded every one. The record is [`docs/live/claude-code-claude-opus-5-5.json`](docs/live/claude-code-claude-opus-5-5.json). Cost is an estimate at list prices.
+All seven original specs, every role on `claude-opus-5-5`, run in parallel (`flowsmith eval --all --live --jobs 7 --grade --force`) on a development-branch commit (`ce36af8`, since squash-merged). Each spec passed on its first Dev attempt, and the reference tests (15 in total) graded every one. The record is [`docs/live/claude-code-claude-opus-5-5.json`](docs/live/claude-code-claude-opus-5-5.json). Cost is an estimate at list prices.
 
-| Spec | Result | Hidden tests | Cost USD | Wall time |
+| Spec | Result | Tests | Cost USD | Wall time |
 | --- | --- | ---: | ---: | ---: |
 | staging_ingest | pass | 2/2 | 0.53 | 109s |
 | conformed_dimensions | pass | 2/2 | 0.83 | 273s |
@@ -65,20 +126,20 @@ This is one run. It is not yet a pass@k measurement.
 
 The three later specs (`flowsmith eval --only scd2_merge,schema_drift,cdc_dedupe --live --jobs 3 --grade --force`, same model for every role) each passed on Dev's first attempt. The record is [`docs/live/claude-code-claude-opus-5-5_harder-specs.json`](docs/live/claude-code-claude-opus-5-5_harder-specs.json). Cost is at list prices.
 
-| Spec | Result | Hidden tests | Cost USD | Wall time |
+| Spec | Result | Tests | Cost USD | Wall time |
 | --- | --- | ---: | ---: | ---: |
 | scd2_merge | pass | 4/4 | 1.10 | 165s |
 | schema_drift | pass | 4/4 | 1.22 | 177s |
 | cdc_dedupe | pass | 3/3 | 1.13 | 137s |
 | daily_load | pass | 2/2 | 1.48 | 225s |
 
-`daily_load` was run on its own later (`--only daily_load`), also passing on Dev's first attempt; its record is [`docs/live/claude-code-claude-opus-5-5_daily-load.json`](docs/live/claude-code-claude-opus-5-5_daily-load.json). All eleven specs now pass live, 28 hidden tests in all. The new specs cost about the same as the originals, so they are not yet hard enough to separate models. This is still one run per spec.
+`daily_load` was run on its own later (`--only daily_load`), also passing on Dev's first attempt; its record is [`docs/live/claude-code-claude-opus-5-5_daily-load.json`](docs/live/claude-code-claude-opus-5-5_daily-load.json). All eleven specs now pass live, 28 tests in all. The new specs cost about the same as the originals, so they are not yet hard enough to separate models. This is still one run per spec.
 
 ### Re-run against the stronger tests
 
 After the [mutation check](#do-the-hidden-tests-catch-bugs) showed the hidden tests were too weak, I strengthened them and ran all twelve specs again (`flowsmith eval --all --live --jobs 6 --grade --force`, every role on `claude-opus-5-5`). The record is [`docs/live/claude-code-claude-opus-5-5_stronger-tests.json`](docs/live/claude-code-claude-opus-5-5_stronger-tests.json).
 
-| Spec | Result | Dev attempts | Hidden tests | Cost USD |
+| Spec | Result | Dev attempts | Tests | Cost USD |
 | --- | --- | ---: | ---: | ---: |
 | staging_ingest | pass | 1 | 3/3 | 0.57 |
 | conformed_dimensions | pass | 1 | 2/2 | 0.92 |
@@ -93,7 +154,7 @@ After the [mutation check](#do-the-hidden-tests-catch-bugs) showed the hidden te
 | daily_load | pass | 1 | 2/2 | 1.49 |
 | reporting | pass | 1 | 6/6 | 1.96 |
 
-**12/12 pass, 47 hidden tests, $15.88 at list price.** The stricter tests changed the picture: `facts_and_late_arrivals` now needs three Dev attempts and `credit_and_snapshots` two, where every spec used to pass first time. `reporting` passed but went over its build-token budget on the way. This is one run per spec, so the attempt counts are a single sample.
+**12/12 pass, 47 tests, $15.88 at list price.** The stricter tests changed the picture: `facts_and_late_arrivals` now needs three Dev attempts and `credit_and_snapshots` two, where every spec used to pass first time. `reporting` passed but went over its build-token budget on the way. This is one run per spec, so the attempt counts are a single sample.
 
 ### Repeat runs: pass@5 on `streaming_serving`
 
@@ -107,7 +168,7 @@ After the [mutation check](#do-the-hidden-tests-catch-bugs) showed the hidden te
 | 4 | pass | 1 | 1.41 |
 | 5 | pass | 1 | 1.44 |
 
-Four of five passed on the first Dev attempt, and the hidden test graded each of them. Run 1 first failed the interface check (wrong signatures for `over_limit_alerts` and `KafkaBroker`). Its next two attempts passed that check but failed the test: the approval-rate aggregate counted 0 decisions where 2 were expected. The five runs cost $7.50 in all. With n=5 this is a rough estimate (80%, wide error bars), not a benchmark.
+Four of five passed on the first Dev attempt, and the reference test graded each of them. Run 1 first failed the interface check (wrong signatures for `over_limit_alerts` and `KafkaBroker`). Its next two attempts passed that check but failed the test: the approval-rate aggregate counted 0 decisions where 2 were expected. The five runs cost $7.50 in all. With n=5 this is a rough estimate (80%, wide error bars), not a benchmark.
 
 **Ablation.** Moving only the plan reviewers to Haiku 5.5 cut review cost from $2.22 to $0.10, but passed 6/7: Haiku sent back 4 of 7 plans, and the Opus re-plans used up one spec's plan budget. Letting reviewer objections block only when they cite the spec, and only in round one, removed the stall: every plan was approved within two rounds, and the run cost $6.24. The one failure was a Dev bug on `streaming_serving`, the same spec that needed three Dev attempts in the previous run. A local `qwen2.5-coder:14b` reviewer approved both plans it saw and kept 2/2. See [docs/ABLATIONS.md](docs/ABLATIONS.md).
 
@@ -117,7 +178,7 @@ A pass only means something if the test would fail on broken code, so I checked.
 
 **The first run caught 249 of 350 planted bugs (71%).** That was lower than I expected. Most gaps came from sample data with one row where a rule needs two: a `SUM` over a single row cannot tell `SUM` from `MAX`. So the live passes recorded before this point were graded by weaker tests than they should have been.
 
-**After strengthening the tests: 318 of 350 (91%).** The new tests add rows the samples lacked (a second premium in a month, a claim paid twice, an exposure exactly on its limit), check boundaries, and assert whole tables instead of single cells. Spec 5 now states the rule keys the tests rely on. What still survives is listed in [`docs/mutation.json`](docs/mutation.json): changes no caller can see, command-line argument checks, and `streaming.py`, where the spec does not fix the event field names, so a stricter test would grade one implementation and not the behaviour. The two Docker-only modules are not mutated because no hidden test imports them.
+**After strengthening the tests: 318 of 350 (91%). With the three hard-tier modules and their random-feed tests it is 389 of 424 (92%).** The new tests add rows the samples lacked (a second premium in a month, a claim paid twice, an exposure exactly on its limit), check boundaries, and assert whole tables instead of single cells. Spec 5 now states the rule keys the tests rely on. What still survives is listed in [`docs/mutation.json`](docs/mutation.json): changes no caller can see, command-line argument checks, and `streaming.py`, where the spec does not fix the event field names, so a stricter test would grade one implementation and not the behaviour. The two Docker-only modules are not mutated because no hidden test imports them.
 
 | Module | Planted bugs caught |
 | --- | ---: |
@@ -129,7 +190,9 @@ A pass only means something if the test would fail on broken code, so I checked.
 | incremental.py | 28/31 |
 | snapshots.py | 49/53 |
 | reporting.py | 26/28 |
+| scd2_backdated.py | 26/28 |
 | facts.py | 14/15 |
+| earning.py | 31/32 |
 | quality.py | 59/60 |
 | batch.py | 11/11 |
 | cdc.py | 22/22 |
@@ -138,6 +201,7 @@ A pass only means something if the test would fail on broken code, so I checked.
 | quarantine.py | 17/17 |
 | scd2_merge.py | 19/19 |
 | staging.py | 6/6 |
+| triangle.py | 14/14 |
 
 ```bash
 make mutation          # about 4 minutes, writes docs/mutation.json
@@ -165,8 +229,11 @@ These numbers are the mock-provider run recorded in [`docs/eval-results.json`](d
 | cdc_dedupe | pass | 1 | 17 | 0 |
 | daily_load | pass | 1 | 17 | 0 |
 | reporting | pass | 1 | 17 | 0 |
+| earned_premium | pass | 1 | 18 | 0 |
+| scd2_backdated | pass | 1 | 18 | 0 |
+| loss_triangle | pass | 1 | 18 | 0 |
 
-Pass rate **12/12**. Review iterations **13** (mean 1.1). Steps **218**. Cost **0 USD**. The mock replays the reference files, so this checks that the specs, contracts, reference warehouse, and hidden tests agree. It does not measure a model.
+Pass rate **15/15**. Review iterations **16** (mean 1.07). Steps **272**. Cost **0 USD**. The mock replays the reference files, so this checks that the specs, contracts, reference warehouse, and hidden tests agree. It does not measure a model.
 
 `facts_and_late_arrivals` takes two iterations. The first attempt's `WATERMARK_OP` does not match the locked constant, so the interface check sends it back to Dev before pytest. Tess never calls a model unless `--review` is set. The second iteration uses the exclusive watermark and passes.
 
@@ -224,8 +291,8 @@ The batch warehouse is what `flowsmith eval` builds and tests. The Docker stack 
 
 1. **Riya** writes `requirements.md`: business rules, entities, grain, SCD, data quality, SLAs, acceptance, assumptions, and open questions.
 2. **Ava** reads only `requirements.md` plus its skill, then writes `design.md` and `contract.yaml`. The contract names the modules, public functions, tables, layer flow, restart behavior, and quarantine.
-3. **Dev** reads only that design and contract, plus Tess's last feedback, and the write allowlist. It does not see the spec, the requirements, or test source. A denied write is feedback for the next iteration, not a crash.
-4. **Tess** copies the hidden reference tests, checks that each contract name exists, runs pytest, and runs ruff. Dex does not start until Tess approves. A missing name or a failed test goes back to Dev. A contract that drops a name the spec required goes back to Ava. Both loops stay inside the iteration cap. If the cap is hit, the run stops at Tess.
+3. **Dev** reads only that design and contract, plus Tess's last feedback, and the write allowlist. Of the spec it sees only the interface contract section. It does not see the requirements or the test files (unless you pass `--show-tests`). A denied write is feedback for the next iteration, not a crash.
+4. **Tess** copies the hidden reference tests, checks that each contract name exists, runs pytest, and runs ruff. Dex does not start until Tess approves. A missing name or a failed test goes back to Dev, with a short summary of pytest's output for the failing tests. A contract that drops a name the spec required goes back to Ava. Both loops stay inside the iteration cap. If the cap is hit, the run stops at Tess.
 5. **Dex** writes `sql/<spec>.sql` and `VERSION` for the local branch. It does not push. `pr.md` is rendered after the sequence. GitHub stays behind `--approve` and `--open-pr`.
 6. **Leo** runs only after that approval. It opens a local DuckDB file under `prod/`, re-reads the synthetic source extract, and writes `launch_report.md` with go or no-go.
 
@@ -300,8 +367,11 @@ Live defaults, overridable with flags: 16384 completion tokens for a Dev call (`
 # estimate the first Dev call; no API request
 uv run flowsmith eval --provider claude-code --spec staging_ingest --dry-run
 
-# all twelve specs at once on Claude through the claude CLI, with hidden-test grades
+# all fifteen specs at once on Claude through the claude CLI, with hidden-test grades
 uv run flowsmith eval --all --live --jobs 7 --grade
+
+# the same, but with the reference tests in Dev's prompt (test-driven mode; not a blind result)
+uv run flowsmith eval --all --live --jobs 7 --grade --show-tests
 
 # only the specs that failed in the latest runs/eval results file
 uv run flowsmith eval --failed --live --jobs 7 --grade
@@ -339,7 +409,7 @@ uv run flowsmith grade --spec staging_ingest --artifacts runs/eval/staging_inges
 
 ## Autopilot
 
-`flowsmith autopilot` runs the queue with no person between stages. The default queue is all twelve specs and the default provider is mock. `--resume` continues from the last checkpointed stage and does not repeat that stage's model call. A hard stop writes `runs/autopilot/status.json` and `runs/autopilot/ALERT.md` and exits non-zero. It does not send mail or chat, and it does not push, open a pull request, or merge. `--open-pr` stays on `flowsmith run`.
+`flowsmith autopilot` runs the queue with no person between stages. The default queue is all fifteen specs and the default provider is mock. `--resume` continues from the last checkpointed stage and does not repeat that stage's model call. A hard stop writes `runs/autopilot/status.json` and `runs/autopilot/ALERT.md` and exits non-zero. It does not send mail or chat, and it does not push, open a pull request, or merge. `--open-pr` stays on `flowsmith run`.
 
 ```bash
 uv run flowsmith autopilot

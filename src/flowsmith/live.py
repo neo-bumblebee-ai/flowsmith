@@ -531,6 +531,7 @@ async def run_spec_live(
     dev_playbook: bool = False,
     max_dev_attempts: int = 3,
     review: bool = False,
+    show_tests: bool = False,
 ) -> tuple[SpecReport, list[GuardrailDecision]]:
     """Run the six-role team. The reference tests stay the hidden grading oracle."""
     from flowsmith.providers import LLMProvider
@@ -559,4 +560,5 @@ async def run_spec_live(
         dev_playbook=dev_playbook,
         max_dev_attempts=max_dev_attempts,
         review=review,
+        show_tests=show_tests,
     )

@@ -205,6 +205,48 @@ SCENARIOS: dict[str, Scenario] = {
                 "Load health counts every batch, even before an audit table exists.",
             ),
         ),
+        Scenario(
+            id="earned_premium",
+            title="Earn premium day by day across endorsements and cancellations",
+            summary="Hard tier. Turn premium transactions into layers, earn them by day, and report unearned premium.",
+            skills=("python-pipeline", "sql-quality", "pytest-writer"),
+            files=("warehouse/earning.py",),
+            tests=("tests/test_earning.py", "tests/test_earning_fuzz.py"),
+            sample_sql="SELECT count(*) AS n FROM read_csv_auto('data/premium_txn.csv')",
+            acceptance=(
+                "Monthly earned amounts add up to the layer's earned amount to the cent.",
+                "A cancellation stops earning and books the return premium.",
+                "Bad transactions are rejected with one reason each and never earn.",
+            ),
+        ),
+        Scenario(
+            id="scd2_backdated",
+            title="Apply backdated changes to SCD2 history and re-point the facts",
+            summary="Hard tier. Rewrite dimension history in the middle, merge equal neighbours, and re-key facts.",
+            skills=("sql-quality", "python-pipeline", "pytest-writer"),
+            files=("warehouse/scd2_backdated.py",),
+            tests=("tests/test_scd2_backdated.py", "tests/test_scd2_backdated_fuzz.py"),
+            sample_sql="SELECT count(*) AS n FROM read_csv_auto('data/policyholder_backdated.csv')",
+            acceptance=(
+                "Versions of a key never overlap, and only an open version is current.",
+                "Running the same feed twice changes nothing the second time.",
+                "Every fact row points at the version that covers its date, or at null.",
+            ),
+        ),
+        Scenario(
+            id="loss_triangle",
+            title="Build a paid-loss triangle and project ultimate losses",
+            summary="Hard tier. Build a dense paid-loss triangle, age-to-age factors, and projected ultimates.",
+            skills=("python-pipeline", "sql-quality", "pytest-writer"),
+            files=("warehouse/triangle.py",),
+            tests=("tests/test_triangle.py", "tests/test_triangle_fuzz.py"),
+            sample_sql="SELECT count(*) AS n FROM read_csv_auto('data/triangle_claims.csv')",
+            acceptance=(
+                "The triangle has a cell for every origin and development month up to the valuation date.",
+                "Factors and ultimates use exact decimals rounded half away from zero.",
+                "A rebuild for another valuation date leaves no rows from the earlier one.",
+            ),
+        ),
     )
 }
 

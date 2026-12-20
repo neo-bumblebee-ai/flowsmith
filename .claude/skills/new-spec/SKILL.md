@@ -15,6 +15,8 @@ Assurance. Never use real company names.
      Name new tables with those prefixes, and word non-function bullets so they do not start with a bare backtick.
 2. **Reference module** `examples/northwind/warehouse/<module>.py`, matching the contract exactly.
 3. **Hidden tests** `examples/northwind/tests/test_<module>.py`. Grade behaviour, never special-case.
+   Dev never sees these tests, so the spec alone must fix everything a test asserts. If a test relies on a name,
+   a type or a rule, the spec states it.
 4. **Sample data** in `examples/northwind/data/` if needed.
 5. **Wiring**: a `Scenario` in `src/flowsmith/catalog.py` and an entry in `_LAYERS` in `src/flowsmith/roles.py`.
 6. **Regenerate**: `uv run flowsmith eval --snapshot docs/eval-results.json`, then

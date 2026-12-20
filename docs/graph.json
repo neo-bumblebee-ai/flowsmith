@@ -146,6 +146,41 @@
       "file": "specs/12_reporting.md"
     },
     {
+      "id": "spec:earned_premium",
+      "kind": "spec",
+      "label": "earned_premium",
+      "title": "Earn premium day by day across endorsements and cancellations",
+      "order": 13,
+      "layers": [
+        "facts",
+        "dq"
+      ],
+      "file": "specs/13_earned_premium.md"
+    },
+    {
+      "id": "spec:scd2_backdated",
+      "kind": "spec",
+      "label": "scd2_backdated",
+      "title": "Apply backdated changes to SCD2 history and re-point the facts",
+      "order": 14,
+      "layers": [
+        "dims",
+        "facts"
+      ],
+      "file": "specs/14_scd2_backdated.md"
+    },
+    {
+      "id": "spec:loss_triangle",
+      "kind": "spec",
+      "label": "loss_triangle",
+      "title": "Build a paid-loss triangle and project ultimate losses",
+      "order": 15,
+      "layers": [
+        "facts"
+      ],
+      "file": "specs/15_loss_triangle.md"
+    },
+    {
       "id": "module:warehouse/sqlutil.py",
       "kind": "module",
       "label": "warehouse/sqlutil.py",
@@ -177,6 +212,7 @@
       "cost_usd": 0.57,
       "dev_attempts": 1,
       "grade": "3 passed, 0 failed",
+      "tests_visible": true,
       "source": "docs/live/claude-code-claude-opus-5-5_stronger-tests.json"
     },
     {
@@ -199,6 +235,7 @@
       "cost_usd": 0.92,
       "dev_attempts": 1,
       "grade": "2 passed, 0 failed",
+      "tests_visible": true,
       "source": "docs/live/claude-code-claude-opus-5-5_stronger-tests.json"
     },
     {
@@ -239,6 +276,7 @@
       "cost_usd": 1.35,
       "dev_attempts": 3,
       "grade": "9 passed, 0 failed",
+      "tests_visible": true,
       "source": "docs/live/claude-code-claude-opus-5-5_stronger-tests.json"
     },
     {
@@ -261,6 +299,7 @@
       "cost_usd": 1.32,
       "dev_attempts": 2,
       "grade": "2 passed, 0 failed",
+      "tests_visible": true,
       "source": "docs/live/claude-code-claude-opus-5-5_stronger-tests.json"
     },
     {
@@ -289,6 +328,7 @@
       "cost_usd": 1.27,
       "dev_attempts": 1,
       "grade": "6 passed, 0 failed",
+      "tests_visible": true,
       "source": "docs/live/claude-code-claude-opus-5-5_stronger-tests.json"
     },
     {
@@ -323,6 +363,7 @@
       "cost_usd": 1.47,
       "dev_attempts": 1,
       "grade": "3 passed, 0 failed",
+      "tests_visible": true,
       "source": "docs/live/claude-code-claude-opus-5-5_stronger-tests.json"
     },
     {
@@ -357,6 +398,7 @@
       "cost_usd": 1.52,
       "dev_attempts": 1,
       "grade": "1 passed, 0 failed",
+      "tests_visible": true,
       "source": "docs/live/claude-code-claude-opus-5-5_stronger-tests.json",
       "pass_at_k": "4/5"
     },
@@ -380,6 +422,7 @@
       "cost_usd": 1.41,
       "dev_attempts": 1,
       "grade": "5 passed, 0 failed",
+      "tests_visible": true,
       "source": "docs/live/claude-code-claude-opus-5-5_stronger-tests.json"
     },
     {
@@ -402,6 +445,7 @@
       "cost_usd": 1.36,
       "dev_attempts": 1,
       "grade": "4 passed, 0 failed",
+      "tests_visible": true,
       "source": "docs/live/claude-code-claude-opus-5-5_stronger-tests.json"
     },
     {
@@ -424,6 +468,7 @@
       "cost_usd": 1.25,
       "dev_attempts": 1,
       "grade": "4 passed, 0 failed",
+      "tests_visible": true,
       "source": "docs/live/claude-code-claude-opus-5-5_stronger-tests.json"
     },
     {
@@ -446,6 +491,7 @@
       "cost_usd": 1.49,
       "dev_attempts": 1,
       "grade": "2 passed, 0 failed",
+      "tests_visible": true,
       "source": "docs/live/claude-code-claude-opus-5-5_stronger-tests.json"
     },
     {
@@ -468,7 +514,95 @@
       "cost_usd": 1.96,
       "dev_attempts": 1,
       "grade": "6 passed, 0 failed",
+      "tests_visible": true,
       "source": "docs/live/claude-code-claude-opus-5-5_stronger-tests.json"
+    },
+    {
+      "id": "module:warehouse/earning.py",
+      "kind": "module",
+      "label": "warehouse/earning.py",
+      "spec": "earned_premium"
+    },
+    {
+      "id": "test:tests/test_earning.py",
+      "kind": "test",
+      "label": "tests/test_earning.py",
+      "spec": "earned_premium"
+    },
+    {
+      "id": "test:tests/test_earning_fuzz.py",
+      "kind": "test",
+      "label": "tests/test_earning_fuzz.py",
+      "spec": "earned_premium"
+    },
+    {
+      "id": "run:earned_premium",
+      "kind": "run",
+      "label": "live earned_premium",
+      "passed": true,
+      "cost_usd": 1.65,
+      "dev_attempts": 1,
+      "grade": "10 passed, 0 failed",
+      "tests_visible": false,
+      "source": "docs/live/hard-tier/claude-opus-5-5_r3.json"
+    },
+    {
+      "id": "module:warehouse/scd2_backdated.py",
+      "kind": "module",
+      "label": "warehouse/scd2_backdated.py",
+      "spec": "scd2_backdated"
+    },
+    {
+      "id": "test:tests/test_scd2_backdated.py",
+      "kind": "test",
+      "label": "tests/test_scd2_backdated.py",
+      "spec": "scd2_backdated"
+    },
+    {
+      "id": "test:tests/test_scd2_backdated_fuzz.py",
+      "kind": "test",
+      "label": "tests/test_scd2_backdated_fuzz.py",
+      "spec": "scd2_backdated"
+    },
+    {
+      "id": "run:scd2_backdated",
+      "kind": "run",
+      "label": "live scd2_backdated",
+      "passed": true,
+      "cost_usd": 1.53,
+      "dev_attempts": 1,
+      "grade": "8 passed, 0 failed",
+      "tests_visible": false,
+      "source": "docs/live/hard-tier/claude-opus-5-5_r3.json"
+    },
+    {
+      "id": "module:warehouse/triangle.py",
+      "kind": "module",
+      "label": "warehouse/triangle.py",
+      "spec": "loss_triangle"
+    },
+    {
+      "id": "test:tests/test_triangle.py",
+      "kind": "test",
+      "label": "tests/test_triangle.py",
+      "spec": "loss_triangle"
+    },
+    {
+      "id": "test:tests/test_triangle_fuzz.py",
+      "kind": "test",
+      "label": "tests/test_triangle_fuzz.py",
+      "spec": "loss_triangle"
+    },
+    {
+      "id": "run:loss_triangle",
+      "kind": "run",
+      "label": "live loss_triangle",
+      "passed": true,
+      "cost_usd": 1.63,
+      "dev_attempts": 1,
+      "grade": "8 passed, 0 failed",
+      "tests_visible": false,
+      "source": "docs/live/hard-tier/claude-opus-5-5_r3.json"
     }
   ],
   "edges": [
@@ -703,6 +837,66 @@
       "kind": "ran"
     },
     {
+      "from": "spec:earned_premium",
+      "to": "module:warehouse/earning.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:earned_premium",
+      "to": "test:tests/test_earning.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:earned_premium",
+      "to": "test:tests/test_earning_fuzz.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:earned_premium",
+      "to": "run:earned_premium",
+      "kind": "ran"
+    },
+    {
+      "from": "spec:scd2_backdated",
+      "to": "module:warehouse/scd2_backdated.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:scd2_backdated",
+      "to": "test:tests/test_scd2_backdated.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:scd2_backdated",
+      "to": "test:tests/test_scd2_backdated_fuzz.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:scd2_backdated",
+      "to": "run:scd2_backdated",
+      "kind": "ran"
+    },
+    {
+      "from": "spec:loss_triangle",
+      "to": "module:warehouse/triangle.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:loss_triangle",
+      "to": "test:tests/test_triangle.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:loss_triangle",
+      "to": "test:tests/test_triangle_fuzz.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:loss_triangle",
+      "to": "run:loss_triangle",
+      "kind": "ran"
+    },
+    {
       "from": "module:warehouse/staging.py",
       "to": "module:warehouse/sqlutil.py",
       "kind": "imports"
@@ -903,6 +1097,26 @@
       "kind": "imports"
     },
     {
+      "from": "module:warehouse/earning.py",
+      "to": "module:warehouse/quarantine.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/earning.py",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/scd2_backdated.py",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/triangle.py",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "imports"
+    },
+    {
       "from": "spec:cdc_dedupe",
       "to": "spec:staging_ingest",
       "kind": "depends_on"
@@ -963,12 +1177,27 @@
       "kind": "depends_on"
     },
     {
+      "from": "spec:earned_premium",
+      "to": "spec:facts_and_late_arrivals",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:earned_premium",
+      "to": "spec:staging_ingest",
+      "kind": "depends_on"
+    },
+    {
       "from": "spec:facts_and_late_arrivals",
       "to": "spec:conformed_dimensions",
       "kind": "depends_on"
     },
     {
       "from": "spec:facts_and_late_arrivals",
+      "to": "spec:staging_ingest",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:loss_triangle",
       "to": "spec:staging_ingest",
       "kind": "depends_on"
     },
@@ -1004,6 +1233,11 @@
     },
     {
       "from": "spec:reporting",
+      "to": "spec:staging_ingest",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:scd2_backdated",
       "to": "spec:staging_ingest",
       "kind": "depends_on"
     },

@@ -17,7 +17,7 @@ uv run flowsmith eval --check docs/eval-results.json
 uv run ruff check . && uv run ruff format --check .
 ```
 
-All four pass on `main`. The mock eval is the offline regression snapshot at 12/12, and CI never calls a model.
+All four pass on `main`. The mock eval is the offline regression snapshot at 15/15, and CI never calls a model.
 
 ## Ground rules for the project
 

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img" aria-label="Hard tier: pass rate against cost per spec for three Claude models" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="760" height="430" fill="#ffffff"/>
+<text x="24.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Hard tier: pass rate against cost</text>
+<text x="24.0" y="46.0" font-size="12" fill="#666666" text-anchor="start">Three specs, tests hidden from the coder, 9 runs per model. Solid: passed within 3 attempts. Pale: passed first try.</text>
+<line x1="70" y1="374.0" x2="730" y2="374.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="60.0" y="378.0" font-size="12" fill="#666666" text-anchor="end">0%</text>
+<line x1="70" y1="306.5" x2="730" y2="306.5" stroke="#e7e7e7" stroke-width="1"/>
+<text x="60.0" y="310.5" font-size="12" fill="#666666" text-anchor="end">25%</text>
+<line x1="70" y1="239.0" x2="730" y2="239.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="60.0" y="243.0" font-size="12" fill="#666666" text-anchor="end">50%</text>
+<line x1="70" y1="171.5" x2="730" y2="171.5" stroke="#e7e7e7" stroke-width="1"/>
+<text x="60.0" y="175.5" font-size="12" fill="#666666" text-anchor="end">75%</text>
+<line x1="70" y1="104.0" x2="730" y2="104.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="60.0" y="108.0" font-size="12" fill="#666666" text-anchor="end">100%</text>
+<line x1="133.6" y1="374" x2="133.6" y2="379" stroke="#c2c2c2"/>
+<text x="133.6" y="394.0" font-size="12" fill="#666666" text-anchor="middle">$0.05</text>
+<line x1="220.0" y1="374" x2="220.0" y2="379" stroke="#c2c2c2"/>
+<text x="220.0" y="394.0" font-size="12" fill="#666666" text-anchor="middle">$0.1</text>
+<line x1="334.1" y1="374" x2="334.1" y2="379" stroke="#c2c2c2"/>
+<text x="334.1" y="394.0" font-size="12" fill="#666666" text-anchor="middle">$0.25</text>
+<line x1="420.5" y1="374" x2="420.5" y2="379" stroke="#c2c2c2"/>
+<text x="420.5" y="394.0" font-size="12" fill="#666666" text-anchor="middle">$0.5</text>
+<line x1="506.8" y1="374" x2="506.8" y2="379" stroke="#c2c2c2"/>
+<text x="506.8" y="394.0" font-size="12" fill="#666666" text-anchor="middle">$1</text>
+<line x1="593.1" y1="374" x2="593.1" y2="379" stroke="#c2c2c2"/>
+<text x="593.1" y="394.0" font-size="12" fill="#666666" text-anchor="middle">$2</text>
+<line x1="707.3" y1="374" x2="707.3" y2="379" stroke="#c2c2c2"/>
+<text x="707.3" y="394.0" font-size="12" fill="#666666" text-anchor="middle">$5</text>
+<text x="400.0" y="420.0" font-size="12" fill="#666666" text-anchor="middle">Cost per spec, USD at list price (log scale)</text>
+<line x1="170.1" y1="224.0" x2="170.1" y2="164.0" stroke="#84b9f3" stroke-width="2"/>
+<circle cx="170.1" cy="224.0" r="6" fill="#84b9f3" stroke="#ffffff" stroke-width="2"><title>Haiku 5.5: 7/9 passed, 5/9 first try, $0.07 per spec</title></circle>
+<circle cx="170.1" cy="164.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Haiku 5.5: 7/9 passed, 5/9 first try, $0.07 per spec</title></circle>
+<text x="170.1" y="130.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600">Haiku 5.5</text>
+<text x="170.1" y="146.0" font-size="12" fill="#666666" text-anchor="middle">$0.07 per spec</text>
+<text x="183.1" y="168.0" font-size="12" fill="#666666" text-anchor="start">7/9 passed</text>
+<text x="182.1" y="228.0" font-size="12" fill="#666666" text-anchor="start">5/9 first try</text>
+<line x1="445.4" y1="194.0" x2="445.4" y2="104.0" stroke="#84b9f3" stroke-width="2"/>
+<circle cx="445.4" cy="194.0" r="6" fill="#84b9f3" stroke="#ffffff" stroke-width="2"><title>Sonnet 5.5: 9/9 passed, 6/9 first try, $0.61 per spec</title></circle>
+<circle cx="445.4" cy="104.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Sonnet 5.5: 9/9 passed, 6/9 first try, $0.61 per spec</title></circle>
+<text x="445.4" y="70.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600">Sonnet 5.5</text>
+<text x="445.4" y="86.0" font-size="12" fill="#666666" text-anchor="middle">$0.61 per spec</text>
+<text x="458.4" y="108.0" font-size="12" fill="#666666" text-anchor="start">9/9 passed</text>
+<text x="457.4" y="198.0" font-size="12" fill="#666666" text-anchor="start">6/9 first try</text>
+<circle cx="568.0" cy="104.0" r="6" fill="#84b9f3" stroke="#ffffff" stroke-width="2"><title>Opus 5.5: 9/9 passed, 9/9 first try, $1.64 per spec</title></circle>
+<circle cx="568.0" cy="104.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>Opus 5.5: 9/9 passed, 9/9 first try, $1.64 per spec</title></circle>
+<text x="568.0" y="70.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600">Opus 5.5</text>
+<text x="568.0" y="86.0" font-size="12" fill="#666666" text-anchor="middle">$1.64 per spec</text>
+<text x="581.0" y="108.0" font-size="12" fill="#666666" text-anchor="start">9/9 passed, all first try</text>
+</svg>

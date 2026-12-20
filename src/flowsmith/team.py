@@ -350,11 +350,15 @@ async def run_team(
     dev_playbook: bool = False,
     max_dev_attempts: int = DEFAULT_MAX_DEV_ATTEMPTS,
     review: bool = False,
+    show_tests: bool = False,
 ) -> tuple[SpecReport, list[GuardrailDecision]]:
     """Run one spec. Earlier specs may already have landed in ``workspace``.
 
     Dev gets at most ``max_dev_attempts`` attempts. The spec stops early with
     ``repeated_failure`` when two attempts in a row fail the same way.
+
+    The reference tests are hidden from Dev unless ``show_tests`` is set. Dev then only learns
+    about them from pytest's output when an attempt fails.
     """
     scenario: Scenario = SCENARIOS[spec.id]
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -418,7 +422,7 @@ async def run_team(
 
             schema_text = describe_seeded_warehouse(workspace, spec.id)
             seeded_text = seeded_module_source(workspace, spec.id)
-            tests_text = _visible_tests(reference, scenario)
+            tests_text = _visible_tests(reference, scenario) if show_tests else ""
             contract_text = design.contract_yaml
             library_skills = select_library(
                 find_repo_root() / "skills" / "library",
@@ -630,6 +634,7 @@ async def run_team(
             role: f"{getattr(item, 'name', '')}/{getattr(item, 'model', '')}" for role, item in providers.items()
         },
         dev_attempts=dev_attempts,
+        tests_visible=show_tests,
         stop_reason=stop if stop != "error" else f"error: {stop_detail or 'unknown'}",
         tests_passed=tests_passed,
         review_approved=review_approved and stop == "approved",
@@ -1807,7 +1812,7 @@ def _current_sources(workspace: Path, create_files: list[str], limit: int = 24_0
 
 
 def _visible_tests(reference: Path, scenario: Scenario) -> str:
-    """The spec's tests in full, plus the shared fixtures, so Dev can see the assertions."""
+    """The spec's tests in full, plus the shared fixtures. Only used with ``--show-tests``."""
     relatives = list(scenario.tests)
     if "tests/conftest.py" not in relatives:
         relatives.append("tests/conftest.py")

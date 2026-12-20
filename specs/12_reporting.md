@@ -17,7 +17,7 @@ The warehouse loads every day, but nothing is shaped for a report yet. Add the r
 - Never add amounts across currencies. Every mart with money keeps `currency_code` in its grain.
 - `mart_premium_month`: one row per month end, product and currency, from `fact_premium`, with the product's line of business, the written and earned amounts, and the number of premiums. The month end is the last day of the month of `posted_at`.
 - `mart_claim_status`: one row per claim from `fact_claim_lifecycle`, with the product and currency of the claim's current policy, its status, latest reserve, total paid, and the days from reported to first payment (null when nothing has been paid).
-- `mart_credit_watchlist`: one row per policyholder and buyer, taken from the latest month in `fact_credit_exposure_month`, with risk grade, limit, utilised amount, utilisation and the over-limit flag.
+- `mart_credit_watchlist`: one row per policyholder and buyer, taken from that pair's own latest month in `fact_credit_exposure_month` (two pairs can have different latest months), with risk grade, limit, utilised amount, utilisation and the over-limit flag.
 - `mart_load_health`: one row per batch in `batch_control`, with the number of steps that succeeded and failed, the data-quality rules run, the failed block and warn rules, the open rejects, the open late-arriving records, and the schema-drift warnings and blocks. An audit table that does not exist yet counts as zero.
 
 ## Interface contract
