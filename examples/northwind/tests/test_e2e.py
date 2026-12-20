@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from warehouse.batch import step_row
+from warehouse.corrections import apply_corrections
 from warehouse.pipeline import run_batch
 from warehouse.quarantine import EmailNotifier, Notification, Reject, WebhookNotifier
 from warehouse.sqlutil import connect
@@ -29,6 +30,7 @@ def test_bad_batch_feedback_correction_and_resume(tmp_path: Path, data_dir: Path
     outbox = tmp_path / "outbox"
     first = run_batch(db, data_dir, "batch-1", rules_path=rules_path, outbox=outbox)
     assert first["premium_rows"] == 4
+    assert first["steps_ran"] == ["stage", "dimensions", "facts", "snapshots", "late_resolve", "quality", "feedback"]
 
     con = connect(db)
     late = con.execute("SELECT status FROM late_arriving WHERE record_key = 'PRM008'").fetchone()
@@ -134,4 +136,42 @@ def test_bad_batch_feedback_correction_and_resume(tmp_path: Path, data_dir: Path
     twice = con.execute("SELECT COUNT(*) FROM fact_premium WHERE premium_id = 'PRM008'").fetchone()
     assert once == (1,)
     assert twice == (1,)
+    con.close()
+
+
+def test_corrections_accept_zero_and_keep_any_negative_amount_open(
+    tmp_path: Path, data_dir: Path, rules_path: Path
+) -> None:
+    db = tmp_path / "warehouse.duckdb"
+    outbox = tmp_path / "outbox"
+    run_batch(db, data_dir, "batch-1", rules_path=rules_path, outbox=outbox)
+    run_batch(
+        db,
+        data_dir,
+        "batch-bad",
+        rules_path=rules_path,
+        outbox=outbox,
+        incoming_premiums=data_dir / "premiums_bad.csv",
+        strict_fk=True,
+        rebuild_dims=False,
+    )
+    fixes = tmp_path / "fixes.csv"
+    fixes.write_text(
+        "record_key,original_batch_id,premium_id,policy_id,posted_at,written_amount,earned_amount,currency_code\n"
+        "PRM005,batch-bad,PRM005,POL003,2024-05-01,0,0,EUR\n"
+        "PRM006,batch-bad,PRM006,POL002,2024-05-02,50,-1,EUR\n",
+        encoding="utf-8",
+    )
+    con = connect(db)
+    assert apply_corrections(con, fixes, "batch-fix") == {"loaded": 1, "still_invalid": 1}
+    loaded = con.execute("SELECT COUNT(*) FROM fact_premium WHERE premium_id IN ('PRM005', 'PRM006')").fetchone()
+    assert loaded == (1,)
+    statuses = con.execute(
+        "SELECT record_key, status FROM error_reject WHERE record_key IN ('PRM005', 'PRM006') "
+        "ORDER BY record_key, status"
+    ).fetchall()
+    assert ("PRM005", "resolved") in statuses and ("PRM006", "open") in statuses
+    assert ("PRM005", "open") not in statuses
+    outcomes = con.execute("SELECT record_key, outcome FROM correction_audit ORDER BY record_key").fetchall()
+    assert outcomes == [("PRM005", "loaded"), ("PRM006", "still_invalid")]
     con.close()

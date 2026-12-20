@@ -1,8 +1,8 @@
 {
   "mutants": 350,
-  "killed": 249,
-  "survived": 101,
-  "kill_rate": 0.711,
+  "killed": 318,
+  "survived": 32,
+  "kill_rate": 0.909,
   "not_mutated": {
     "kafka_io.py": "Docker demo only",
     "serving_postgres.py": "Docker demo only"
@@ -15,39 +15,21 @@
     },
     "cdc.py": {
       "mutants": 22,
-      "killed": 21,
-      "survivors": [
-        {
-          "line": 50,
-          "change": "Python <= -> <"
-        }
-      ]
+      "killed": 22,
+      "survivors": []
     },
     "corrections.py": {
       "mutants": 5,
-      "killed": 3,
-      "survivors": [
-        {
-          "line": 57,
-          "change": "Python < -> <="
-        },
-        {
-          "line": 57,
-          "change": "Python or -> and"
-        }
-      ]
+      "killed": 5,
+      "survivors": []
     },
     "daily.py": {
       "mutants": 12,
-      "killed": 7,
+      "killed": 8,
       "survivors": [
         {
           "line": 140,
           "change": "Python True -> False"
-        },
-        {
-          "line": 156,
-          "change": "Python False -> True"
         },
         {
           "line": 182,
@@ -70,12 +52,8 @@
     },
     "facts.py": {
       "mutants": 15,
-      "killed": 13,
+      "killed": 14,
       "survivors": [
-        {
-          "line": 126,
-          "change": "Python < -> <="
-        },
         {
           "line": 175,
           "change": "Python > -> >="
@@ -84,23 +62,11 @@
     },
     "incremental.py": {
       "mutants": 31,
-      "killed": 18,
+      "killed": 28,
       "survivors": [
-        {
-          "line": 54,
-          "change": "SQL = -> <>"
-        },
-        {
-          "line": 69,
-          "change": "Python is -> is not"
-        },
         {
           "line": 71,
           "change": "Python <= -> <"
-        },
-        {
-          "line": 73,
-          "change": "SQL = -> <>"
         },
         {
           "line": 89,
@@ -109,49 +75,13 @@
         {
           "line": 90,
           "change": "Python >= -> >"
-        },
-        {
-          "line": 105,
-          "change": "SQL = -> <>"
-        },
-        {
-          "line": 105,
-          "change": "SQL = -> <>"
-        },
-        {
-          "line": 105,
-          "change": "SQL = -> <>"
-        },
-        {
-          "line": 105,
-          "change": "SQL AND -> OR"
-        },
-        {
-          "line": 105,
-          "change": "SQL AND -> OR"
-        },
-        {
-          "line": 147,
-          "change": "SQL AND -> OR"
-        },
-        {
-          "line": 147,
-          "change": "SQL AND -> OR"
         }
       ]
     },
     "pipeline.py": {
       "mutants": 19,
-      "killed": 15,
+      "killed": 17,
       "survivors": [
-        {
-          "line": 77,
-          "change": "Python and -> or"
-        },
-        {
-          "line": 77,
-          "change": "Python is not -> is"
-        },
         {
           "line": 77,
           "change": "Python not in -> in"
@@ -164,127 +94,18 @@
     },
     "quality.py": {
       "mutants": 60,
-      "killed": 39,
+      "killed": 59,
       "survivors": [
         {
           "line": 97,
           "change": "Python > -> >="
-        },
-        {
-          "line": 129,
-          "change": "SQL LEFT JOIN -> JOIN"
-        },
-        {
-          "line": 177,
-          "change": "Python or -> and"
-        },
-        {
-          "line": 177,
-          "change": "Python or -> and"
-        },
-        {
-          "line": 182,
-          "change": "Python or -> and"
-        },
-        {
-          "line": 240,
-          "change": "Python or -> and"
-        },
-        {
-          "line": 244,
-          "change": "Python == -> !="
-        },
-        {
-          "line": 244,
-          "change": "Python is -> is not"
-        },
-        {
-          "line": 244,
-          "change": "Python or -> and"
-        },
-        {
-          "line": 247,
-          "change": "Python < -> <="
-        },
-        {
-          "line": 247,
-          "change": "Python in -> not in"
-        },
-        {
-          "line": 249,
-          "change": "Python > -> >="
-        },
-        {
-          "line": 261,
-          "change": "Python <= -> <"
-        },
-        {
-          "line": 262,
-          "change": "Python < -> <="
-        },
-        {
-          "line": 262,
-          "change": "Python == -> !="
-        },
-        {
-          "line": 262,
-          "change": "Python and -> or"
-        },
-        {
-          "line": 263,
-          "change": "Python >= -> >"
-        },
-        {
-          "line": 264,
-          "change": "Python > -> >="
-        },
-        {
-          "line": 265,
-          "change": "Python == -> !="
-        },
-        {
-          "line": 265,
-          "change": "Python == -> !="
-        },
-        {
-          "line": 265,
-          "change": "Python and -> or"
         }
       ]
     },
     "quarantine.py": {
       "mutants": 17,
-      "killed": 10,
-      "survivors": [
-        {
-          "line": 63,
-          "change": "SQL = -> <>"
-        },
-        {
-          "line": 63,
-          "change": "SQL = -> <>"
-        },
-        {
-          "line": 77,
-          "change": "Python or -> and"
-        },
-        {
-          "line": 91,
-          "change": "Python is not -> is"
-        },
-        {
-          "line": 94,
-          "change": "Python is not -> is"
-        },
-        {
-          "line": 123,
-          "change": "SQL = -> <>"
-        },
-        {
-          "line": 123,
-          "change": "SQL AND -> OR"
-        }
-      ]
+      "killed": 17,
+      "survivors": []
     },
     "reporting.py": {
       "mutants": 28,
@@ -302,37 +123,8 @@
     },
     "scd2_merge.py": {
       "mutants": 19,
-      "killed": 12,
-      "survivors": [
-        {
-          "line": 34,
-          "change": "SQL = -> <>"
-        },
-        {
-          "line": 34,
-          "change": "SQL AND -> OR"
-        },
-        {
-          "line": 47,
-          "change": "Python or -> and"
-        },
-        {
-          "line": 47,
-          "change": "SQL MAX( -> MIN("
-        },
-        {
-          "line": 58,
-          "change": "Python <= -> <"
-        },
-        {
-          "line": 66,
-          "change": "SQL MAX( -> MIN("
-        },
-        {
-          "line": 68,
-          "change": "Python < -> <="
-        }
-      ]
+      "killed": 19,
+      "survivors": []
     },
     "schema_drift.py": {
       "mutants": 12,
@@ -350,55 +142,15 @@
     },
     "snapshots.py": {
       "mutants": 53,
-      "killed": 32,
+      "killed": 49,
       "survivors": [
         {
           "line": 111,
           "change": "Python or -> and"
         },
         {
-          "line": 174,
-          "change": "Python > -> >="
-        },
-        {
           "line": 204,
           "change": "Python or -> and"
-        },
-        {
-          "line": 222,
-          "change": "SQL AND -> OR"
-        },
-        {
-          "line": 266,
-          "change": "SQL SUM( -> MAX("
-        },
-        {
-          "line": 267,
-          "change": "SQL SUM( -> MAX("
-        },
-        {
-          "line": 275,
-          "change": "SQL SUM( -> MAX("
-        },
-        {
-          "line": 277,
-          "change": "SQL = -> <>"
-        },
-        {
-          "line": 293,
-          "change": "SQL LEFT JOIN -> JOIN"
-        },
-        {
-          "line": 297,
-          "change": "SQL = -> <>"
-        },
-        {
-          "line": 298,
-          "change": "SQL = -> <>"
-        },
-        {
-          "line": 298,
-          "change": "SQL AND -> OR"
         },
         {
           "line": 314,
@@ -406,35 +158,7 @@
         },
         {
           "line": 315,
-          "change": "SQL = -> <>"
-        },
-        {
-          "line": 315,
           "change": "SQL MIN( -> MAX("
-        },
-        {
-          "line": 316,
-          "change": "SQL MIN( -> MAX("
-        },
-        {
-          "line": 317,
-          "change": "SQL SUM( -> MAX("
-        },
-        {
-          "line": 344,
-          "change": "SQL LEFT JOIN -> JOIN"
-        },
-        {
-          "line": 358,
-          "change": "SQL SUM( -> MAX("
-        },
-        {
-          "line": 363,
-          "change": "SQL SUM( -> MAX("
-        },
-        {
-          "line": 377,
-          "change": "SQL LEFT JOIN -> JOIN"
         }
       ]
     },
@@ -450,13 +174,8 @@
     },
     "staging.py": {
       "mutants": 6,
-      "killed": 5,
-      "survivors": [
-        {
-          "line": 95,
-          "change": "Python and -> or"
-        }
-      ]
+      "killed": 6,
+      "survivors": []
     },
     "streaming.py": {
       "mutants": 30,

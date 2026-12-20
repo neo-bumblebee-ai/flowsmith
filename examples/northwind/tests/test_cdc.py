@@ -59,3 +59,15 @@ def test_replaying_a_batch_changes_nothing(tmp_path: Path, data_dir: Path) -> No
     logged = con.execute("SELECT COUNT(*) FROM batch_cdc_event").fetchone()
     assert logged == (5,)
     con.close()
+
+
+def test_an_equal_seq_from_a_new_event_is_stale(tmp_path: Path, data_dir: Path) -> None:
+    con = connect(tmp_path / "equal.duckdb")
+    _load(con, data_dir, "claim_cdc_1.csv")
+    apply_cdc(con, "B1")
+    before = _state(con)
+    con.execute("DELETE FROM stg_claim_cdc")
+    con.execute("INSERT INTO stg_claim_cdc VALUES ('E90', 'CLM010', 'u', '3', 'paid', '1', '2024-03-09')")
+    assert apply_cdc(con, "B2") == {"applied": 0, "duplicates": 0, "stale": 1, "deleted": 0}
+    assert _state(con) == before
+    con.close()

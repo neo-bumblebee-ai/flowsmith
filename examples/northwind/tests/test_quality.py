@@ -95,3 +95,118 @@ def test_row_rules_match_the_yaml(rules_path: Path) -> None:
     assert any(rule_id == "exposure_within_limit" for rule_id, _ in problems)
     allowed = dict(bad, over_limit_flag=True)
     assert validate_row(allowed, rules) == []
+
+
+def _problem_ids(row: dict, rule: dict) -> list[str]:
+    return [rule_id for rule_id, _ in validate_row(row, [rule])]
+
+
+def test_row_rules_handle_missing_values_and_bounds() -> None:
+    not_null = {"id": "nn", "type": "not_null", "column": "buyer_id", "severity": "block"}
+    assert _problem_ids({"buyer_id": None}, not_null) == ["nn"]
+    assert _problem_ids({"buyer_id": ""}, not_null) == ["nn"]
+    assert _problem_ids({}, not_null) == ["nn"]
+    assert _problem_ids({"buyer_id": "BY001"}, not_null) == []
+
+    both = {"id": "rng", "type": "range", "column": "amount", "min": 0, "max": 100, "severity": "block"}
+    assert _problem_ids({"amount": None}, both) == []
+    assert _problem_ids({"amount": ""}, both) == []
+    assert _problem_ids({"amount": 0}, both) == []
+    assert _problem_ids({"amount": 100}, both) == []
+    assert _problem_ids({"amount": "50"}, both) == []
+    assert _problem_ids({"amount": -1}, both) == ["rng"]
+    assert _problem_ids({"amount": 101}, both) == ["rng"]
+    only_max = {"id": "top", "type": "range", "column": "amount", "max": 10, "severity": "block"}
+    assert _problem_ids({"amount": -5}, only_max) == []
+    assert _problem_ids({"amount": 11}, only_max) == ["top"]
+    only_min = {"id": "floor", "type": "range", "column": "amount", "min": 10, "severity": "block"}
+    assert _problem_ids({"amount": 500}, only_min) == []
+    assert _problem_ids({"amount": 9}, only_min) == ["floor"]
+
+
+def test_row_compare_rules_cover_every_operator() -> None:
+    def failed(op: str, left: float, right: float) -> bool:
+        rule = {"id": "cmp", "type": "compare", "left": "a", "op": op, "right": "b", "severity": "block"}
+        return _problem_ids({"a": left, "b": right}, rule) == ["cmp"]
+
+    # (operator, left, right, expected to fail)
+    cases = [
+        ("<=", 5, 5, False),
+        ("<=", 4, 5, False),
+        ("<=", 6, 5, True),
+        ("<", 4, 5, False),
+        ("<", 5, 5, True),
+        ("<", 6, 5, True),
+        (">=", 5, 5, False),
+        (">=", 6, 5, False),
+        (">=", 4, 5, True),
+        (">", 6, 5, False),
+        (">", 5, 5, True),
+        (">", 4, 5, True),
+        ("=", 5, 5, False),
+        ("=", 4, 5, True),
+        ("=", 6, 5, True),
+    ]
+    for op, left, right, expected in cases:
+        assert failed(op, left, right) is expected, (op, left, right)
+
+
+def test_table_rules_count_orphans_duplicates_and_stale_rows(tmp_path: Path) -> None:
+    con = connect(tmp_path / "rules.duckdb")
+    con.execute("CREATE TABLE dim_thing (thing_id VARCHAR)")
+    con.execute("INSERT INTO dim_thing VALUES ('A'), ('B')")
+    con.execute("CREATE TABLE fact_thing (row_id VARCHAR, thing_id VARCHAR, seen_at DATE)")
+    con.execute(
+        """
+        INSERT INTO fact_thing VALUES
+        ('R1', 'A', DATE '2024-03-01'),
+        ('R2', 'Z', DATE '2024-12-01'),
+        ('R3', NULL, DATE '2024-12-01'),
+        ('R3', 'B', DATE '2024-12-01')
+        """
+    )
+    rules = {
+        "as_of": "2025-06-30",
+        "tables": {
+            "fact_thing": {
+                "grain": ["row_id"],
+                "rules": [
+                    {
+                        "id": "thing_fk",
+                        "type": "foreign_key",
+                        "column": "thing_id",
+                        "ref_table": "dim_thing",
+                        "ref_column": "thing_id",
+                        "severity": "block",
+                    },
+                    {
+                        "id": "thing_fresh",
+                        "type": "freshness",
+                        "column": "seen_at",
+                        "max_age_days": 400,
+                        "severity": "warn",
+                    },
+                ],
+            },
+            "fact_absent": {"grain": ["row_id"], "rules": []},
+        },
+    }
+    results = run_rules(con, rules)
+    by_id = {row["rule_id"]: row for row in results}
+    assert {row["table_name"] for row in results} == {"fact_thing"}
+    assert (by_id["thing_fk"]["passed"], by_id["thing_fk"]["failure_count"]) == (False, 1)
+    # 2024-03-01 is 486 days before the as_of in the rules, so one row is stale.
+    assert (by_id["thing_fresh"]["passed"], by_id["thing_fresh"]["failure_count"]) == (False, 1)
+    grain = [row for row in results if row["rule_id"] not in {"thing_fk", "thing_fresh"}]
+    assert len(grain) == 1
+    assert (grain[0]["severity"], grain[0]["passed"]) == ("block", False)
+    assert {row["rule_id"] for row in blocking_failures(results)} == {"thing_fk", grain[0]["rule_id"]}
+
+    # The as_of argument wins over the rules file: 305 days before 2024-12-31 is fresh.
+    earlier = {row["rule_id"]: row for row in run_rules(con, rules, as_of="2024-12-31")}
+    assert earlier["thing_fresh"]["passed"] is True
+    # With no as_of anywhere, the default is 2024-12-31.
+    del rules["as_of"]
+    default = {row["rule_id"]: row for row in run_rules(con, rules)}
+    assert default["thing_fresh"]["passed"] is True
+    con.close()

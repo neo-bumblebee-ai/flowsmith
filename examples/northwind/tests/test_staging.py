@@ -26,3 +26,13 @@ def test_missing_column_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="missing columns"):
         stage_file(con, "premiums", bad)
     con.close()
+
+
+def test_replace_is_the_default_and_append_adds_rows(tmp_path: Path, data_dir: Path) -> None:
+    con = connect(tmp_path / "modes.duckdb")
+    assert stage_file(con, "policies", data_dir / "policies.csv") == 4
+    assert stage_file(con, "policies", data_dir / "policies.csv") == 4
+    assert stage_file(con, "policies", data_dir / "policies_late.csv", mode="append") == 5
+    assert stage_file(con, "premiums", data_dir / "premiums_bad.csv", staging_name="stg_incoming_premium") == 3
+    assert con.execute("SELECT COUNT(*) FROM stg_policies").fetchone() == (5,)
+    con.close()
