@@ -165,11 +165,11 @@ These numbers are the mock-provider run recorded in [`docs/eval-results.json`](d
 | cdc_dedupe | pass | 1 | 17 | 0 |
 | daily_load | pass | 1 | 17 | 0 |
 | reporting | pass | 1 | 17 | 0 |
-| earned_premium | pass | 1 | 17 | 0 |
-| scd2_backdated | pass | 1 | 17 | 0 |
-| loss_triangle | pass | 1 | 17 | 0 |
+| earned_premium | pass | 1 | 18 | 0 |
+| scd2_backdated | pass | 1 | 18 | 0 |
+| loss_triangle | pass | 1 | 18 | 0 |
 
-Pass rate **15/15**. Review iterations **16** (mean 1.07). Steps **269**. Cost **0 USD**. The mock replays the reference files, so this checks that the specs, contracts, reference warehouse, and hidden tests agree. It does not measure a model.
+Pass rate **15/15**. Review iterations **16** (mean 1.07). Steps **272**. Cost **0 USD**. The mock replays the reference files, so this checks that the specs, contracts, reference warehouse, and hidden tests agree. It does not measure a model.
 
 `facts_and_late_arrivals` takes two iterations. The first attempt's `WATERMARK_OP` does not match the locked constant, so the interface check sends it back to Dev before pytest. Tess never calls a model unless `--review` is set. The second iteration uses the exclusive watermark and passes.
 

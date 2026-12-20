@@ -211,7 +211,7 @@ SCENARIOS: dict[str, Scenario] = {
             summary="Hard tier. Turn premium transactions into layers, earn them by day, and report unearned premium.",
             skills=("python-pipeline", "sql-quality", "pytest-writer"),
             files=("warehouse/earning.py",),
-            tests=("tests/test_earning.py",),
+            tests=("tests/test_earning.py", "tests/test_earning_fuzz.py"),
             sample_sql="SELECT count(*) AS n FROM read_csv_auto('data/premium_txn.csv')",
             acceptance=(
                 "Monthly earned amounts add up to the layer's earned amount to the cent.",
@@ -225,7 +225,7 @@ SCENARIOS: dict[str, Scenario] = {
             summary="Hard tier. Rewrite dimension history in the middle, merge equal neighbours, and re-key facts.",
             skills=("sql-quality", "python-pipeline", "pytest-writer"),
             files=("warehouse/scd2_backdated.py",),
-            tests=("tests/test_scd2_backdated.py",),
+            tests=("tests/test_scd2_backdated.py", "tests/test_scd2_backdated_fuzz.py"),
             sample_sql="SELECT count(*) AS n FROM read_csv_auto('data/policyholder_backdated.csv')",
             acceptance=(
                 "Versions of a key never overlap and exactly one open version is current.",
@@ -239,7 +239,7 @@ SCENARIOS: dict[str, Scenario] = {
             summary="Hard tier. Build a dense paid-loss triangle, age-to-age factors, and projected ultimates.",
             skills=("python-pipeline", "sql-quality", "pytest-writer"),
             files=("warehouse/triangle.py",),
-            tests=("tests/test_triangle.py",),
+            tests=("tests/test_triangle.py", "tests/test_triangle_fuzz.py"),
             sample_sql="SELECT count(*) AS n FROM read_csv_auto('data/triangle_claims.csv')",
             acceptance=(
                 "The triangle has a cell for every origin and development month up to the valuation date.",

@@ -518,6 +518,12 @@
       "spec": "earned_premium"
     },
     {
+      "id": "test:tests/test_earning_fuzz.py",
+      "kind": "test",
+      "label": "tests/test_earning_fuzz.py",
+      "spec": "earned_premium"
+    },
+    {
       "id": "module:warehouse/scd2_backdated.py",
       "kind": "module",
       "label": "warehouse/scd2_backdated.py",
@@ -530,6 +536,12 @@
       "spec": "scd2_backdated"
     },
     {
+      "id": "test:tests/test_scd2_backdated_fuzz.py",
+      "kind": "test",
+      "label": "tests/test_scd2_backdated_fuzz.py",
+      "spec": "scd2_backdated"
+    },
+    {
       "id": "module:warehouse/triangle.py",
       "kind": "module",
       "label": "warehouse/triangle.py",
@@ -539,6 +551,12 @@
       "id": "test:tests/test_triangle.py",
       "kind": "test",
       "label": "tests/test_triangle.py",
+      "spec": "loss_triangle"
+    },
+    {
+      "id": "test:tests/test_triangle_fuzz.py",
+      "kind": "test",
+      "label": "tests/test_triangle_fuzz.py",
       "spec": "loss_triangle"
     }
   ],
@@ -784,6 +802,11 @@
       "kind": "graded_by"
     },
     {
+      "from": "spec:earned_premium",
+      "to": "test:tests/test_earning_fuzz.py",
+      "kind": "graded_by"
+    },
+    {
       "from": "spec:scd2_backdated",
       "to": "module:warehouse/scd2_backdated.py",
       "kind": "builds"
@@ -794,6 +817,11 @@
       "kind": "graded_by"
     },
     {
+      "from": "spec:scd2_backdated",
+      "to": "test:tests/test_scd2_backdated_fuzz.py",
+      "kind": "graded_by"
+    },
+    {
       "from": "spec:loss_triangle",
       "to": "module:warehouse/triangle.py",
       "kind": "builds"
@@ -801,6 +829,11 @@
     {
       "from": "spec:loss_triangle",
       "to": "test:tests/test_triangle.py",
+      "kind": "graded_by"
+    },
+    {
+      "from": "spec:loss_triangle",
+      "to": "test:tests/test_triangle_fuzz.py",
       "kind": "graded_by"
     },
     {

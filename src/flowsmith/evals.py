@@ -124,6 +124,7 @@ def live_summary(reports: list[SpecReport], provider_name: str, model: str) -> d
                 "role_models": report.role_models,
                 "iterations": report.iterations,
                 "dev_attempts": report.dev_attempts,
+                "tests_visible": report.tests_visible,
                 "steps": report.steps,
                 "tokens": report.tokens,
                 "input_tokens": report.input_tokens,
@@ -238,6 +239,7 @@ async def run_sequence(
     grade: bool = False,
     max_dev_attempts: int = 3,
     review: bool = False,
+    show_tests: bool = False,
 ) -> tuple[list[SpecReport], Path]:
     from flowsmith.team import ensure_dev_limit
 
@@ -265,6 +267,7 @@ async def run_sequence(
             grade=grade,
             max_dev_attempts=max_dev_attempts,
             review=review,
+            show_tests=show_tests,
         )
     workspace = out_dir / "workspace"
     copy_skeleton(target, workspace)
@@ -297,6 +300,7 @@ async def run_sequence(
                 dev_playbook=dev_playbook,
                 max_dev_attempts=max_dev_attempts,
                 review=review,
+                show_tests=show_tests,
             )
         else:
             report, spec_decisions = await run_spec(
@@ -530,6 +534,7 @@ async def _run_parallel(
     grade: bool,
     max_dev_attempts: int = 3,
     review: bool = False,
+    show_tests: bool = False,
 ) -> tuple[list[SpecReport], Path]:
     """Run specs at the same time. Each spec has its own workspace and run directory."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -566,6 +571,7 @@ async def _run_parallel(
                         dev_playbook=dev_playbook,
                         max_dev_attempts=max_dev_attempts,
                         review=review,
+                        show_tests=show_tests,
                     )
                 else:
                     report, spec_decisions = await run_spec(

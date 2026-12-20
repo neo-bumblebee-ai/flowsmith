@@ -234,6 +234,11 @@ def eval(
         "--review",
         help="After pytest passes, ask Tess's model for review notes. Without it Tess makes no model call.",
     ),
+    show_tests: bool = typer.Option(
+        False,
+        "--show-tests",
+        help="Put the spec's reference tests in Dev's prompt. Off by default: the tests stay hidden from Dev.",
+    ),
     force: bool = typer.Option(False, "--force", help="With --live, rerun specs that have a cached pass."),
     max_cost_usd: float | None = typer.Option(None, "--max-cost-usd", help="Live USD cap per spec. Default 3."),
     dry_run: bool = typer.Option(False, "--dry-run", help="Estimate the Dev call and do not call a model."),
@@ -387,6 +392,7 @@ def eval(
                 grade=grade,
                 max_dev_attempts=max_dev_attempts,
                 review=review,
+                show_tests=show_tests,
             )
         )
         by_id = {report.id: report for report in fresh}

@@ -497,6 +497,7 @@ class SpecReport(BaseModel):
     model: str = ""
     role_models: dict[str, str] = Field(default_factory=dict)
     dev_attempts: int = 0
+    tests_visible: bool = False
     stop_reason: str
     tests_passed: bool
     review_approved: bool
