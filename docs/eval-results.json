@@ -1,11 +1,11 @@
 {
   "provider": "mock",
-  "pass_count": 12,
-  "spec_count": 12,
-  "pass_rate": "12/12",
-  "total_iterations": 13,
-  "mean_iterations": 1.08,
-  "total_steps": 218,
+  "pass_count": 15,
+  "spec_count": 15,
+  "pass_rate": "15/15",
+  "total_iterations": 16,
+  "mean_iterations": 1.07,
+  "total_steps": 269,
   "total_cost_usd": 0.0,
   "specs": [
     {
@@ -98,6 +98,30 @@
     },
     {
       "id": "reporting",
+      "passed": true,
+      "iterations": 1,
+      "steps": 17,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    },
+    {
+      "id": "earned_premium",
+      "passed": true,
+      "iterations": 1,
+      "steps": 17,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    },
+    {
+      "id": "scd2_backdated",
+      "passed": true,
+      "iterations": 1,
+      "steps": 17,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    },
+    {
+      "id": "loss_triangle",
       "passed": true,
       "iterations": 1,
       "steps": 17,

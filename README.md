@@ -165,8 +165,11 @@ These numbers are the mock-provider run recorded in [`docs/eval-results.json`](d
 | cdc_dedupe | pass | 1 | 17 | 0 |
 | daily_load | pass | 1 | 17 | 0 |
 | reporting | pass | 1 | 17 | 0 |
+| earned_premium | pass | 1 | 17 | 0 |
+| scd2_backdated | pass | 1 | 17 | 0 |
+| loss_triangle | pass | 1 | 17 | 0 |
 
-Pass rate **12/12**. Review iterations **13** (mean 1.1). Steps **218**. Cost **0 USD**. The mock replays the reference files, so this checks that the specs, contracts, reference warehouse, and hidden tests agree. It does not measure a model.
+Pass rate **15/15**. Review iterations **16** (mean 1.07). Steps **269**. Cost **0 USD**. The mock replays the reference files, so this checks that the specs, contracts, reference warehouse, and hidden tests agree. It does not measure a model.
 
 `facts_and_late_arrivals` takes two iterations. The first attempt's `WATERMARK_OP` does not match the locked constant, so the interface check sends it back to Dev before pytest. Tess never calls a model unless `--review` is set. The second iteration uses the exclusive watermark and passes.
 
@@ -300,7 +303,7 @@ Live defaults, overridable with flags: 16384 completion tokens for a Dev call (`
 # estimate the first Dev call; no API request
 uv run flowsmith eval --provider claude-code --spec staging_ingest --dry-run
 
-# all twelve specs at once on Claude through the claude CLI, with hidden-test grades
+# all fifteen specs at once on Claude through the claude CLI, with hidden-test grades
 uv run flowsmith eval --all --live --jobs 7 --grade
 
 # only the specs that failed in the latest runs/eval results file
@@ -339,7 +342,7 @@ uv run flowsmith grade --spec staging_ingest --artifacts runs/eval/staging_inges
 
 ## Autopilot
 
-`flowsmith autopilot` runs the queue with no person between stages. The default queue is all twelve specs and the default provider is mock. `--resume` continues from the last checkpointed stage and does not repeat that stage's model call. A hard stop writes `runs/autopilot/status.json` and `runs/autopilot/ALERT.md` and exits non-zero. It does not send mail or chat, and it does not push, open a pull request, or merge. `--open-pr` stays on `flowsmith run`.
+`flowsmith autopilot` runs the queue with no person between stages. The default queue is all fifteen specs and the default provider is mock. `--resume` continues from the last checkpointed stage and does not repeat that stage's model call. A hard stop writes `runs/autopilot/status.json` and `runs/autopilot/ALERT.md` and exits non-zero. It does not send mail or chat, and it does not push, open a pull request, or merge. `--open-pr` stays on `flowsmith run`.
 
 ```bash
 uv run flowsmith autopilot

@@ -49,6 +49,9 @@ _LAYERS = {
     "cdc_dedupe": ["facts"],
     "daily_load": ["staging", "dims", "facts", "dq"],
     "reporting": ["facts", "dq"],
+    "earned_premium": ["facts", "dq"],
+    "scd2_backdated": ["dims", "facts"],
+    "loss_triangle": ["facts"],
 }
 
 _JSON = "Reply with one JSON object and no markdown fence."
