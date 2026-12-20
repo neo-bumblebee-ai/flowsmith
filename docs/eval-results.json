@@ -1,11 +1,11 @@
 {
   "provider": "mock",
-  "pass_count": 11,
-  "spec_count": 11,
-  "pass_rate": "11/11",
-  "total_iterations": 12,
-  "mean_iterations": 1.09,
-  "total_steps": 201,
+  "pass_count": 12,
+  "spec_count": 12,
+  "pass_rate": "12/12",
+  "total_iterations": 13,
+  "mean_iterations": 1.08,
+  "total_steps": 218,
   "total_cost_usd": 0.0,
   "specs": [
     {
@@ -90,6 +90,14 @@
     },
     {
       "id": "daily_load",
+      "passed": true,
+      "iterations": 1,
+      "steps": 17,
+      "cost_usd": 0.0,
+      "stop_reason": "approved"
+    },
+    {
+      "id": "reporting",
       "passed": true,
       "iterations": 1,
       "steps": 17,

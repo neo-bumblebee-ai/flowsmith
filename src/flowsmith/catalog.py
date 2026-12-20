@@ -191,6 +191,20 @@ SCENARIOS: dict[str, Scenario] = {
                 "Handled files leave the inbox, and replaying them changes nothing.",
             ),
         ),
+        Scenario(
+            id="reporting",
+            title="Reporting marts and one export on top of the facts and dimensions",
+            summary="Build four report-ready marts and export them as plain rows for a dashboard.",
+            skills=("python-pipeline", "pytest-writer"),
+            files=("warehouse/reporting.py",),
+            tests=("tests/test_reporting.py",),
+            sample_sql="SELECT count(*) AS n FROM read_csv_auto('data/premiums.csv')",
+            acceptance=(
+                "A refresh rebuilds every mart and a second refresh gives the same rows.",
+                "Amounts are never added across currencies.",
+                "Load health counts every batch, even before an audit table exists.",
+            ),
+        ),
     )
 }
 

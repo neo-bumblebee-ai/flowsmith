@@ -134,6 +134,18 @@
       "file": "specs/11_daily_load.md"
     },
     {
+      "id": "spec:reporting",
+      "kind": "spec",
+      "label": "reporting",
+      "title": "Reporting marts and one export on top of the facts and dimensions",
+      "order": 12,
+      "layers": [
+        "facts",
+        "dq"
+      ],
+      "file": "specs/12_reporting.md"
+    },
+    {
       "id": "module:warehouse/sqlutil.py",
       "kind": "module",
       "label": "warehouse/sqlutil.py",
@@ -435,6 +447,18 @@
       "dev_attempts": 1,
       "grade": "2 passed, 0 failed",
       "source": "docs/live/claude-code-claude-opus-5-5_daily-load.json"
+    },
+    {
+      "id": "module:warehouse/reporting.py",
+      "kind": "module",
+      "label": "warehouse/reporting.py",
+      "spec": "reporting"
+    },
+    {
+      "id": "test:tests/test_reporting.py",
+      "kind": "test",
+      "label": "tests/test_reporting.py",
+      "spec": "reporting"
     }
   ],
   "edges": [
@@ -654,6 +678,16 @@
       "kind": "ran"
     },
     {
+      "from": "spec:reporting",
+      "to": "module:warehouse/reporting.py",
+      "kind": "builds"
+    },
+    {
+      "from": "spec:reporting",
+      "to": "test:tests/test_reporting.py",
+      "kind": "graded_by"
+    },
+    {
       "from": "module:warehouse/staging.py",
       "to": "module:warehouse/sqlutil.py",
       "kind": "imports"
@@ -844,6 +878,16 @@
       "kind": "imports"
     },
     {
+      "from": "module:warehouse/reporting.py",
+      "to": "module:warehouse/daily.py",
+      "kind": "imports"
+    },
+    {
+      "from": "module:warehouse/reporting.py",
+      "to": "module:warehouse/sqlutil.py",
+      "kind": "imports"
+    },
+    {
       "from": "spec:cdc_dedupe",
       "to": "spec:staging_ingest",
       "kind": "depends_on"
@@ -935,6 +979,16 @@
     },
     {
       "from": "spec:operate_and_correct",
+      "to": "spec:staging_ingest",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:reporting",
+      "to": "spec:daily_load",
+      "kind": "depends_on"
+    },
+    {
+      "from": "spec:reporting",
       "to": "spec:staging_ingest",
       "kind": "depends_on"
     },
