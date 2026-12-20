@@ -16,7 +16,7 @@ Sometimes the business learns late that something changed months ago. The dimens
 
 A change has a business key, attribute values, and a time. It says: from this time on, the key had these values, until the next version that already exists.
 
-A version covers the time from `effective_from` up to, but not including, `effective_to`. A version with no `effective_to` is open. `is_current` is true for the open version and false for every other one. Keep that true after every step.
+A version covers the time from `effective_from` up to, but not including, `effective_to`. A version with no `effective_to` is open. `is_current` is true for an open version and false for every other one. Keep that true after every step. A key has at most one open version. It can have none: a key whose last version has an `effective_to` is closed, and none of its versions is current. That is a valid state, not an error.
 
 ## Applying one change
 

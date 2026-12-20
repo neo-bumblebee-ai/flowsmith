@@ -40,6 +40,7 @@ Depends on `warehouse.quality.load_rules`. That module and `warehouse/sqlutil.py
 - `ServingStore(db_path: Path)` — DuckDB file. `ServingStore.claims_on(day: str) -> int` counts `serve_claim.notified_on`. `ServingStore.approval_rate() -> dict` has keys `rate` and `decisions`. `ServingStore.utilization() -> list[tuple]` rows are buyer id, country, industry, approved limit, utilized amount, utilization percent. `ServingStore.over_limit_alerts() -> list[tuple]`. `ServingStore.close() -> None`. The connection is `ServingStore.con` and can query `error_reject` and `serve_buyer_grade` (`buyer_id`, `risk_grade`).
 - `publish_demo(broker, topic: str = "northwind.events") -> int` — publish the synthetic events and return how many were published.
 - `consume_available(broker, store, checkpoint, rules, *, topic: str = "northwind.events", dlq: str = "northwind.dlq") -> int` — apply new events, upsert accepted ones, publish failures to the dead-letter topic, insert `error_reject` with `batch_id` `stream`, and save the checkpoint. A second call from the saved checkpoint returns zero.
+- Table names: only `serve_claim` and `serve_buyer_grade` are fixed. Name the other serving tables yourself, starting with `serve_`.
 
 ### warehouse/kafka_io.py
 

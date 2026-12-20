@@ -228,7 +228,7 @@ SCENARIOS: dict[str, Scenario] = {
             tests=("tests/test_scd2_backdated.py", "tests/test_scd2_backdated_fuzz.py"),
             sample_sql="SELECT count(*) AS n FROM read_csv_auto('data/policyholder_backdated.csv')",
             acceptance=(
-                "Versions of a key never overlap and exactly one open version is current.",
+                "Versions of a key never overlap, and only an open version is current.",
                 "Running the same feed twice changes nothing the second time.",
                 "Every fact row points at the version that covers its date, or at null.",
             ),
