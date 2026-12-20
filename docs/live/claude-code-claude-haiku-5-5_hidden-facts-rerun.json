@@ -1,0 +1,39 @@
+{
+  "provider": "claude-code",
+  "model": "claude-haiku-5-5",
+  "mode": "live",
+  "note": "Written by flowsmith eval --live. Copy to docs/live/ to check a measured run in.",
+  "pass_rate": "1/1",
+  "total_cost_usd": 0.039753,
+  "specs": [
+    {
+      "id": "facts_and_late_arrivals",
+      "passed": true,
+      "provider": "claude-code",
+      "model": "claude-haiku-5-5",
+      "role_models": {
+        "riya": "claude-code/claude-haiku-5-5",
+        "ava": "claude-code/claude-haiku-5-5",
+        "dev": "claude-code/claude-haiku-5-5",
+        "tess": "claude-code/claude-haiku-5-5",
+        "dex": "claude-code/claude-haiku-5-5",
+        "leo": "claude-code/claude-haiku-5-5"
+      },
+      "iterations": 2,
+      "dev_attempts": 2,
+      "tests_visible": false,
+      "steps": 31,
+      "tokens": 140716,
+      "input_tokens": 96831,
+      "output_tokens": 58710,
+      "cached_input_tokens": 14825,
+      "cache_write_tokens": 81982,
+      "uncached_input_tokens": 24,
+      "cost_usd": 0.039753,
+      "wall_time_s": 238.347,
+      "stop_reason": "approved",
+      "stopped_role": "",
+      "grade": "9 passed, 0 failed"
+    }
+  ]
+}

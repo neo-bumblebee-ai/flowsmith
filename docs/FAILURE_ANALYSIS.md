@@ -2,6 +2,8 @@
 
 FlowSmith's first live run on Claude Opus 5.5 passed 3 of 7 specs. Four runs later it passed 7 of 7, every spec on the first Dev attempt, for $7.33 at list prices. The model did not change between those runs, and no prompt was tuned against the hidden tests. Each fix was in the harness.
 
+> **Correction, December 2026.** In every run described here, Dev's prompt contained the full text of the reference tests. I had called them hidden, and for Dev they were not. The harness now hides them unless `--show-tests` is passed. The harness findings below stand, but read each pass as "passed tests the coder could read". Results with hidden tests are in the [README](../README.md#live-results-with-hidden-tests).
+
 This note records what broke, how I found it, and what each failure says about agent harness design.
 
 > Commit hashes in this note, in the results JSON files, and in the Run Explorer are from the development branches. They were squash-merged, so those hashes are not on `main`. The JSON files in `docs/live/` are the records.

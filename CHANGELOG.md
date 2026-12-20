@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Fix: the reference tests are now hidden from Dev.** Since 0.1.0, Dev's system prompt contained the full text of each spec's tests, so every recorded live pass was a pass on tests the coder could read. The tests are now left out unless `--show-tests` is passed, results record `tests_visible`, and `tests/test_hidden_tests.py` fails if a test name appears in a Dev prompt. Earlier results are labelled as test-visible in the README, `docs/FAILURE_ANALYSIS.md` and `docs/ABLATIONS.md`.
+- Hard tier: specs 13 to 15, `earned_premium`, `scd2_backdated` and `loss_triangle`, each with a reference module, a sample feed, example tests and a random-feed test (60 seeded feeds whose result hashes must match the reference; `scripts/build_fuzz_expected.py`).
+- Hard-tier model comparison with hidden tests, three rounds per model, every role on the model: Opus 5.5 9/9 (all first try, $1.64 a spec), Sonnet 5.5 9/9 (6 first try, $0.61), Haiku 5.5 7/9 (5 first try, $0.07). Records in `docs/live/hard-tier/`, summary and chart from `scripts/build_hard_tier.py`.
+- All fifteen specs on Haiku 5.5 with hidden tests: 9/15 for $0.73. Hiding the tests exposed sentences in specs 3, 7, 12, 13 and 14 that left a tested detail unstated; they are fixed.
+- Mutation check now covers the hard-tier modules: 389/424 (92%).
 - Live re-run of all twelve specs against the stronger tests: 12/12, 47 hidden tests, $15.88 at list price. Two specs now need Dev retries (`facts_and_late_arrivals` 3 attempts, `credit_and_snapshots` 2).
 - Stronger hidden tests across staging, facts, incremental load, quarantine, snapshots, data quality, corrections, SCD2 merge, CDC and the daily load. The mutation check went from 249/350 (71%) to 318/350 (91%). Spec 5 now lists the rule keys. Live results recorded before this change were graded by the earlier tests.
 - Mutation check (`scripts/mutation_check.py`, `make mutation`): plants small bugs in the reference warehouse and records whether the hidden tests notice. First result: 249/350 caught (71%); survivors are listed in `docs/mutation.json`.

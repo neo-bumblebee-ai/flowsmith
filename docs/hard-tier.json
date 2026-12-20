@@ -1,0 +1,153 @@
+{
+  "specs": [
+    "earned_premium",
+    "scd2_backdated",
+    "loss_triangle"
+  ],
+  "settings": "tests hidden from Dev, every role on the model, 3 Dev attempts, 3 USD cap per spec",
+  "planner_errors_rerun": 0,
+  "total_cost_usd": 20.81,
+  "models": [
+    {
+      "model": "claude-haiku-5-5",
+      "label": "Haiku 5.5",
+      "runs": 9,
+      "passed": 7,
+      "first_attempt": 5,
+      "pass_rate": 0.7778,
+      "first_attempt_rate": 0.5556,
+      "hidden_tests_passed": 58,
+      "hidden_tests": 78,
+      "cost_usd": 0.6,
+      "cost_per_run_usd": 0.067,
+      "cost_per_pass_usd": 0.086,
+      "mean_wall_time_s": 325,
+      "specs": {
+        "earned_premium": {
+          "runs": 3,
+          "passed": 1,
+          "first_attempt": 0,
+          "attempts": [
+            2,
+            3,
+            3
+          ]
+        },
+        "scd2_backdated": {
+          "runs": 3,
+          "passed": 3,
+          "first_attempt": 2,
+          "attempts": [
+            1,
+            1,
+            2
+          ]
+        },
+        "loss_triangle": {
+          "runs": 3,
+          "passed": 3,
+          "first_attempt": 3,
+          "attempts": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "label": "Sonnet 5.5",
+      "runs": 9,
+      "passed": 9,
+      "first_attempt": 6,
+      "pass_rate": 1.0,
+      "first_attempt_rate": 0.6667,
+      "hidden_tests_passed": 78,
+      "hidden_tests": 78,
+      "cost_usd": 5.5,
+      "cost_per_run_usd": 0.611,
+      "cost_per_pass_usd": 0.611,
+      "mean_wall_time_s": 137,
+      "specs": {
+        "earned_premium": {
+          "runs": 3,
+          "passed": 3,
+          "first_attempt": 0,
+          "attempts": [
+            2,
+            3,
+            2
+          ]
+        },
+        "scd2_backdated": {
+          "runs": 3,
+          "passed": 3,
+          "first_attempt": 3,
+          "attempts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "loss_triangle": {
+          "runs": 3,
+          "passed": 3,
+          "first_attempt": 3,
+          "attempts": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "label": "Opus 5.5",
+      "runs": 9,
+      "passed": 9,
+      "first_attempt": 9,
+      "pass_rate": 1.0,
+      "first_attempt_rate": 1.0,
+      "hidden_tests_passed": 78,
+      "hidden_tests": 78,
+      "cost_usd": 14.72,
+      "cost_per_run_usd": 1.635,
+      "cost_per_pass_usd": 1.635,
+      "mean_wall_time_s": 214,
+      "specs": {
+        "earned_premium": {
+          "runs": 3,
+          "passed": 3,
+          "first_attempt": 3,
+          "attempts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "scd2_backdated": {
+          "runs": 3,
+          "passed": 3,
+          "first_attempt": 3,
+          "attempts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "loss_triangle": {
+          "runs": 3,
+          "passed": 3,
+          "first_attempt": 3,
+          "attempts": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

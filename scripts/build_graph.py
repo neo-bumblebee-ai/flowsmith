@@ -34,6 +34,7 @@ LIVE_FILES = [
     "docs/live/claude-code-claude-opus-5-5_harder-specs.json",
     "docs/live/claude-code-claude-opus-5-5_daily-load.json",
     "docs/live/claude-code-claude-opus-5-5_stronger-tests.json",
+    "docs/live/hard-tier/claude-opus-5-5_r3.json",
 ]
 PASSK_FILE = "docs/live/passk-streaming_serving.json"
 
@@ -72,6 +73,8 @@ def _latest_runs() -> dict[str, dict]:
                 "cost_usd": round(float(row.get("cost_usd", 0)), 2),
                 "dev_attempts": row.get("dev_attempts"),
                 "grade": row.get("grade", ""),
+                # Rows recorded before the tests were hidden from Dev have no such field.
+                "tests_visible": bool(row.get("tests_visible", True)),
                 "source": rel,
             }
     passk = ROOT / PASSK_FILE

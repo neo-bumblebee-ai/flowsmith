@@ -2,6 +2,8 @@
 
 In the 7/7 baseline run, four LLM plan reviewers (Riya, Dev, Dex, Leo) cost **$2.22, 30% of the run**. They approved every plan in the first round. This ablation asks whether a cheaper reviewer keeps the pass rate and cuts the cost.
 
+> **Correction, December 2026.** In every run described here, Dev's prompt contained the full text of the reference tests. I had called them hidden, and for Dev they were not. The harness now hides them unless `--show-tests` is passed. The harness findings below stand, but read each pass as "passed tests the coder could read". Results with hidden tests are in the [README](../README.md#live-results-with-hidden-tests).
+
 `--plan-review-provider` / `--plan-review-model` send only the plan sign-offs to another model. Each role's other work stays on Claude Opus 5.5. The deterministic Tess plan check and the hidden reference tests are unchanged.
 
 > Commit hashes in this note, in the results JSON files, and in the Run Explorer are from the development branches. They were squash-merged, so those hashes are not on `main`. The JSON files in `docs/live/` are the records.
