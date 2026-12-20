@@ -83,3 +83,55 @@ def test_merged_dimension_has_no_overlaps_and_one_current_row_per_key(tmp_path: 
     ).fetchone()
     assert too_many == (0,)
     con.close()
+
+
+def test_closed_keys_boundaries_and_surrogate_keys(tmp_path: Path) -> None:
+    con = connect(tmp_path / "edges.duckdb")
+    con.execute(
+        "CREATE TABLE dim_t (t_sk BIGINT, k VARCHAR, v VARCHAR, effective_from TIMESTAMP, "
+        "effective_to TIMESTAMP, is_current BOOLEAN)"
+    )
+    con.execute(
+        """
+        INSERT INTO dim_t VALUES
+        (1, 'K1', 'a', TIMESTAMP '2024-01-01', TIMESTAMP '2024-02-01', FALSE),
+        (2, 'K1', 'b', TIMESTAMP '2024-02-01', TIMESTAMP '2024-06-01', FALSE),
+        (3, 'K2', 'x', TIMESTAMP '2024-03-01', NULL, TRUE),
+        (7, 'K3', 'p', TIMESTAMP '2024-01-01', NULL, TRUE)
+        """
+    )
+    # No op column here, while another table in the database does have one.
+    con.execute("CREATE TABLE chg (k VARCHAR, v VARCHAR, updated_at TIMESTAMP)")
+    con.execute(
+        """
+        INSERT INTO chg VALUES
+        ('K1', 'c', TIMESTAMP '2024-03-01'),
+        ('K1', 'd', TIMESTAMP '2024-06-01'),
+        ('K9', 'n', TIMESTAMP '2024-05-01')
+        """
+    )
+    con.execute("CREATE TABLE chg_ops (k VARCHAR, v VARCHAR, updated_at TIMESTAMP, op VARCHAR)")
+    con.execute(
+        """
+        INSERT INTO chg_ops VALUES
+        ('K2', 'x', TIMESTAMP '2024-03-01', 'delete'),
+        ('K3', 'p', TIMESTAMP '2024-04-01', 'delete'),
+        ('K404', 'z', TIMESTAMP '2024-04-01', 'delete')
+        """
+    )
+
+    def merge(changes: str) -> dict[str, int]:
+        return merge_scd2(con, dest="dim_t", key="k", attrs=["v"], sk="t_sk", changes=changes)
+
+    # K1 is closed until 2024-06-01: a change inside that history is stale, one at its end reopens the key.
+    assert merge("chg") == {"inserted": 2, "closed": 0, "unchanged": 0, "stale": 1}
+    new_rows = con.execute("SELECT k, v, t_sk FROM dim_t WHERE t_sk > 7 ORDER BY t_sk").fetchall()
+    assert new_rows == [("K9", "n", 8), ("K1", "d", 9)]
+    assert con.execute("SELECT COUNT(*), COUNT(DISTINCT t_sk) FROM dim_t").fetchone() == (6, 6)
+
+    # A delete at exactly effective_from is stale, a later one closes, an unknown key is unchanged.
+    assert merge("chg_ops") == {"inserted": 0, "closed": 1, "unchanged": 1, "stale": 1}
+    state = con.execute("SELECT k, is_current FROM dim_t WHERE k IN ('K2', 'K3') ORDER BY k").fetchall()
+    assert state == [("K2", True), ("K3", False)]
+    assert scd2_overlap_count(con, "dim_t", "k") == 0
+    con.close()

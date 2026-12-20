@@ -12,10 +12,10 @@ Six named agents share one bounded loop: **Riya** (requirements), **Ava** (archi
 
 ## At a glance
 
-- **7/7 of the original specs pass on Claude Opus 5.5**, each on Dev's first attempt, for $7.33 at list price. [Live results](#live-results-on-claude). Four later specs (SCD2 merge, schema drift, CDC dedupe, the automated daily load) also pass first try, for $4.93 more ([details](#harder-specs-live)).
+- **12/12 specs pass live on Claude Opus 5.5**, graded by 47 hidden tests, for $15.88 at list price. Ten pass on Dev's first attempt; two need retries now that the tests are stricter. [Latest run](#re-run-against-the-stronger-tests). The original seven-spec run cost $7.33 ([details](#live-results-on-claude)).
 - **The first live run passed 3/7.** The fixes were all in the harness, not the model or the tests: a budget that discarded paid work, a parser bug, and a launch gate that vetoed green builds. [Failure analysis](docs/FAILURE_ANALYSIS.md).
 - **Plan review was 30% of the spend and changed no outcome.** A cheaper, stricter reviewer moved cost onto the planner until its objections were bounded. [Ablations](docs/ABLATIONS.md).
-- **I tested the tests.** Planting 350 small bugs in the reference code showed the hidden tests catch 71% of them. [What that means](#do-the-hidden-tests-catch-bugs).
+- **I tested the tests.** Planting 350 small bugs in the reference code showed the hidden tests caught 71% of them. After strengthening them it is 91%. [What that means](#do-the-hidden-tests-catch-bugs).
 - **Offline by default.** The mock provider replays reference files, so CI runs the whole loop with no API key and no spend.
 - **Everything is synthetic.** The domain is Northwind Assurance, a fictional property, casualty and trade-credit insurer. The specs build one star schema: SCD2 dimensions, premium and claim facts, credit snapshots, declarative data-quality rules, restartable batches, and a streaming serving path.
 
@@ -72,7 +72,28 @@ The three later specs (`flowsmith eval --only scd2_merge,schema_drift,cdc_dedupe
 | cdc_dedupe | pass | 3/3 | 1.13 | 137s |
 | daily_load | pass | 2/2 | 1.48 | 225s |
 
-`daily_load` was run on its own later (`--only daily_load`), also passing on Dev's first attempt; its record is [`docs/live/claude-code-claude-opus-5-5_daily-load.json`](docs/live/claude-code-claude-opus-5-5_daily-load.json). All eleven specs now pass live, 28 hidden tests in all. The new specs cost about the same as the originals, so they are not yet hard enough to separate models. This is still one run per spec. The twelfth spec, `reporting`, has not been run live yet.
+`daily_load` was run on its own later (`--only daily_load`), also passing on Dev's first attempt; its record is [`docs/live/claude-code-claude-opus-5-5_daily-load.json`](docs/live/claude-code-claude-opus-5-5_daily-load.json). All eleven specs now pass live, 28 hidden tests in all. The new specs cost about the same as the originals, so they are not yet hard enough to separate models. This is still one run per spec.
+
+### Re-run against the stronger tests
+
+After the [mutation check](#do-the-hidden-tests-catch-bugs) showed the hidden tests were too weak, I strengthened them and ran all twelve specs again (`flowsmith eval --all --live --jobs 6 --grade --force`, every role on `claude-opus-5-5`). The record is [`docs/live/claude-code-claude-opus-5-5_stronger-tests.json`](docs/live/claude-code-claude-opus-5-5_stronger-tests.json).
+
+| Spec | Result | Dev attempts | Hidden tests | Cost USD |
+| --- | --- | ---: | ---: | ---: |
+| staging_ingest | pass | 1 | 3/3 | 0.57 |
+| conformed_dimensions | pass | 1 | 2/2 | 0.92 |
+| facts_and_late_arrivals | pass | 3 | 9/9 | 1.35 |
+| credit_and_snapshots | pass | 2 | 2/2 | 1.32 |
+| data_quality | pass | 1 | 6/6 | 1.27 |
+| operate_and_correct | pass | 1 | 3/3 | 1.47 |
+| streaming_serving | pass | 1 | 1/1 | 1.52 |
+| scd2_merge | pass | 1 | 5/5 | 1.41 |
+| schema_drift | pass | 1 | 4/4 | 1.36 |
+| cdc_dedupe | pass | 1 | 4/4 | 1.25 |
+| daily_load | pass | 1 | 2/2 | 1.49 |
+| reporting | pass | 1 | 6/6 | 1.96 |
+
+**12/12 pass, 47 hidden tests, $15.88 at list price.** The stricter tests changed the picture: `facts_and_late_arrivals` now needs three Dev attempts and `credit_and_snapshots` two, where every spec used to pass first time. `reporting` passed but went over its build-token budget on the way. This is one run per spec, so the attempt counts are a single sample.
 
 ### Repeat runs: pass@5 on `streaming_serving`
 
@@ -94,30 +115,32 @@ Four of five passed on the first Dev attempt, and the hidden test graded each of
 
 A pass only means something if the test would fail on broken code, so I checked. `scripts/mutation_check.py` plants one small bug at a time in the reference warehouse (a flipped comparison, `AND` for `OR`, an inner join for a left join, `MAX` for `SUM`) and runs the hidden tests. No model is called.
 
-**The hidden tests catch 249 of 350 planted bugs (71%).** That is lower than I expected, and it is the most useful number in this repo: a live pass here proves less than "12/12" suggests. Some survivors change nothing a caller can see. Many are real gaps, mostly because the sample data has one row where a rule needs two (a `SUM` over a single row cannot tell `SUM` from `MAX`). The newest spec, `reporting`, was written against this check and sits at 26/28. Closing the gaps in the older specs means stronger hidden tests and a fresh live run, since the recorded live results were graded by the tests as they were. The full list of survivors is in [`docs/mutation.json`](docs/mutation.json). The two Docker-only modules are not mutated because no hidden test imports them.
+**The first run caught 249 of 350 planted bugs (71%).** That was lower than I expected. Most gaps came from sample data with one row where a rule needs two: a `SUM` over a single row cannot tell `SUM` from `MAX`. So the live passes recorded before this point were graded by weaker tests than they should have been.
+
+**After strengthening the tests: 318 of 350 (91%).** The new tests add rows the samples lacked (a second premium in a month, a claim paid twice, an exposure exactly on its limit), check boundaries, and assert whole tables instead of single cells. Spec 5 now states the rule keys the tests rely on. What still survives is listed in [`docs/mutation.json`](docs/mutation.json): changes no caller can see, command-line argument checks, and `streaming.py`, where the spec does not fix the event field names, so a stricter test would grade one implementation and not the behaviour. The two Docker-only modules are not mutated because no hidden test imports them.
 
 | Module | Planted bugs caught |
 | --- | ---: |
-| incremental.py | 18/31 |
-| daily.py | 7/12 |
-| quarantine.py | 10/17 |
-| corrections.py | 3/5 |
 | streaming.py | 18/30 |
-| snapshots.py | 32/53 |
-| scd2_merge.py | 12/19 |
-| quality.py | 39/60 |
+| daily.py | 8/12 |
 | sqlutil.py | 3/4 |
-| pipeline.py | 15/19 |
 | schema_drift.py | 10/12 |
-| staging.py | 5/6 |
-| facts.py | 13/15 |
+| pipeline.py | 17/19 |
+| incremental.py | 28/31 |
+| snapshots.py | 49/53 |
 | reporting.py | 26/28 |
-| cdc.py | 21/22 |
+| facts.py | 14/15 |
+| quality.py | 59/60 |
 | batch.py | 11/11 |
+| cdc.py | 22/22 |
+| corrections.py | 5/5 |
 | dims.py | 6/6 |
+| quarantine.py | 17/17 |
+| scd2_merge.py | 19/19 |
+| staging.py | 6/6 |
 
 ```bash
-make mutation          # about 3 minutes, writes docs/mutation.json
+make mutation          # about 4 minutes, writes docs/mutation.json
 ```
 
 ## Project graph

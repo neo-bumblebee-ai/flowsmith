@@ -21,6 +21,17 @@ Declare, per table where it applies:
 - SCD2 overlap on policyholder, buyer, policy, and credit limit (block)
 - loss ratio below zero is a block; loss ratio above 1.5 is a warn
 
+## Rule keys
+
+Every rule has `id`, `type`, and `severity` (`block` or `warn`), plus:
+
+- `not_null`: `column`. In `validate_row`, a missing value and an empty string both fail.
+- `range`: `column`, with `min`, `max`, or both. A value equal to a bound passes. A missing or empty value is skipped.
+- `allowed_values`: `column` and `values`.
+- `foreign_key`: `column`, `ref_table`, `ref_column`. The failure count is the rows whose value is not null and has no match.
+- `compare`: `left`, `op` (one of `<=`, `<`, `>=`, `>`, `=`), `right`, and an optional `unless` column.
+- `freshness`: `column` and `max_age_days`, measured back from `as_of`. The `as_of` argument wins over the `as_of` key in the rules, which wins over `2024-12-31`.
+
 ## Results
 
 - `run_rules` returns one record per rule with severity, pass/fail, and failure count.

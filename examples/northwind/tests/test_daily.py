@@ -55,6 +55,12 @@ def test_first_daily_load_runs_every_step(tmp_path: Path, data_dir: Path, rules_
 
     con = connect(tmp_path / "warehouse.duckdb")
     assert scd2_overlap_count(con, "dim_policyholder", "policyholder_id") == 0
+    # The premium batches that follow the merge must not rebuild the dimension and lose its history.
+    ada = con.execute(
+        "SELECT country_code FROM dim_policyholder WHERE policyholder_id = 'PH001' ORDER BY effective_from"
+    ).fetchall()
+    assert ada == [("US",), ("GB",), ("FR",)]
+    assert con.execute("SELECT COUNT(*) FROM dim_policyholder WHERE policyholder_id = 'PH005'").fetchone() == (1,)
     dupes = con.execute("SELECT COUNT(*) - COUNT(DISTINCT premium_id) FROM fact_premium").fetchone()
     assert dupes == (0,)
     logged = con.execute("SELECT decision FROM dq_schema_drift ORDER BY decision").fetchall()
