@@ -1,0 +1,128 @@
+{
+  "mart_claim_status": [
+    {
+      "claim_id": "CLM001",
+      "currency_code": "USD",
+      "days_to_first_payment": 61,
+      "latest_reserve": "2500.00",
+      "policy_id": "POL001",
+      "product_code": "TC",
+      "status": "closed",
+      "total_paid": "1500.00"
+    },
+    {
+      "claim_id": "CLM002",
+      "currency_code": "EUR",
+      "days_to_first_payment": null,
+      "latest_reserve": "1000.00",
+      "policy_id": "POL002",
+      "product_code": "TC",
+      "status": "open",
+      "total_paid": "0.00"
+    }
+  ],
+  "mart_credit_watchlist": [
+    {
+      "approved_limit": "80000.00",
+      "buyer_id": "BY002",
+      "currency_code": "EUR",
+      "month_end": "2024-09-30",
+      "over_limit_flag": true,
+      "policyholder_id": "PH002",
+      "risk_grade": "BB",
+      "utilization_pct": 1.125,
+      "utilized_amount": "90000.00"
+    },
+    {
+      "approved_limit": "150000.00",
+      "buyer_id": "BY001",
+      "currency_code": "USD",
+      "month_end": "2024-08-31",
+      "over_limit_flag": false,
+      "policyholder_id": "PH001",
+      "risk_grade": "BBB",
+      "utilization_pct": 0.6,
+      "utilized_amount": "90000.00"
+    }
+  ],
+  "mart_load_health": [
+    {
+      "batch_id": "2024-12-31",
+      "dq_block_failures": 0,
+      "dq_rules": 30,
+      "dq_warn_failures": 1,
+      "drift_blocked": 1,
+      "drift_warned": 1,
+      "open_late": 1,
+      "open_rejects": 1,
+      "steps_failed": 0,
+      "steps_succeeded": 7
+    },
+    {
+      "batch_id": "2024-12-31-premiums-1",
+      "dq_block_failures": 0,
+      "dq_rules": 30,
+      "dq_warn_failures": 1,
+      "drift_blocked": 0,
+      "drift_warned": 0,
+      "open_late": 0,
+      "open_rejects": 0,
+      "steps_failed": 0,
+      "steps_succeeded": 7
+    }
+  ],
+  "mart_premium_month": [
+    {
+      "currency_code": "USD",
+      "earned_amount": "2500.00",
+      "line_of_business": "trade_credit",
+      "month_end": "2024-02-29",
+      "premium_count": 1,
+      "product_code": "TC",
+      "written_amount": "10000.00"
+    },
+    {
+      "currency_code": "EUR",
+      "earned_amount": "2000.00",
+      "line_of_business": "trade_credit",
+      "month_end": "2024-03-31",
+      "premium_count": 1,
+      "product_code": "TC",
+      "written_amount": "8000.00"
+    },
+    {
+      "currency_code": "EUR",
+      "earned_amount": "1250.00",
+      "line_of_business": "property",
+      "month_end": "2024-04-30",
+      "premium_count": 1,
+      "product_code": "PR",
+      "written_amount": "5000.00"
+    },
+    {
+      "currency_code": "USD",
+      "earned_amount": "6000.00",
+      "line_of_business": "trade_credit",
+      "month_end": "2024-07-31",
+      "premium_count": 1,
+      "product_code": "TC",
+      "written_amount": "12000.00"
+    }
+  ],
+  "totals_by_currency": [
+    {
+      "currency_code": "EUR",
+      "earned_amount": "3250.00",
+      "open_reserve": "1000.00",
+      "total_paid": "0.00",
+      "written_amount": "13000.00"
+    },
+    {
+      "currency_code": "USD",
+      "earned_amount": "8500.00",
+      "open_reserve": "0.00",
+      "total_paid": "1500.00",
+      "written_amount": "22000.00"
+    }
+  ]
+}

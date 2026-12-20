@@ -48,6 +48,7 @@ _LAYERS = {
     "schema_drift": ["staging"],
     "cdc_dedupe": ["facts"],
     "daily_load": ["staging", "dims", "facts", "dq"],
+    "reporting": ["facts", "dq"],
 }
 
 _JSON = "Reply with one JSON object and no markdown fence."

@@ -15,6 +15,7 @@ Six named agents share one bounded loop: **Riya** (requirements), **Ava** (archi
 - **7/7 of the original specs pass on Claude Opus 5.5**, each on Dev's first attempt, for $7.33 at list price. [Live results](#live-results-on-claude). Four later specs (SCD2 merge, schema drift, CDC dedupe, the automated daily load) also pass first try, for $4.93 more ([details](#harder-specs-live)).
 - **The first live run passed 3/7.** The fixes were all in the harness, not the model or the tests: a budget that discarded paid work, a parser bug, and a launch gate that vetoed green builds. [Failure analysis](docs/FAILURE_ANALYSIS.md).
 - **Plan review was 30% of the spend and changed no outcome.** A cheaper, stricter reviewer moved cost onto the planner until its objections were bounded. [Ablations](docs/ABLATIONS.md).
+- **I tested the tests.** Planting 350 small bugs in the reference code showed the hidden tests catch 71% of them. [What that means](#do-the-hidden-tests-catch-bugs).
 - **Offline by default.** The mock provider replays reference files, so CI runs the whole loop with no API key and no spend.
 - **Everything is synthetic.** The domain is Northwind Assurance, a fictional property, casualty and trade-credit insurer. The specs build one star schema: SCD2 dimensions, premium and claim facts, credit snapshots, declarative data-quality rules, restartable batches, and a streaming serving path.
 
@@ -71,7 +72,7 @@ The three later specs (`flowsmith eval --only scd2_merge,schema_drift,cdc_dedupe
 | cdc_dedupe | pass | 3/3 | 1.13 | 137s |
 | daily_load | pass | 2/2 | 1.48 | 225s |
 
-`daily_load` was run on its own later (`--only daily_load`), also passing on Dev's first attempt; its record is [`docs/live/claude-code-claude-opus-5-5_daily-load.json`](docs/live/claude-code-claude-opus-5-5_daily-load.json). All eleven specs now pass live, 28 hidden tests in all. The new specs cost about the same as the originals, so they are not yet hard enough to separate models. This is still one run per spec.
+`daily_load` was run on its own later (`--only daily_load`), also passing on Dev's first attempt; its record is [`docs/live/claude-code-claude-opus-5-5_daily-load.json`](docs/live/claude-code-claude-opus-5-5_daily-load.json). All eleven specs now pass live, 28 hidden tests in all. The new specs cost about the same as the originals, so they are not yet hard enough to separate models. This is still one run per spec. The twelfth spec, `reporting`, has not been run live yet.
 
 ### Repeat runs: pass@5 on `streaming_serving`
 
@@ -88,6 +89,36 @@ The three later specs (`flowsmith eval --only scd2_merge,schema_drift,cdc_dedupe
 Four of five passed on the first Dev attempt, and the hidden test graded each of them. Run 1 first failed the interface check (wrong signatures for `over_limit_alerts` and `KafkaBroker`). Its next two attempts passed that check but failed the test: the approval-rate aggregate counted 0 decisions where 2 were expected. The five runs cost $7.50 in all. With n=5 this is a rough estimate (80%, wide error bars), not a benchmark.
 
 **Ablation.** Moving only the plan reviewers to Haiku 5.5 cut review cost from $2.22 to $0.10, but passed 6/7: Haiku sent back 4 of 7 plans, and the Opus re-plans used up one spec's plan budget. Letting reviewer objections block only when they cite the spec, and only in round one, removed the stall: every plan was approved within two rounds, and the run cost $6.24. The one failure was a Dev bug on `streaming_serving`, the same spec that needed three Dev attempts in the previous run. A local `qwen2.5-coder:14b` reviewer approved both plans it saw and kept 2/2. See [docs/ABLATIONS.md](docs/ABLATIONS.md).
+
+## Do the hidden tests catch bugs?
+
+A pass only means something if the test would fail on broken code, so I checked. `scripts/mutation_check.py` plants one small bug at a time in the reference warehouse (a flipped comparison, `AND` for `OR`, an inner join for a left join, `MAX` for `SUM`) and runs the hidden tests. No model is called.
+
+**The hidden tests catch 249 of 350 planted bugs (71%).** That is lower than I expected, and it is the most useful number in this repo: a live pass here proves less than "12/12" suggests. Some survivors change nothing a caller can see. Many are real gaps, mostly because the sample data has one row where a rule needs two (a `SUM` over a single row cannot tell `SUM` from `MAX`). The newest spec, `reporting`, was written against this check and sits at 26/28. Closing the gaps in the older specs means stronger hidden tests and a fresh live run, since the recorded live results were graded by the tests as they were. The full list of survivors is in [`docs/mutation.json`](docs/mutation.json). The two Docker-only modules are not mutated because no hidden test imports them.
+
+| Module | Planted bugs caught |
+| --- | ---: |
+| incremental.py | 18/31 |
+| daily.py | 7/12 |
+| quarantine.py | 10/17 |
+| corrections.py | 3/5 |
+| streaming.py | 18/30 |
+| snapshots.py | 32/53 |
+| scd2_merge.py | 12/19 |
+| quality.py | 39/60 |
+| sqlutil.py | 3/4 |
+| pipeline.py | 15/19 |
+| schema_drift.py | 10/12 |
+| staging.py | 5/6 |
+| facts.py | 13/15 |
+| reporting.py | 26/28 |
+| cdc.py | 21/22 |
+| batch.py | 11/11 |
+| dims.py | 6/6 |
+
+```bash
+make mutation          # about 3 minutes, writes docs/mutation.json
+```
 
 ## Project graph
 
@@ -110,8 +141,9 @@ These numbers are the mock-provider run recorded in [`docs/eval-results.json`](d
 | schema_drift | pass | 1 | 17 | 0 |
 | cdc_dedupe | pass | 1 | 17 | 0 |
 | daily_load | pass | 1 | 17 | 0 |
+| reporting | pass | 1 | 17 | 0 |
 
-Pass rate **11/11**. Review iterations **12** (mean 1.1). Steps **201**. Cost **0 USD**. The mock replays the reference files, so this checks that the specs, contracts, reference warehouse, and hidden tests agree. It does not measure a model.
+Pass rate **12/12**. Review iterations **13** (mean 1.1). Steps **218**. Cost **0 USD**. The mock replays the reference files, so this checks that the specs, contracts, reference warehouse, and hidden tests agree. It does not measure a model.
 
 `facts_and_late_arrivals` takes two iterations. The first attempt's `WATERMARK_OP` does not match the locked constant, so the interface check sends it back to Dev before pytest. Tess never calls a model unless `--review` is set. The second iteration uses the exclusive watermark and passes.
 
@@ -210,6 +242,14 @@ All names and rows are synthetic. Northwind Assurance is fictional.
 make daily-load        # fresh warehouse plus a sample inbox, prints what each step did
 ```
 
+### Reporting
+
+`warehouse/reporting.py` (spec 12) is the layer a dashboard reads. It rebuilds four marts in one transaction: premium by month, claim status, a credit watchlist, and load health per batch. Amounts are never added across currencies. `scripts/build_report.py` runs the sample daily load, refreshes the marts and writes a self-contained page, **[the warehouse report](https://neo-bumblebee-ai.github.io/flowsmith/report/)**. A test fails if the committed page drifts from what the marts produce.
+
+```bash
+make report            # daily load, marts, then docs/report/index.html
+```
+
 ## Docker demo
 
 ```bash
@@ -237,7 +277,7 @@ Live defaults, overridable with flags: 16384 completion tokens for a Dev call (`
 # estimate the first Dev call; no API request
 uv run flowsmith eval --provider claude-code --spec staging_ingest --dry-run
 
-# all eleven specs at once on Claude through the claude CLI, with hidden-test grades
+# all twelve specs at once on Claude through the claude CLI, with hidden-test grades
 uv run flowsmith eval --all --live --jobs 7 --grade
 
 # only the specs that failed in the latest runs/eval results file
@@ -276,7 +316,7 @@ uv run flowsmith grade --spec staging_ingest --artifacts runs/eval/staging_inges
 
 ## Autopilot
 
-`flowsmith autopilot` runs the queue with no person between stages. The default queue is all eleven specs and the default provider is mock. `--resume` continues from the last checkpointed stage and does not repeat that stage's model call. A hard stop writes `runs/autopilot/status.json` and `runs/autopilot/ALERT.md` and exits non-zero. It does not send mail or chat, and it does not push, open a pull request, or merge. `--open-pr` stays on `flowsmith run`.
+`flowsmith autopilot` runs the queue with no person between stages. The default queue is all twelve specs and the default provider is mock. `--resume` continues from the last checkpointed stage and does not repeat that stage's model call. A hard stop writes `runs/autopilot/status.json` and `runs/autopilot/ALERT.md` and exits non-zero. It does not send mail or chat, and it does not push, open a pull request, or merge. `--open-pr` stays on `flowsmith run`.
 
 ```bash
 uv run flowsmith autopilot

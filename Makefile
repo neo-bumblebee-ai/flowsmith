@@ -1,4 +1,4 @@
-.PHONY: install lint test eval graph daily-load offline demo
+.PHONY: install lint test eval graph daily-load report mutation offline demo
 
 install:
 	uv sync
@@ -18,6 +18,12 @@ graph:
 
 daily-load:
 	cd examples/northwind && PYTHONPATH=. uv run --project ../.. python -m warehouse.daily --demo
+
+report:
+	uv run python scripts/build_report.py
+
+mutation:
+	uv run python scripts/mutation_check.py
 
 offline: eval
 
