@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Live re-run of all twelve specs against the stronger tests: 12/12, 47 hidden tests, $15.88 at list price. Two specs now need Dev retries (`facts_and_late_arrivals` 3 attempts, `credit_and_snapshots` 2).
 - Stronger hidden tests across staging, facts, incremental load, quarantine, snapshots, data quality, corrections, SCD2 merge, CDC and the daily load. The mutation check went from 249/350 (71%) to 318/350 (91%). Spec 5 now lists the rule keys. Live results recorded before this change were graded by the earlier tests.
 - Mutation check (`scripts/mutation_check.py`, `make mutation`): plants small bugs in the reference warehouse and records whether the hidden tests notice. First result: 249/350 caught (71%); survivors are listed in `docs/mutation.json`.
 - Spec 12, `reporting`: four report-ready marts (premium by month, claim status, credit watchlist, load health) rebuilt in one transaction, with no amounts added across currencies. `make report` writes the warehouse report page at `docs/report/`, and a test fails if it drifts.

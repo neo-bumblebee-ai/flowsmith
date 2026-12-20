@@ -12,7 +12,7 @@ Six named agents share one bounded loop: **Riya** (requirements), **Ava** (archi
 
 ## At a glance
 
-- **7/7 of the original specs pass on Claude Opus 5.5**, each on Dev's first attempt, for $7.33 at list price. [Live results](#live-results-on-claude). Four later specs (SCD2 merge, schema drift, CDC dedupe, the automated daily load) also pass first try, for $4.93 more ([details](#harder-specs-live)).
+- **12/12 specs pass live on Claude Opus 5.5**, graded by 47 hidden tests, for $15.88 at list price. Ten pass on Dev's first attempt; two need retries now that the tests are stricter. [Latest run](#re-run-against-the-stronger-tests). The original seven-spec run cost $7.33 ([details](#live-results-on-claude)).
 - **The first live run passed 3/7.** The fixes were all in the harness, not the model or the tests: a budget that discarded paid work, a parser bug, and a launch gate that vetoed green builds. [Failure analysis](docs/FAILURE_ANALYSIS.md).
 - **Plan review was 30% of the spend and changed no outcome.** A cheaper, stricter reviewer moved cost onto the planner until its objections were bounded. [Ablations](docs/ABLATIONS.md).
 - **I tested the tests.** Planting 350 small bugs in the reference code showed the hidden tests caught 71% of them. After strengthening them it is 91%. [What that means](#do-the-hidden-tests-catch-bugs).
@@ -72,7 +72,28 @@ The three later specs (`flowsmith eval --only scd2_merge,schema_drift,cdc_dedupe
 | cdc_dedupe | pass | 3/3 | 1.13 | 137s |
 | daily_load | pass | 2/2 | 1.48 | 225s |
 
-`daily_load` was run on its own later (`--only daily_load`), also passing on Dev's first attempt; its record is [`docs/live/claude-code-claude-opus-5-5_daily-load.json`](docs/live/claude-code-claude-opus-5-5_daily-load.json). All eleven specs now pass live, 28 hidden tests in all. The new specs cost about the same as the originals, so they are not yet hard enough to separate models. This is still one run per spec. The twelfth spec, `reporting`, has not been run live yet.
+`daily_load` was run on its own later (`--only daily_load`), also passing on Dev's first attempt; its record is [`docs/live/claude-code-claude-opus-5-5_daily-load.json`](docs/live/claude-code-claude-opus-5-5_daily-load.json). All eleven specs now pass live, 28 hidden tests in all. The new specs cost about the same as the originals, so they are not yet hard enough to separate models. This is still one run per spec.
+
+### Re-run against the stronger tests
+
+After the [mutation check](#do-the-hidden-tests-catch-bugs) showed the hidden tests were too weak, I strengthened them and ran all twelve specs again (`flowsmith eval --all --live --jobs 6 --grade --force`, every role on `claude-opus-5-5`). The record is [`docs/live/claude-code-claude-opus-5-5_stronger-tests.json`](docs/live/claude-code-claude-opus-5-5_stronger-tests.json).
+
+| Spec | Result | Dev attempts | Hidden tests | Cost USD |
+| --- | --- | ---: | ---: | ---: |
+| staging_ingest | pass | 1 | 3/3 | 0.57 |
+| conformed_dimensions | pass | 1 | 2/2 | 0.92 |
+| facts_and_late_arrivals | pass | 3 | 9/9 | 1.35 |
+| credit_and_snapshots | pass | 2 | 2/2 | 1.32 |
+| data_quality | pass | 1 | 6/6 | 1.27 |
+| operate_and_correct | pass | 1 | 3/3 | 1.47 |
+| streaming_serving | pass | 1 | 1/1 | 1.52 |
+| scd2_merge | pass | 1 | 5/5 | 1.41 |
+| schema_drift | pass | 1 | 4/4 | 1.36 |
+| cdc_dedupe | pass | 1 | 4/4 | 1.25 |
+| daily_load | pass | 1 | 2/2 | 1.49 |
+| reporting | pass | 1 | 6/6 | 1.96 |
+
+**12/12 pass, 47 hidden tests, $15.88 at list price.** The stricter tests changed the picture: `facts_and_late_arrivals` now needs three Dev attempts and `credit_and_snapshots` two, where every spec used to pass first time. `reporting` passed but went over its build-token budget on the way. This is one run per spec, so the attempt counts are a single sample.
 
 ### Repeat runs: pass@5 on `streaming_serving`
 
