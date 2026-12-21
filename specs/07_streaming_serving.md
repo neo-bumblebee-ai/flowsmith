@@ -13,21 +13,24 @@ Add a synthetic producer and a consumer in `warehouse/streaming.py`. Tests use a
 
 ## Events
 
-Publish these seven synthetic events, in order. Each object has `event_id` and `type`. `publish_demo` returns 7.
+Publish these seven synthetic events, in order. Each event is a dict with the keys shown, spelled as shown. The YAML event rules check these keys. `publish_demo` returns 7.
 
-1. `credit_decision` E1, buyer BY001, country GB, industry timber, decision increase, requested 180000, approved 150000.
-2. `credit_decision` E2, buyer BY004, country US, industry agriculture, decision cancel, requested 20000, approved 0.
-3. `exposure` E3, buyer BY001, country GB, industry timber, approved_limit 150000, utilized_amount 90000, over_limit_flag false.
-4. `exposure` E4, buyer BY009, country FR, industry ceramics, approved_limit 100, utilized_amount 500, over_limit_flag false. This row is over the limit and is the dead letter.
-5. `claim_notification` E5, claim CLM900, notified_on 2024-08-01.
-6. `premium_posting` E6, premium PRM900, policy POL001, written_amount 1000.
-7. `risk_grade_change` E7, buyer BY001, risk_grade BBB.
+1. `event_id` E1, `type` credit_decision, `decision_id` CD100, `buyer_id` BY001, `country_code` GB, `industry` timber, `decision_type` increase, `requested_amount` 180000, `approved_amount` 150000.
+2. `event_id` E2, `type` credit_decision, `decision_id` CD101, `buyer_id` BY004, `country_code` US, `industry` agriculture, `decision_type` cancel, `requested_amount` 20000, `approved_amount` 0.
+3. `event_id` E3, `type` exposure, `buyer_id` BY001, `country_code` GB, `industry` timber, `approved_limit` 150000, `utilized_amount` 90000, `over_limit_flag` false.
+4. `event_id` E4, `type` exposure, `buyer_id` BY009, `country_code` FR, `industry` ceramics, `approved_limit` 100, `utilized_amount` 500, `over_limit_flag` false. This row is over the limit and is the dead letter.
+5. `event_id` E5, `type` claim_notification, `claim_id` CLM900, `notified_on` 2024-08-01.
+6. `event_id` E6, `type` premium_posting, `premium_id` PRM900, `policy_id` POL001, `written_amount` 1000.
+7. `event_id` E7, `type` risk_grade_change, `buyer_id` BY001, `risk_grade` BBB.
 
 ## Consumer
 
 - Apply the YAML event rules. The over-limit exposure goes to the dead-letter topic and to `error_reject`. The other events upsert into the serving store.
 - Checkpoint the offset and the processed event ids. A second consume does not change claim counts, approval counts, or error counts.
 - Serving reads: utilization by buyer, an approval rate, claims notified on a given date, and the latest risk grade. An over-limit exposure is not stored as a serving row. It is a dead letter and an `error_reject` row.
+- `approval_rate()`: `decisions` is the number of stored credit decisions. `rate` is the share of them that are approved: `decision_type` is not cancel and `approved_amount` is above zero. After the demo that is 2 decisions and a rate of 0.5.
+- `utilization()`: the last value in each row is utilized amount divided by approved limit, as a fraction. BY001 is 0.6. It is null when the limit is zero.
+- `over_limit_alerts()`: the stored exposure rows whose utilized amount is above the approved limit, as buyer id, approved limit, utilized amount. Such a row is stored only when its `over_limit_flag` is true. After the demo the list is empty, because E4 was never stored.
 
 ## Interface contract
 

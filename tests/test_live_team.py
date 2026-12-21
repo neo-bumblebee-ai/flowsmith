@@ -236,7 +236,9 @@ def _assert_isolation(calls: list[dict[str, object]]) -> None:
             assert "Latest failure:" in user
         assert RIYA_MARKER not in system
         assert RIYA_MARKER not in user
-        assert SPEC_MARKER not in system
+        # Dev reads the spec's own rules, verbatim. A design can drop fixed data on the way.
+        assert SPEC_MARKER in system
+        assert "## The rest of the spec, verbatim" in system
         assert SPEC_MARKER not in user
 
 

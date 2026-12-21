@@ -1209,7 +1209,9 @@ def _dev_prefix(
     library_text: str = "",
 ) -> str:
     """Stable Dev prefix. Seeded source, tests, and skills stay here so they can be cached."""
-    system = dev_system(skill, contract, allow_globs, locked_interface_text(spec))
+    from flowsmith.live import spec_without_contract
+
+    system = dev_system(skill, contract, allow_globs, locked_interface_text(spec), spec_without_contract(spec.body))
     if playbook:
         system += "\n\n" + render_dev_playbook(contract)
     system += "\n\n" + _writable_paths(create_files or [], prior_files or [], allow_globs)

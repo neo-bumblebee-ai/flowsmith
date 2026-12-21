@@ -434,17 +434,26 @@ def dev_system(
     contract: str,
     allow_globs: list[str] | None = None,
     interface: str = "",
+    rules: str = "",
 ) -> str:
     """Stable Dev prefix. The locked interface is the first thing Dev reads.
 
     Retries put Tess's feedback at the end of the user message.
     The interface is the spec section, not the hidden tests.
+    ``rules`` is the rest of the spec, verbatim. Dev used to get it only through Ava's design,
+    and a design can drop fixed data such as a list of events.
     """
     locked = ""
     if interface.strip():
         locked = (
             "You must define exactly these names. "
             "Do not add public names that are not in this list.\n\n" + interface.strip() + "\n\n"
+        )
+    if rules.strip():
+        locked += (
+            "## The rest of the spec, verbatim\n"
+            "These are the rules and the fixed data. Use the values exactly as written. "
+            "Where the design differs from this text, this text wins.\n\n" + rules.strip() + "\n\n"
         )
     system = locked + _system(
         "dev",

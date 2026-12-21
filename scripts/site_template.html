@@ -162,7 +162,7 @@ table.grid tfoot td.m{font-size:11px}
 <div class="card"><div class="scroll"><table class="grid"><thead><tr><th>Spec</th>{{GRID_HEAD}}</tr></thead><tbody>{{GRID_ROWS}}</tbody><tfoot>{{GRID_FOOT}}</tfoot></table></div>
 <p class="note"><span class="chip good">1</span> passed first try &nbsp; <span class="chip warn">2</span> <span class="chip warn">3</span> passed on that attempt &nbsp; <span class="chip crit">✕</span> failed</p></div>
 <div class="grid2" style="margin-top:18px">
-<div class="card"><h3>What the failures were</h3><p class="note" style="margin-top:6px"><code>streaming_serving</code> failed for Opus 5.5 and Sonnet 5.5, and took Fable 5.2 three attempts. In all three runs the coder published its own events, not the seven the spec lists. The coder is given the spec's interface section and the architect's design, and no design carried the event list over. That is a handoff loss in the harness, and it is recorded here unfixed.</p><p class="note"><code>schema_drift</code> on Sonnet 5.5: its own type check refused <code>DECIMAL(18,2)</code>, a type the spec names. It gave the same wrong answer twice and was stopped.</p></div>
+<div class="card"><h3>What the failures were, and the fix</h3><p class="note" style="margin-top:6px"><code>streaming_serving</code> failed for Opus 5.5 and Sonnet 5.5, and took Fable 5.2 three attempts. In all three runs the coder published its own events, not the seven the spec lists. The coder was given the spec's interface section and the architect's design, and no design carried the event list over. That was a handoff loss in the harness, not a model error.</p><p class="note"><b>Fixed the same day.</b> The coder now reads the rest of the spec word for word, and the spec states each event's keys. Opus 5.5 and Sonnet 5.5 then both passed on the first try. The grid is left as measured.</p><p class="note"><code>schema_drift</code> on Sonnet 5.5: its own type check refused <code>DECIMAL(18,2)</code>, a type the spec names. It gave the same wrong answer twice and was stopped.</p></div>
 <div class="card"><h3>How to read the Haiku column</h3><p class="note" style="margin-top:6px">Haiku 5.5 ran earlier, on all {{SPECS}} specs: {{ALL_PASSED}} passed for {{ALL_COST}}. That run exposed sentences in three of these twelve specs that left a tested detail unstated. They were fixed before the other three models ran, so Haiku's column is a floor. One round per model is a small sample for every column.</p></div>
 </div>
 </section>
@@ -170,7 +170,7 @@ table.grid tfoot td.m{font-size:11px}
 <section class="sec">
 <p class="eyebrow">The harness</p>
 <h2>Six agents, one bounded loop</h2>
-<p class="sub">Each agent reads only what the step before it wrote. Guardrails sit on every file write and every command. Spending is capped per spec, in tokens and in dollars.</p>
+<p class="sub">Each agent reads what the step before it wrote. The coder also reads the spec itself, so fixed data cannot be lost on the way. Guardrails sit on every file write and every command. Spending is capped per spec, in tokens and in dollars.</p>
 <ol class="steps">{{ROLES}}</ol>
 </section>
 
