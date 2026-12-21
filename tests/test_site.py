@@ -44,6 +44,19 @@ def test_front_page_numbers_come_from_the_records() -> None:
         assert f"{model['passed']}<span>/{model['runs']}</span>" in html
 
 
+def test_first_twelve_grid_comes_from_the_records() -> None:
+    import json
+
+    page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    for model in ("claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5"):
+        record = json.loads((ROOT / "docs" / "live" / f"claude-code-{model}_hidden-first12.json").read_text("utf-8"))
+        assert len(record["specs"]) == 12 and not any(spec["tests_visible"] for spec in record["specs"])
+        passed = sum(spec["passed"] for spec in record["specs"])
+        assert record["pass_rate"] == f"{passed}/12"
+        assert f'<td class="m">{passed}/12</td>' in page
+        assert f'<td class="m">${record["total_cost_usd"]:,.2f}</td>' in page
+
+
 @pytest.mark.parametrize("key", PAGES)
 def test_page_is_self_contained_with_the_shared_masthead(key: str) -> None:
     shared = _script("site_shared")

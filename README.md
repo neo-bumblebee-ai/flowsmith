@@ -82,7 +82,28 @@ One run of every spec with the tests hidden, every role on `claude-haiku-5-5`, s
 
 **9 of 15 passed, 4 on the first try, for $0.73.** The six failures were `facts_and_late_arrivals`, `data_quality`, `streaming_serving`, `cdc_dedupe`, `earned_premium` and `loss_triangle`.
 
-Read this one with care. The first twelve specs were written while Dev could see the tests, so a test could rely on a detail the spec never stated. Hiding the tests exposed five such sentences across specs 3, 7, 12, 13 and 14, and I fixed them. The `facts_and_late_arrivals` failure is one of those gaps: the spec did not name the reject source the test filters on. After the fix a re-run of that spec passed on its second attempt ([record](docs/live/claude-code-claude-haiku-5-5_hidden-facts-rerun.json)). Others may remain, so this number is a floor for Haiku on those twelve. I have not yet run Sonnet or Opus on them with hidden tests.
+Read this one with care. The first twelve specs were written while Dev could see the tests, so a test could rely on a detail the spec never stated. Hiding the tests exposed five such sentences across specs 3, 7, 12, 13 and 14, and I fixed them. The `facts_and_late_arrivals` failure is one of those gaps: the spec did not name the reject source the test filters on. After the fix a re-run of that spec passed on its second attempt ([record](docs/live/claude-code-claude-haiku-5-5_hidden-facts-rerun.json)). Others may remain, so this number is a floor for Haiku on those twelve.
+
+### The first twelve specs on Fable 5.2, Opus 5.5 and Sonnet 5.5
+
+One round per model on the first twelve specs, tests hidden, every role on the model, at most three Dev attempts, run on 2026-12-21 after the spec fixes above.
+
+| Model | Passed | First try | Cost | Record |
+|---|---:|---:|---:|---|
+| `claude-fable-5-2` | 12 of 12 | 7 | $32.06 | [record](docs/live/claude-code-claude-fable-5-2_hidden-first12.json) |
+| `claude-opus-5-5` | 11 of 12 | 7 | $15.52 | [record](docs/live/claude-code-claude-opus-5-5_hidden-first12.json) |
+| `claude-sonnet-5-5` | 10 of 12 | 6 | $6.97 | [record](docs/live/claude-code-claude-sonnet-5-5_hidden-first12.json) |
+
+Costs are at list price. Fable 5.2 is priced at twice Opus 5.5, so its cap was $5 a spec against $3 for the others. No run was stopped by a cost cap. Haiku 5.5 passed 8 of these twelve in its earlier run, before three of them were clarified, so it is not a like-for-like fourth row.
+
+The three failures:
+
+- `streaming_serving`, Opus 5.5 and Sonnet 5.5. In both, Dev published events of its own and not the seven the spec lists. Opus's second decision had the type `decline`, which the event rules reject, so the approval rate counted one decision where the test expects two. Sonnet's build reported the dead-lettered exposure as an over-limit alert where the test expects none. Fable 5.2 also published its own events, and passed on its third attempt with the failing test's output to go on.
+- `schema_drift`, Sonnet 5.5. Its own type check refused `DECIMAL(18,2)`, a type the spec names as an example. It gave the same failure twice and the repeated-failure guard stopped it.
+
+The `streaming_serving` result says more about the harness than about the models. Dev's prompt holds the spec's interface section and Ava's design, not the whole spec. The seven events are in another section of the spec, and none of the three designs carried them over, so Dev never saw them. That is a handoff loss between roles. I have left it unfixed here so the records match the harness that produced them. The spec also does not say what `over_limit_alerts` returns.
+
+This is one round per model. It shows an ordering, not a margin.
 
 ### The tests were not hidden
 

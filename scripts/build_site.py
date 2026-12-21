@@ -127,21 +127,46 @@ def _rounds(hard: dict) -> str:
     return "".join(blocks)
 
 
-def _all_specs(record: dict) -> tuple[str, int, int]:
-    rows, passed = [], 0
-    for number, spec in enumerate(record["specs"], start=1):
-        attempts = spec["dev_attempts"]
-        if spec["passed"]:
-            passed += 1
-            result = _chip("good", "First try") if attempts == 1 else _chip("warn", f"Attempt {attempts}")
-        else:
-            result = _chip("crit", "Failed")
-        good, bad = (int(part.split()[0]) for part in spec["grade"].split(","))
-        rows.append(
-            f'<tr><td class="n dim wide">{number:02d}</td><td class="id">{spec["id"]}</td><td>{result}</td>'
-            f'<td class="n">{good}/{good + bad}</td><td class="n wide">{_usd(spec["cost_usd"])}</td></tr>'
-        )
-    return "".join(rows), passed, len(record["specs"])
+FIRST_TWELVE = (
+    ("Fable 5.2", "live/claude-code-claude-fable-5-2_hidden-first12.json"),
+    ("Opus 5.5", "live/claude-code-claude-opus-5-5_hidden-first12.json"),
+    ("Sonnet 5.5", "live/claude-code-claude-sonnet-5-5_hidden-first12.json"),
+    ("Haiku 5.5", "live/claude-code-claude-haiku-5-5_hidden-all.json"),
+)
+_COUNT = ("none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "all twelve")
+
+
+def _grid() -> dict[str, str]:
+    """The first twelve specs, one column per model. A cell is the attempt that passed, or a cross."""
+    columns = [(label, _load(path)["specs"][:12]) for label, path in FIRST_TWELVE]
+    ids = [spec["id"] for spec in columns[0][1]]
+    if any(
+        [spec["id"] for spec in specs] != ids or any(spec["tests_visible"] for spec in specs) for _, specs in columns
+    ):
+        raise SystemExit("site: the first-twelve records do not cover the same specs with hidden tests")
+    rows = []
+    for index, spec_id in enumerate(ids):
+        cells = []
+        for _, specs in columns:
+            spec = specs[index]
+            kind = "crit" if not spec["passed"] else "good" if spec["dev_attempts"] == 1 else "warn"
+            mark = "✕" if not spec["passed"] else str(spec["dev_attempts"])
+            cells.append(f'<td class="m"><span class="chip {kind}">{mark}</span></td>')
+        name = spec_id.replace("_", "_<wbr>")  # a long id wraps at an underscore on a phone
+        rows.append(f'<tr><td class="id">{name}</td>{"".join(cells)}</tr>')
+    passed = [sum(spec["passed"] for spec in specs) for _, specs in columns]
+    cost = [sum(spec["cost_usd"] for spec in specs) for _, specs in columns]
+    words = [f"{label} passes {_COUNT[count]}" for (label, _), count in zip(columns, passed, strict=True)]
+    foot = (
+        "<tr><td>Passed</td>" + "".join(f'<td class="m">{count}/12</td>' for count in passed) + "</tr>"
+        "<tr><td>Cost</td>" + "".join(f'<td class="m">{_usd(value)}</td>' for value in cost) + "</tr>"
+    )
+    return {
+        "GRID_HEADLINE": words[0] + ". " + ", ".join(word.replace(" passes ", " ") for word in words[1:]) + ".",
+        "GRID_HEAD": "".join(f'<th class="m">{escape(label.split()[0])}</th>' for label, _ in columns),
+        "GRID_ROWS": "".join(rows),
+        "GRID_FOOT": foot,
+    }
 
 
 def _mutation(mutation: dict) -> str:
@@ -187,7 +212,7 @@ def build() -> str:
     report = _load("report/data.json")
     by_id = {model["model"]: model for model in hard["models"]}
     opus, sonnet, haiku = (by_id[model_id] for model_id in ORDER)
-    spec_rows, spec_passed, spec_total = _all_specs(everything)
+    spec_passed, spec_total = sum(spec["passed"] for spec in everything["specs"]), len(everything["specs"])
     runs = sum(model["runs"] for model in hard["models"])
     roles = "".join(
         f'<li><span class="step">{number}</span><div><b>{name}</b> <span class="dim">{job}</span>'
@@ -212,7 +237,7 @@ def build() -> str:
         "HAIKU_FIRST": f"{haiku['first_attempt']}<span>/{haiku['runs']}</span>",
         "BOARD": _board(hard),
         "COST_RATIO": f"{opus['cost_per_run_usd'] / haiku['cost_per_run_usd']:.0f}",
-        "ALL_ROWS": spec_rows,
+        **_grid(),
         "ALL_PASSED": f"{spec_passed} of {spec_total}",
         "ALL_COST": _usd(everything["total_cost_usd"]),
         "MUTATION_ROWS": _mutation(mutation),
