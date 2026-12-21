@@ -1,135 +1,330 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Northwind warehouse report</title>
+<title>Northwind year-end report</title>
 <style>
-:root{color-scheme:light;--bg:#f7f7f5;--surface:#fff;--text:#191919;--mut:#666;--line:#e4e4e1;--s1:#257de0;--s2:#f47230;--good:#0aac23;--crit:#dc3c3d;--warn:#fbb315}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111;--surface:#191919;--text:#efefef;--mut:#9c9c9c;--line:#2e2e2e;--s1:#338ced;--s2:#e76624}}
+:root{
+/* Layout: a dark masthead that carries the site nav, then one column of ruled sections. Labels and figures are set in mono. */
+color-scheme:light;
+--paper:#f4f6f9;--surface:#fff;--ink:#0f1a2b;--ink-2:#465166;--ink-3:#76839a;--rule:#dde2ea;--rule-2:#ebeef3;
+--mast:#0d1626;--mast-ink:#eef2f8;--mast-2:#9db0cc;--mast-rule:#24324a;
+--accent:#1b5fd1;--s1:#257de0;--s2:#f47230;--s3:#00a58c;--s1-soft:#c9defa;
+--good:#0b7a35;--good-bg:#e1f4e7;--warn:#8f5400;--warn-bg:#fdefd3;--crit:#c0252c;--crit-bg:#fde5e5;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+color-scheme:dark;
+--paper:#0a1019;--surface:#111927;--ink:#e9eef6;--ink-2:#aab6c9;--ink-3:#7c8aa1;--rule:#243146;--rule-2:#1a2536;
+--mast:#060b13;--mast-ink:#eef2f8;--mast-2:#93a6c3;--mast-rule:#1c2940;
+--accent:#6ea8ff;--s1:#4b97f0;--s2:#f08447;--s3:#2cc0a6;--s1-soft:#1d3a63;
+--good:#58cc7c;--good-bg:#12301e;--warn:#f0b34a;--warn-bg:#3a2a0d;--crit:#ff7b7b;--crit-bg:#411a1c;
+}}
 *{box-sizing:border-box}
-body{margin:0;padding:32px 20px 56px;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1040px;margin:0 auto}
-h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
-h2{font-size:15px;margin:0 0 2px}
-.sub{color:var(--mut);margin:0 0 14px;max-width:78ch}
-section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-top:16px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px}
-.tile{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-.tile .k{color:var(--mut);font-size:12px}
-.tile .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
-.cur{font-weight:600;margin:14px 0 0}
-.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
-.legend{display:flex;gap:16px;color:var(--mut);font-size:12px;margin:0 0 8px}
-.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-svg{width:100%;height:auto;display:block;overflow:visible}
-svg text{fill:var(--mut);font-size:11px;font-variant-numeric:tabular-nums}
-.grid{stroke:var(--line);stroke-width:1}
-.ref{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:6 4}
-.hit{fill:transparent;cursor:default}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);white-space:nowrap}
-th{color:var(--mut);font-weight:500;font-size:12px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font:.9em var(--mono)}
+.mast{background:var(--mast);color:var(--mast-ink);border-bottom:1px solid var(--mast-rule)}
+.mast-in{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:0 28px;flex-wrap:wrap}
+.brand{font:700 17px/1 var(--sans);letter-spacing:-.01em;color:var(--mast-ink);text-decoration:none;padding:16px 0;display:flex;align-items:center;gap:9px}
+.brand i{width:11px;height:11px;border-radius:3px;background:var(--s1);box-shadow:5px 5px 0 var(--s2);margin-right:5px}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -8px;flex:1 1 300px}
+.nav::-webkit-scrollbar{display:none}
+.nav a{font:500 14.5px/1 var(--sans);color:var(--mast-2);text-decoration:none;padding:17px 10px 15px;border-bottom:2px solid transparent;white-space:nowrap}
+.nav a:hover{color:var(--mast-ink)}
+.nav a[aria-current=page]{color:var(--mast-ink);border-bottom-color:var(--s1)}
+.nav .out{margin-left:auto}
+main{max-width:1120px;margin:0 auto;padding:36px 20px 72px}
+.eyebrow{font:600 12px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 12px}
+h1{font:750 clamp(28px,5.2vw,44px)/1.08 var(--sans);letter-spacing:-.025em;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+h2{font:700 22px/1.2 var(--sans);letter-spacing:-.015em;margin:0 0 6px;text-wrap:balance}
+h3{font:650 15px/1.3 var(--sans);margin:0 0 4px}
+.lede{font-size:18px;line-height:1.5;color:var(--ink-2);max-width:62ch;margin:0 0 8px}
+.sub{color:var(--ink-2);max-width:66ch;margin:0 0 18px;font-size:15px}
+.sec{border-top:1px solid var(--rule);padding:34px 0 6px;margin-top:34px}
+.sec>.eyebrow{margin-bottom:8px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.tile{background:var(--surface);padding:14px 16px 15px}
+.tile .k{font:600 11px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.tile .v{font:700 26px/1.15 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:6px}
+.tile .v small{font:500 13px var(--mono);color:var(--ink-3);letter-spacing:0;margin-left:3px}
+.tile .d{font-size:12.5px;color:var(--ink-2);margin-top:3px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 20px 9px 0;border-bottom:1px solid var(--rule-2);white-space:nowrap;vertical-align:baseline}
+th{font:600 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);border-bottom-color:var(--rule)}
 td.n,th.n{text-align:right}
-.scroll{overflow-x:auto}
-details{margin-top:10px}
-summary{color:var(--mut);cursor:pointer;font-size:12px}
-.st{font-weight:600}
-.st.good{color:var(--good)}.st.crit{color:var(--crit)}.st.warn{color:var(--text)}
-#tip{position:fixed;pointer-events:none;background:var(--text);color:var(--surface);padding:6px 9px;border-radius:6px;font-size:12px;display:none;white-space:pre;z-index:5}
-footer{color:var(--mut);font-size:12px;margin-top:18px}
-a{color:inherit}
+th:last-child,td:last-child{padding-right:0}
+td.id{font:13px var(--mono)}
+td.wrap{white-space:normal;min-width:200px}
+tr:last-child>td{border-bottom:0}
+.chip{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 var(--sans);padding:4px 8px;border-radius:99px;white-space:nowrap}
+.chip.good{color:var(--good);background:var(--good-bg)}
+.chip.warn{color:var(--warn);background:var(--warn-bg)}
+.chip.crit{color:var(--crit);background:var(--crit-bg)}
+.chip.flat{color:var(--ink-2);background:var(--rule-2)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:9px;background:var(--surface);padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{font:600 14px/1 var(--sans);color:var(--ink-2);background:none;border:0;border-radius:6px;padding:9px 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink-2);margin:0 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.bars{display:grid;gap:9px}
+.bar-row{display:grid;grid-template-columns:minmax(64px,auto) 1fr auto;align-items:center;gap:10px;font-size:14px}
+.bar-row .lab{color:var(--ink-2)}
+.bar-row .val{font-variant-numeric:tabular-nums;font-weight:600;min-width:52px;text-align:right}
+.track{height:14px;background:var(--rule-2);border-radius:3px;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:0 3px 3px 0;background:var(--s1)}
+.track i.soft{background:var(--s1-soft)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:11.5px var(--sans);fill:var(--ink-3);font-variant-numeric:tabular-nums}
+.gridline{stroke:var(--rule-2);stroke-width:1}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--ink-2);font-size:14px}
+.foot{border-top:1px solid var(--rule);margin-top:48px;padding-top:18px;color:var(--ink-3);font-size:13.5px;max-width:80ch}
+.foot a{color:var(--ink-2)}
+@media (max-width:560px){main{padding-top:26px}.tile .v{font-size:23px}.sec{padding-top:26px;margin-top:26px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.pick{position:sticky;top:0;z-index:4;background:var(--paper);padding:12px 0;margin:22px 0 0;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;border-bottom:1px solid var(--rule)}
+.pick span{font-size:14px;color:var(--ink-2)}
+.tri{font-size:12.5px}
+.tri th,.tri td{padding:6px 8px;text-align:right;border-bottom:0}
+.tri th:first-child,.tri td:first-child{text-align:left;position:sticky;left:0;background:var(--surface);font:12.5px var(--mono);color:var(--ink-2)}
+.tri td.c{border-radius:3px;color:var(--ink)}
+.tri tr.f td{border-top:1px solid var(--rule);font-weight:600;padding-top:9px}
+.stack{height:14px;display:flex;border-radius:3px;overflow:hidden;background:var(--rule-2)}
+.stack i{display:block;height:100%}
+.lines{display:grid;gap:18px}
+.lhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.lhead span{font:700 20px var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.lines p{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
+.note{font-size:13.5px;color:var(--ink-2);margin:12px 0 0;max-width:70ch}
+.ctl{display:grid;gap:0}
+.ctl>div{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:13px 0;border-bottom:1px solid var(--rule-2);align-items:start}
+.ctl>div:last-child{border-bottom:0}
+.ctl b{font-weight:600}
+.ctl p{margin:2px 0 0;font-size:13.5px;color:var(--ink-2);grid-column:1/-1}
+.ctl .nums{font:13px var(--mono);color:var(--ink-2);grid-column:1/-1}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);padding:7px 10px;border-radius:6px;font:12.5px/1.45 var(--mono);display:none;white-space:pre;z-index:9}
 </style>
+</head>
+<body>
+<header class="mast"><div class="mast-in"><a class="brand" href="../"><i></i>FlowSmith</a><nav class="nav" aria-label="Site"><a href="../">Benchmark</a><a href="../explorer/">Runs</a><a href="../graph/">Graph</a><a href="../report/" aria-current="page">Report</a><a class="out" href="https://github.com/neo-bumblebee-ai/flowsmith">GitHub</a></nav></div></header>
 <main>
-<h1>Northwind Assurance: warehouse report</h1>
-<p class="sub">Built from the reporting marts after the sample daily load. Northwind Assurance is fictional and every row is synthetic. Amounts are never added across currencies. Generated by <code>scripts/build_report.py</code>; no model is called.</p>
+<p class="eyebrow">Northwind Assurance · Management report</p>
+<h1>Year-end report, 31 December 2024</h1>
+<p class="lede" id="lede"></p>
+<p class="sub">Northwind Assurance is fictional and every row is synthetic. This page is rebuilt from the warehouse by <code>scripts/build_report.py</code>, and a test fails if it drifts. No model is called.</p>
 
-<section><h2>Totals by currency</h2><p class="sub">Premium written and earned, claims paid, and reserve still open.</p><div id="totals"></div></section>
+<div class="pick"><span>Amounts are never added across currencies. Showing</span><div class="seg" id="cur" role="group" aria-label="Currency"></div></div>
 
-<section><h2>Premium by month</h2><p class="sub">Written and earned premium at each month end, one panel per currency.</p>
-<div class="legend"><span><i class="sw" style="background:var(--s1)"></i>Written</span><span><i class="sw" style="background:var(--s2)"></i>Earned</span></div>
-<div class="panels" id="premium"></div>
-<details><summary>Show as table</summary><div class="scroll" id="premium-table"></div></details></section>
+<section class="sec" style="border-top:0;margin-top:0;padding-top:22px">
+<div class="tiles" id="tiles"></div>
+</section>
 
-<section><h2>Credit watchlist</h2><p class="sub">Latest utilisation of each buyer's approved limit. The dashed line is the limit (100%).</p>
-<div id="watch"></div><details><summary>Show as table</summary><div class="scroll" id="watch-table"></div></details></section>
+<section class="sec">
+<p class="eyebrow">Premium</p>
+<h2>Written premium arrives in lumps. Earned premium does not.</h2>
+<p class="sub">Written premium is booked in full on the day a policy starts or changes. It is earned one day at a time over the policy term, with endorsements and cancellations.</p>
+<div class="card">
+<div class="legend"><span><i style="background:var(--s1-soft)"></i>Written in the month</span><span><i style="background:var(--s1)"></i>Earned in the month</span><span><i style="background:var(--s2)"></i>Claims paid in the month</span></div>
+<div id="premium"></div>
+<details><summary>Show as a table</summary><div class="scroll" id="premium-table"></div></details>
+</div>
+</section>
 
-<section><h2>Claims</h2><p class="sub">One row per claim, with days from reported to first payment.</p><div class="scroll" id="claims"></div></section>
+<section class="sec">
+<p class="eyebrow">Lines of business</p>
+<h2>Loss ratio by line</h2>
+<p class="sub">Incurred claims (paid plus open reserve) divided by earned premium.</p>
+<div class="card"><div class="lines" id="lines"></div><details><summary>Show as a table</summary><div class="scroll" id="lines-table"></div></details></div>
+</section>
 
-<section><h2>Load health</h2><p class="sub">One row per batch: steps, data-quality rules, records held back, and schema-drift decisions.</p><div class="scroll" id="health"></div></section>
+<section class="sec">
+<p class="eyebrow">Reserving</p>
+<h2>How paid claims develop after they are reported</h2>
+<p class="sub">Each row is the month claims were reported. Each column is how many months later. Cells show cumulative paid claims in thousands. The last row is the age-to-age factor: how much the total grew from one month to the next.</p>
+<div class="card"><div class="scroll" id="triangle"></div></div>
+<div class="grid2" style="margin-top:18px">
+<div class="card"><h3>Projected ultimate by reporting month</h3><div class="legend" style="margin-top:8px"><span><i style="background:var(--s1)"></i>Paid to date</span><span><i style="background:var(--s1-soft)"></i>Still to pay (projected)</span></div><div class="bars" id="ultimate"></div></div>
+<div class="card"><h3>Days from report to first payment</h3><p class="note" style="margin:4px 0 12px" id="days-note"></p><div class="bars" id="days"></div></div>
+</div>
+</section>
 
-<footer>Source: <code>mart_premium_month</code>, <code>mart_claim_status</code>, <code>mart_credit_watchlist</code>, <code>mart_load_health</code>. <a href="https://github.com/neo-bumblebee-ai/flowsmith">FlowSmith on GitHub</a></footer>
+<section class="sec">
+<p class="eyebrow">Claims</p>
+<h2>Largest open claims</h2>
+<p class="sub" id="claims-sub"></p>
+<div class="card"><div class="scroll" id="claims"></div></div>
+</section>
+
+<section class="sec">
+<p class="eyebrow">Trade credit</p>
+<h2>Buyers over their approved credit limit</h2>
+<p class="sub">Each policyholder insures what its buyers owe, up to a limit approved per buyer. The watchlist is every buyer's latest month.</p>
+<div class="grid2">
+<div class="card"><h3>Limit used, by risk grade</h3><div class="bars" id="grades" style="margin-top:12px"></div></div>
+<div class="card"><h3>Limit used, by month</h3><div id="trend" style="margin-top:8px"></div></div>
+</div>
+<div class="card" style="margin-top:18px"><h3 id="watch-h"></h3><div class="scroll" id="watch"></div></div>
+</section>
+
+<section class="sec">
+<p class="eyebrow">Data operations · all currencies</p>
+<h2>The closing week, one load per business day</h2>
+<p class="sub">Each day brings full extracts and three inbox files: premium adjustments, claim change events and policyholder changes. A file with a broken layout is set aside and the load carries on.</p>
+<div class="card"><div class="scroll" id="runs"></div><p class="note" id="dq"></p></div>
+<div class="grid2" style="margin-top:18px">
+<div class="card"><h3>Records held back</h3><p class="note" style="margin:4px 0 8px">A bad record never stops a load. It is set aside with its rule and reported back to the sender.</p><div class="scroll" id="held"></div></div>
+<div class="card"><h3>Rows in the warehouse</h3><div class="scroll" id="tables" style="margin-top:8px"></div></div>
+</div>
+</section>
+
+<section class="sec">
+<p class="eyebrow">Controls</p>
+<h2>Does the warehouse tie back to what was delivered?</h2>
+<p class="sub">Each check compares two totals that were computed independently. Row counts cover every currency. Money is checked for the currency shown. A break is shown here, not hidden.</p>
+<div class="card"><div class="ctl" id="controls"></div></div>
+</section>
+
+<p class="foot" id="foot"></p>
 </main>
 <div id="tip"></div>
-<script id="data" type="application/json">{"mart_claim_status": [{"claim_id": "CLM001", "currency_code": "USD", "days_to_first_payment": 61, "latest_reserve": "2500.00", "policy_id": "POL001", "product_code": "TC", "status": "closed", "total_paid": "1500.00"}, {"claim_id": "CLM002", "currency_code": "EUR", "days_to_first_payment": null, "latest_reserve": "1000.00", "policy_id": "POL002", "product_code": "TC", "status": "open", "total_paid": "0.00"}], "mart_credit_watchlist": [{"approved_limit": "80000.00", "buyer_id": "BY002", "currency_code": "EUR", "month_end": "2024-09-30", "over_limit_flag": true, "policyholder_id": "PH002", "risk_grade": "BB", "utilization_pct": 1.125, "utilized_amount": "90000.00"}, {"approved_limit": "150000.00", "buyer_id": "BY001", "currency_code": "USD", "month_end": "2024-08-31", "over_limit_flag": false, "policyholder_id": "PH001", "risk_grade": "BBB", "utilization_pct": 0.6, "utilized_amount": "90000.00"}], "mart_load_health": [{"batch_id": "2024-12-31", "dq_block_failures": 0, "dq_rules": 30, "dq_warn_failures": 1, "drift_blocked": 1, "drift_warned": 1, "open_late": 1, "open_rejects": 1, "steps_failed": 0, "steps_succeeded": 7}, {"batch_id": "2024-12-31-premiums-1", "dq_block_failures": 0, "dq_rules": 30, "dq_warn_failures": 1, "drift_blocked": 0, "drift_warned": 0, "open_late": 0, "open_rejects": 0, "steps_failed": 0, "steps_succeeded": 7}], "mart_premium_month": [{"currency_code": "USD", "earned_amount": "2500.00", "line_of_business": "trade_credit", "month_end": "2024-02-29", "premium_count": 1, "product_code": "TC", "written_amount": "10000.00"}, {"currency_code": "EUR", "earned_amount": "2000.00", "line_of_business": "trade_credit", "month_end": "2024-03-31", "premium_count": 1, "product_code": "TC", "written_amount": "8000.00"}, {"currency_code": "EUR", "earned_amount": "1250.00", "line_of_business": "property", "month_end": "2024-04-30", "premium_count": 1, "product_code": "PR", "written_amount": "5000.00"}, {"currency_code": "USD", "earned_amount": "6000.00", "line_of_business": "trade_credit", "month_end": "2024-07-31", "premium_count": 1, "product_code": "TC", "written_amount": "12000.00"}], "totals_by_currency": [{"currency_code": "EUR", "earned_amount": "3250.00", "open_reserve": "1000.00", "total_paid": "0.00", "written_amount": "13000.00"}, {"currency_code": "USD", "earned_amount": "8500.00", "open_reserve": "0.00", "total_paid": "1500.00", "written_amount": "22000.00"}]}</script>
+<script id="data" type="application/json">{"as_of":"2024-12-31","by_currency":{"EUR":{"claims":{"by_status":[{"claims":104,"paid":"5061330.00","reserve":"0.00","status":"closed"},{"claims":104,"paid":"4181530.00","reserve":"5677200.00","status":"open"}],"days_to_first_payment":[{"bucket":0,"claims":20},{"bucket":1,"claims":33},{"bucket":2,"claims":37},{"bucket":3,"claims":26},{"bucket":4,"claims":29},{"bucket":5,"claims":2}],"largest_open":[{"claim_id":"CLM00328","latest_reserve":"750400.00","policy_id":"POL00796","product_code":"CA","reported":"2024-09-25","total_paid":"619560.00"},{"claim_id":"CLM00370","latest_reserve":"625300.00","policy_id":"POL00873","product_code":"TC","reported":"2024-10-28","total_paid":"339410.00"},{"claim_id":"CLM00071","latest_reserve":"458600.00","policy_id":"POL00200","product_code":"TC","reported":"2024-12-08","total_paid":"0.00"},{"claim_id":"CLM00289","latest_reserve":"400100.00","policy_id":"POL00715","product_code":"CA","reported":"2024-11-04","total_paid":"0.00"},{"claim_id":"CLM00151","latest_reserve":"237000.00","policy_id":"POL00384","product_code":"TC","reported":"2024-11-28","total_paid":"0.00"},{"claim_id":"CLM00373","latest_reserve":"232600.00","policy_id":"POL00881","product_code":"TC","reported":"2024-11-23","total_paid":"0.00"},{"claim_id":"CLM00186","latest_reserve":"191900.00","policy_id":"POL00450","product_code":"CA","reported":"2024-12-12","total_paid":"0.00"},{"claim_id":"CLM00266","latest_reserve":"137800.00","policy_id":"POL00657","product_code":"TC","reported":"2024-12-25","total_paid":"0.00"}]},"controls":[{"left":"9242860.00","name":"Claims paid: transactions = claim status mart","note":"The sum of paid transactions against the per-claim totals the dashboard reads.","right":"9242860.00"},{"left":"9242860.00","name":"Claims paid: transactions = latest diagonal of the triangle","note":"Every payment lands in exactly one cell of the development triangle.","right":"9242860.00"},{"left":"36240490.00","name":"Written premium: billing postings = policy ledger","note":"Postings loaded to the fact table against the layers the earning engine accepted.","right":"36240490.00"},{"left":"24346874.10","name":"Earned premium: billing feed = earning engine","note":"The feed rounds each month. The engine rounds the running total, so cents can differ.","right":"24346873.74","tolerance":"0.00001"}],"credit":{"by_grade":[{"approved":"35295000.00","limits":88,"over_limit":0,"risk_grade":"A","used":"13000500.00"},{"approved":"54060000.00","limits":141,"over_limit":2,"risk_grade":"BBB","used":"25696500.00"},{"approved":"43060000.00","limits":118,"over_limit":3,"risk_grade":"BB","used":"25272000.00"},{"approved":"35745000.00","limits":82,"over_limit":3,"risk_grade":"B","used":"25025500.00"},{"approved":"10125000.00","limits":29,"over_limit":3,"risk_grade":"CCC","used":"7896500.00"}],"trend":[{"approved":"55415000.00","limits":129,"month_end":"2024-01-31","over_limit":0,"used":"30408000.00"},{"approved":"62615000.00","limits":146,"month_end":"2024-02-29","over_limit":2,"used":"33985500.00"},{"approved":"69235000.00","limits":162,"month_end":"2024-03-31","over_limit":1,"used":"37512000.00"},{"approved":"89210000.00","limits":212,"month_end":"2024-04-30","over_limit":2,"used":"48852000.00"},{"approved":"93260000.00","limits":225,"month_end":"2024-05-31","over_limit":2,"used":"51161000.00"},{"approved":"96930000.00","limits":240,"month_end":"2024-06-30","over_limit":3,"used":"52443000.00"},{"approved":"130440000.00","limits":333,"month_end":"2024-07-31","over_limit":5,"used":"71706500.00"},{"approved":"140905000.00","limits":361,"month_end":"2024-08-31","over_limit":4,"used":"77434500.00"},{"approved":"141630000.00","limits":366,"month_end":"2024-09-30","over_limit":5,"used":"76831000.00"},{"approved":"166850000.00","limits":429,"month_end":"2024-10-31","over_limit":10,"used":"89847500.00"},{"approved":"169465000.00","limits":438,"month_end":"2024-11-30","over_limit":8,"used":"91928500.00"},{"approved":"169745000.00","limits":439,"month_end":"2024-12-31","over_limit":11,"used":"91942000.00"}],"watchlist":[{"approved_limit":"605000.00","buyer_id":"BY0293","country_code":"FR","industry":"machinery","month_end":"2024-12-31","risk_grade":"BB","utilization_pct":1.2248,"utilized_amount":"741000.00"},{"approved_limit":"440000.00","buyer_id":"BY0008","country_code":"DE","industry":"food","month_end":"2024-12-31","risk_grade":"CCC","utilization_pct":1.3011,"utilized_amount":"572500.00"},{"approved_limit":"625000.00","buyer_id":"BY0417","country_code":"US","industry":"packaging","month_end":"2024-12-31","risk_grade":"BB","utilization_pct":1.1752,"utilized_amount":"734500.00"},{"approved_limit":"70000.00","buyer_id":"BY0165","country_code":"CA","industry":"ceramics","month_end":"2024-12-31","risk_grade":"BBB","utilization_pct":1.2286,"utilized_amount":"86000.00"},{"approved_limit":"220000.00","buyer_id":"BY0176","country_code":"NL","industry":"furniture","month_end":"2024-12-31","risk_grade":"B","utilization_pct":1.0364,"utilized_amount":"228000.00"},{"approved_limit":"25000.00","buyer_id":"BY0241","country_code":"IE","industry":"metals","month_end":"2024-12-31","risk_grade":"B","utilization_pct":1.2,"utilized_amount":"30000.00"},{"approved_limit":"115000.00","buyer_id":"BY0181","country_code":"GB","industry":"food","month_end":"2024-12-31","risk_grade":"CCC","utilization_pct":1.0391,"utilized_amount":"119500.00"},{"approved_limit":"50000.00","buyer_id":"BY0019","country_code":"US","industry":"ceramics","month_end":"2024-12-31","risk_grade":"CCC","utilization_pct":1.05,"utilized_amount":"52500.00"},{"approved_limit":"90000.00","buyer_id":"BY0144","country_code":"FR","industry":"ceramics","month_end":"2024-12-31","risk_grade":"BBB","utilization_pct":1.0278,"utilized_amount":"92500.00"},{"approved_limit":"15000.00","buyer_id":"BY0233","country_code":"US","industry":"metals","month_end":"2024-12-31","risk_grade":"BB","utilization_pct":1.0667,"utilized_amount":"16000.00"}]},"kpi":{"claims":208,"earned":"24346873.74","open_claims":104,"open_reserve":"5677200.00","paid":"9242860.00","policies":505,"unearned":"11137656.19","written":"36311742.00"},"lines":[{"claims":62,"earned":"8040279.29","line_of_business":"casualty","open_reserve":"2244700.00","paid":"4346010.00","policies":106,"product_code":"CA","written":"11629665.00"},{"claims":48,"earned":"5190438.75","line_of_business":"property","open_reserve":"581000.00","paid":"1521670.00","policies":181,"product_code":"PR","written":"7717753.00"},{"claims":98,"earned":"11116155.70","line_of_business":"trade_credit","open_reserve":"2851500.00","paid":"3375180.00","policies":234,"product_code":"TC","written":"16964324.00"}],"monthly":[{"earned":"849192.40","month_end":"2024-01-31","paid":"0.00","written":"10937000.00"},{"earned":"939387.12","month_end":"2024-02-29","paid":"0.00","written":"2230220.00"},{"earned":"1172029.25","month_end":"2024-03-31","paid":"130550.00","written":"1286450.00"},{"earned":"1552607.53","month_end":"2024-04-30","paid":"79040.00","written":"5295970.00"},{"earned":"1716994.72","month_end":"2024-05-31","paid":"209530.00","written":"1079770.00"},{"earned":"1731091.20","month_end":"2024-06-30","paid":"707690.00","written":"847560.00"},{"earned":"2377951.25","month_end":"2024-07-31","paid":"656870.00","written":"7193330.00"},{"earned":"2534696.94","month_end":"2024-08-31","paid":"551810.00","written":"1942020.00"},{"earned":"2556460.73","month_end":"2024-09-30","paid":"1654950.00","written":"864690.00"},{"earned":"2984047.02","month_end":"2024-10-31","paid":"1325750.00","written":"3968900.00"},{"earned":"2905828.19","month_end":"2024-11-30","paid":"2340720.00","written":"566860.00"},{"earned":"3026587.39","month_end":"2024-12-31","paid":"1585950.00","written":"98972.00"}],"triangle":{"cumulative":[["0.00","0.00","3650.00","3650.00","4500.00","4500.00","5140.00","5140.00","5330.00","5610.00","5610.00","5610.00"],["0.00","82640.00","120730.00","181760.00","282760.00","285550.00","292590.00","293070.00","293070.00","293070.00","293070.00"],["44260.00","81200.00","164050.00","181230.00","195440.00","201090.00","227440.00","231520.00","231520.00","231520.00"],["4010.00","9150.00","322300.00","355360.00","438590.00","457010.00","474550.00","489550.00","489550.00"],["59660.00","283300.00","342880.00","408320.00","468840.00","474780.00","478330.00","478330.00"],["52720.00","314590.00","418330.00","590820.00","685140.00","783370.00","801750.00"],["284720.00","414490.00","1296690.00","1566350.00","1740190.00","1932030.00"],["156940.00","651240.00","987970.00","1179580.00","1415750.00"],["0.00","594930.00","1519800.00","1949100.00"],["2270.00","787770.00","927540.00"],["148120.00","634600.00"],["84010.00"]],"factors":[{"dev_month":0,"factor":"5.1201","origins":11},{"dev_month":1,"factor":"1.8960","origins":10},{"dev_month":2,"factor":"1.2395","origins":9},{"dev_month":3,"factor":"1.1711","origins":8},{"dev_month":4,"factor":"1.0846","origins":7},{"dev_month":5,"factor":"1.0333","origins":6},{"dev_month":6,"factor":"1.0132","origins":5},{"dev_month":7,"factor":"1.0002","origins":4},{"dev_month":8,"factor":"1.0005","origins":3},{"dev_month":9,"factor":"1.0000","origins":2},{"dev_month":10,"factor":"1.0000","origins":1}],"origins":["2024-01-01","2024-02-01","2024-03-01","2024-04-01","2024-05-01","2024-06-01","2024-07-01","2024-08-01","2024-09-01","2024-10-01","2024-11-01","2024-12-01"],"ultimate":[{"cdf":"1.0000","ibnr":"0.00","latest_dev":11,"origin_month":"2024-01-01","paid_to_date":"5610.00","ultimate":"5610.00"},{"cdf":"1.0000","ibnr":"0.00","latest_dev":10,"origin_month":"2024-02-01","paid_to_date":"293070.00","ultimate":"293070.00"},{"cdf":"1.0000","ibnr":"0.00","latest_dev":9,"origin_month":"2024-03-01","paid_to_date":"231520.00","ultimate":"231520.00"},{"cdf":"1.0005","ibnr":"244.78","latest_dev":8,"origin_month":"2024-04-01","paid_to_date":"489550.00","ultimate":"489794.78"},{"cdf":"1.0007","ibnr":"334.83","latest_dev":7,"origin_month":"2024-05-01","paid_to_date":"478330.00","ultimate":"478664.83"},{"cdf":"1.0139","ibnr":"11144.33","latest_dev":6,"origin_month":"2024-06-01","paid_to_date":"801750.00","ultimate":"812894.33"},{"cdf":"1.0477","ibnr":"92157.83","latest_dev":5,"origin_month":"2024-07-01","paid_to_date":"1932030.00","ultimate":"2024187.83"},{"cdf":"1.1363","ibnr":"192966.73","latest_dev":4,"origin_month":"2024-08-01","paid_to_date":"1415750.00","ultimate":"1608716.73"},{"cdf":"1.3307","ibnr":"644567.37","latest_dev":3,"origin_month":"2024-09-01","paid_to_date":"1949100.00","ultimate":"2593667.37"},{"cdf":"1.6494","ibnr":"602344.48","latest_dev":2,"origin_month":"2024-10-01","paid_to_date":"927540.00","ultimate":"1529884.48"},{"cdf":"3.1273","ibnr":"1349984.58","latest_dev":1,"origin_month":"2024-11-01","paid_to_date":"634600.00","ultimate":"1984584.58"},{"cdf":"16.0123","ibnr":"1261183.32","latest_dev":0,"origin_month":"2024-12-01","paid_to_date":"84010.00","ultimate":"1345193.32"}]}},"GBP":{"claims":{"by_status":[{"claims":23,"paid":"1062710.00","reserve":"0.00","status":"closed"},{"claims":20,"paid":"754310.00","reserve":"1444400.00","status":"open"}],"days_to_first_payment":[{"bucket":0,"claims":4},{"bucket":1,"claims":9},{"bucket":2,"claims":8},{"bucket":3,"claims":6},{"bucket":4,"claims":1},{"bucket":5,"claims":1}],"largest_open":[{"claim_id":"CLM00076","latest_reserve":"399300.00","policy_id":"POL00212","product_code":"PR","reported":"2024-12-26","total_paid":"0.00"},{"claim_id":"CLM00019","latest_reserve":"236700.00","policy_id":"POL00078","product_code":"CA","reported":"2024-10-23","total_paid":"273350.00"},{"claim_id":"CLM00083","latest_reserve":"196800.00","policy_id":"POL00221","product_code":"CA","reported":"2024-10-01","total_paid":"246770.00"},{"claim_id":"CLM00082","latest_reserve":"183200.00","policy_id":"POL00221","product_code":"CA","reported":"2024-12-19","total_paid":"0.00"},{"claim_id":"CLM00377","latest_reserve":"56400.00","policy_id":"POL00886","product_code":"PR","reported":"2024-11-28","total_paid":"39090.00"},{"claim_id":"CLM00357","latest_reserve":"52700.00","policy_id":"POL00854","product_code":"TC","reported":"2024-11-17","total_paid":"0.00"},{"claim_id":"CLM00287","latest_reserve":"50300.00","policy_id":"POL00712","product_code":"TC","reported":"2024-11-25","total_paid":"42660.00"},{"claim_id":"CLM00163","latest_reserve":"47900.00","policy_id":"POL00406","product_code":"TC","reported":"2024-12-05","total_paid":"0.00"}]},"controls":[{"left":"1817020.00","name":"Claims paid: transactions = claim status mart","note":"The sum of paid transactions against the per-claim totals the dashboard reads.","right":"1817020.00"},{"left":"1817020.00","name":"Claims paid: transactions = latest diagonal of the triangle","note":"Every payment lands in exactly one cell of the development triangle.","right":"1817020.00"},{"left":"6336070.00","name":"Written premium: billing postings = policy ledger","note":"Postings loaded to the fact table against the layers the earning engine accepted.","right":"6336070.00"},{"left":"4156095.01","name":"Earned premium: billing feed = earning engine","note":"The feed rounds each month. The engine rounds the running total, so cents can differ.","right":"4156094.74","tolerance":"0.00001"}],"credit":{"by_grade":[{"approved":"6415000.00","limits":18,"over_limit":0,"risk_grade":"A","used":"2539000.00"},{"approved":"10320000.00","limits":24,"over_limit":0,"risk_grade":"BBB","used":"4795500.00"},{"approved":"5700000.00","limits":23,"over_limit":3,"risk_grade":"BB","used":"3565500.00"},{"approved":"5345000.00","limits":13,"over_limit":1,"risk_grade":"B","used":"3739500.00"},{"approved":"7555000.00","limits":13,"over_limit":1,"risk_grade":"CCC","used":"5375500.00"}],"trend":[{"approved":"10270000.00","limits":24,"month_end":"2024-01-31","over_limit":0,"used":"5542500.00"},{"approved":"13200000.00","limits":28,"month_end":"2024-02-29","over_limit":0,"used":"7003500.00"},{"approved":"14165000.00","limits":34,"month_end":"2024-03-31","over_limit":0,"used":"7815500.00"},{"approved":"18460000.00","limits":42,"month_end":"2024-04-30","over_limit":0,"used":"9934000.00"},{"approved":"19525000.00","limits":45,"month_end":"2024-05-31","over_limit":0,"used":"10750500.00"},{"approved":"19710000.00","limits":47,"month_end":"2024-06-30","over_limit":0,"used":"11052000.00"},{"approved":"26900000.00","limits":62,"month_end":"2024-07-31","over_limit":0,"used":"15046500.00"},{"approved":"27650000.00","limits":65,"month_end":"2024-08-31","over_limit":1,"used":"15111000.00"},{"approved":"27895000.00","limits":66,"month_end":"2024-09-30","over_limit":2,"used":"15231000.00"},{"approved":"32535000.00","limits":84,"month_end":"2024-10-31","over_limit":3,"used":"18259500.00"},{"approved":"35195000.00","limits":89,"month_end":"2024-11-30","over_limit":2,"used":"19970000.00"},{"approved":"35240000.00","limits":89,"month_end":"2024-12-31","over_limit":5,"used":"19968500.00"}],"watchlist":[{"approved_limit":"145000.00","buyer_id":"BY0024","country_code":"FR","industry":"furniture","month_end":"2024-12-31","risk_grade":"CCC","utilization_pct":1.1966,"utilized_amount":"173500.00"},{"approved_limit":"315000.00","buyer_id":"BY0286","country_code":"IE","industry":"food","month_end":"2024-12-31","risk_grade":"B","utilization_pct":1.0365,"utilized_amount":"326500.00"},{"approved_limit":"20000.00","buyer_id":"BY0417","country_code":"US","industry":"packaging","month_end":"2024-12-31","risk_grade":"BB","utilization_pct":1.175,"utilized_amount":"23500.00"},{"approved_limit":"75000.00","buyer_id":"BY0251","country_code":"US","industry":"furniture","month_end":"2024-12-31","risk_grade":"BB","utilization_pct":1.02,"utilized_amount":"76500.00"},{"approved_limit":"100000.00","buyer_id":"BY0215","country_code":"US","industry":"food","month_end":"2024-12-31","risk_grade":"BB","utilization_pct":1.01,"utilized_amount":"101000.00"}]},"kpi":{"claims":43,"earned":"4156094.74","open_claims":20,"open_reserve":"1444400.00","paid":"1817020.00","policies":104,"unearned":"2094063.15","written":"6344094.00"},"lines":[{"claims":9,"earned":"744848.74","line_of_business":"casualty","open_reserve":"670200.00","paid":"843230.00","policies":18,"product_code":"CA","written":"1198610.00"},{"claims":15,"earned":"1156114.68","line_of_business":"property","open_reserve":"475300.00","paid":"327280.00","policies":40,"product_code":"PR","written":"1559535.00"},{"claims":19,"earned":"2255131.32","line_of_business":"trade_credit","open_reserve":"298900.00","paid":"646510.00","policies":49,"product_code":"TC","written":"3585949.00"}],"monthly":[{"earned":"133474.04","month_end":"2024-01-31","paid":"0.00","written":"1703100.00"},{"earned":"144402.59","month_end":"2024-02-29","paid":"0.00","written":"233050.00"},{"earned":"165232.10","month_end":"2024-03-31","paid":"57580.00","written":"199300.00"},{"earned":"262213.99","month_end":"2024-04-30","paid":"28100.00","written":"1356550.00"},{"earned":"303042.48","month_end":"2024-05-31","paid":"79530.00","written":"321540.00"},{"earned":"309682.67","month_end":"2024-06-30","paid":"151730.00","written":"87080.00"},{"earned":"418179.73","month_end":"2024-07-31","paid":"102580.00","written":"1195070.00"},{"earned":"433580.26","month_end":"2024-08-31","paid":"256380.00","written":"79940.00"},{"earned":"427175.22","month_end":"2024-09-30","paid":"206190.00","written":"313340.00"},{"earned":"515286.22","month_end":"2024-10-31","paid":"422310.00","written":"667100.00"},{"earned":"511744.75","month_end":"2024-11-30","paid":"290990.00","written":"179280.00"},{"earned":"532080.69","month_end":"2024-12-31","paid":"221630.00","written":"8744.00"}],"triangle":{"cumulative":[["0.00","36510.00","53730.00","80810.00","82980.00","98790.00","100350.00","126150.00","143110.00","143110.00","143110.00"],["21070.00","31950.00","76940.00","85370.00","121010.00","121010.00","121010.00","121010.00","121010.00","121010.00"],["0.00","2480.00","5880.00","5880.00","7910.00","8620.00","9480.00","9980.00","9980.00"],["4980.00","4980.00","31430.00","85410.00","91900.00","91900.00","91900.00","91900.00"],["137730.00","162410.00","190340.00","190340.00","233420.00","233420.00","233420.00"],["0.00","170880.00","185150.00","223820.00","223820.00","223820.00"],["0.00","125370.00","133990.00","151130.00","151130.00"],["33550.00","100900.00","100900.00","125820.00"],["246770.00","520120.00","628870.00"],["0.00","87960.00"],["0.00"]],"factors":[{"dev_month":0,"factor":"2.8002","origins":10},{"dev_month":1,"factor":"1.2177","origins":9},{"dev_month":2,"factor":"1.2187","origins":8},{"dev_month":3,"factor":"1.1087","origins":7},{"dev_month":4,"factor":"1.0217","origins":6},{"dev_month":5,"factor":"1.0044","origins":5},{"dev_month":6,"factor":"1.0815","origins":4},{"dev_month":7,"factor":"1.0660","origins":3},{"dev_month":8,"factor":"1.0000","origins":2},{"dev_month":9,"factor":"1.0000","origins":1}],"origins":["2024-02-01","2024-03-01","2024-04-01","2024-05-01","2024-06-01","2024-07-01","2024-08-01","2024-09-01","2024-10-01","2024-11-01","2024-12-01"],"ultimate":[{"cdf":"1.0000","ibnr":"0.00","latest_dev":10,"origin_month":"2024-02-01","paid_to_date":"143110.00","ultimate":"143110.00"},{"cdf":"1.0000","ibnr":"0.00","latest_dev":9,"origin_month":"2024-03-01","paid_to_date":"121010.00","ultimate":"121010.00"},{"cdf":"1.0000","ibnr":"0.00","latest_dev":8,"origin_month":"2024-04-01","paid_to_date":"9980.00","ultimate":"9980.00"},{"cdf":"1.0660","ibnr":"6065.40","latest_dev":7,"origin_month":"2024-05-01","paid_to_date":"91900.00","ultimate":"97965.40"},{"cdf":"1.1529","ibnr":"35689.92","latest_dev":6,"origin_month":"2024-06-01","paid_to_date":"233420.00","ultimate":"269109.92"},{"cdf":"1.1580","ibnr":"35363.56","latest_dev":5,"origin_month":"2024-07-01","paid_to_date":"223820.00","ultimate":"259183.56"},{"cdf":"1.1831","ibnr":"27671.90","latest_dev":4,"origin_month":"2024-08-01","paid_to_date":"151130.00","ultimate":"178801.90"},{"cdf":"1.3117","ibnr":"39218.09","latest_dev":3,"origin_month":"2024-09-01","paid_to_date":"125820.00","ultimate":"165038.09"},{"cdf":"1.5985","ibnr":"376378.70","latest_dev":2,"origin_month":"2024-10-01","paid_to_date":"628870.00","ultimate":"1005248.70"},{"cdf":"1.9465","ibnr":"83254.14","latest_dev":1,"origin_month":"2024-11-01","paid_to_date":"87960.00","ultimate":"171214.14"},{"cdf":"5.4507","ibnr":"0.00","latest_dev":0,"origin_month":"2024-12-01","paid_to_date":"0.00","ultimate":"0.00"}]}},"USD":{"claims":{"by_status":[{"claims":79,"paid":"3503990.00","reserve":"0.00","status":"closed"},{"claims":91,"paid":"1941840.00","reserve":"2519900.00","status":"open"}],"days_to_first_payment":[{"bucket":0,"claims":22},{"bucket":1,"claims":28},{"bucket":2,"claims":18},{"bucket":3,"claims":24},{"bucket":4,"claims":22}],"largest_open":[{"claim_id":"CLM00211","latest_reserve":"172200.00","policy_id":"POL00514","product_code":"CA","reported":"2024-12-11","total_paid":"0.00"},{"claim_id":"CLM00199","latest_reserve":"119700.00","policy_id":"POL00479","product_code":"CA","reported":"2024-12-08","total_paid":"0.00"},{"claim_id":"CLM00033","latest_reserve":"105700.00","policy_id":"POL00114","product_code":"PR","reported":"2024-12-03","total_paid":"0.00"},{"claim_id":"CLM00413","latest_reserve":"104200.00","policy_id":"POL00980","product_code":"TC","reported":"2024-11-22","total_paid":"50530.00"},{"claim_id":"CLM00051","latest_reserve":"100500.00","policy_id":"POL00157","product_code":"TC","reported":"2024-10-05","total_paid":"94630.00"},{"claim_id":"CLM00372","latest_reserve":"93000.00","policy_id":"POL00878","product_code":"CA","reported":"2024-11-09","total_paid":"0.00"},{"claim_id":"CLM00200","latest_reserve":"90600.00","policy_id":"POL00479","product_code":"CA","reported":"2024-12-05","total_paid":"0.00"},{"claim_id":"CLM00099","latest_reserve":"88400.00","policy_id":"POL00259","product_code":"TC","reported":"2024-11-24","total_paid":"52930.00"}]},"controls":[{"left":"5445830.00","name":"Claims paid: transactions = claim status mart","note":"The sum of paid transactions against the per-claim totals the dashboard reads.","right":"5445830.00"},{"left":"5445830.00","name":"Claims paid: transactions = latest diagonal of the triangle","note":"Every payment lands in exactly one cell of the development triangle.","right":"5445830.00"},{"left":"23466000.00","name":"Written premium: billing postings = policy ledger","note":"Postings loaded to the fact table against the layers the earning engine accepted.","right":"23466000.00"},{"left":"15196628.07","name":"Earned premium: billing feed = earning engine","note":"The feed rounds each month. The engine rounds the running total, so cents can differ.","right":"15196627.60","tolerance":"0.00001"}],"credit":{"by_grade":[{"approved":"24915000.00","limits":65,"over_limit":0,"risk_grade":"A","used":"8044500.00"},{"approved":"53645000.00","limits":106,"over_limit":0,"risk_grade":"BBB","used":"26323500.00"},{"approved":"37070000.00","limits":97,"over_limit":2,"risk_grade":"BB","used":"22034000.00"},{"approved":"17755000.00","limits":50,"over_limit":1,"risk_grade":"B","used":"11427000.00"},{"approved":"16920000.00","limits":38,"over_limit":5,"risk_grade":"CCC","used":"14166000.00"}],"trend":[{"approved":"45180000.00","limits":103,"month_end":"2024-01-31","over_limit":0,"used":"23732000.00"},{"approved":"49870000.00","limits":117,"month_end":"2024-02-29","over_limit":1,"used":"26466000.00"},{"approved":"58450000.00","limits":139,"month_end":"2024-03-31","over_limit":1,"used":"31087000.00"},{"approved":"76285000.00","limits":182,"month_end":"2024-04-30","over_limit":2,"used":"40860000.00"},{"approved":"79820000.00","limits":193,"month_end":"2024-05-31","over_limit":4,"used":"43549000.00"},{"approved":"87535000.00","limits":207,"month_end":"2024-06-30","over_limit":6,"used":"47442500.00"},{"approved":"113295000.00","limits":269,"month_end":"2024-07-31","over_limit":6,"used":"60629500.00"},{"approved":"122695000.00","limits":287,"month_end":"2024-08-31","over_limit":4,"used":"65631500.00"},{"approved":"126535000.00","limits":296,"month_end":"2024-09-30","over_limit":9,"used":"67023000.00"},{"approved":"147150000.00","limits":340,"month_end":"2024-10-31","over_limit":5,"used":"79102500.00"},{"approved":"147895000.00","limits":350,"month_end":"2024-11-30","over_limit":6,"used":"79395000.00"},{"approved":"147185000.00","limits":351,"month_end":"2024-12-31","over_limit":8,"used":"79849500.00"}],"watchlist":[{"approved_limit":"485000.00","buyer_id":"BY0452","country_code":"GB","industry":"timber","month_end":"2024-12-31","risk_grade":"CCC","utilization_pct":1.2887,"utilized_amount":"625000.00"},{"approved_limit":"1360000.00","buyer_id":"BY0361","country_code":"US","industry":"timber","month_end":"2024-12-31","risk_grade":"CCC","utilization_pct":1.0985,"utilized_amount":"1494000.00"},{"approved_limit":"795000.00","buyer_id":"BY0196","country_code":"US","industry":"machinery","month_end":"2024-12-31","risk_grade":"BB","utilization_pct":1.0931,"utilized_amount":"869000.00"},{"approved_limit":"210000.00","buyer_id":"BY0200","country_code":"US","industry":"chemicals","month_end":"2024-12-31","risk_grade":"B","utilization_pct":1.1167,"utilized_amount":"234500.00"},{"approved_limit":"580000.00","buyer_id":"BY0108","country_code":"GB","industry":"electronics","month_end":"2024-12-31","risk_grade":"CCC","utilization_pct":1.0405,"utilized_amount":"603500.00"},{"approved_limit":"875000.00","buyer_id":"BY0509","country_code":"CA","industry":"chemicals","month_end":"2024-12-31","risk_grade":"CCC","utilization_pct":1.0246,"utilized_amount":"896500.00"},{"approved_limit":"145000.00","buyer_id":"BY0220","country_code":"US","industry":"food","month_end":"2024-12-31","risk_grade":"BB","utilization_pct":1.0655,"utilized_amount":"154500.00"},{"approved_limit":"545000.00","buyer_id":"BY0073","country_code":"FR","industry":"agriculture","month_end":"2024-12-31","risk_grade":"CCC","utilization_pct":1.0018,"utilized_amount":"546000.00"}]},"kpi":{"claims":170,"earned":"15196627.60","open_claims":91,"open_reserve":"2519900.00","paid":"5445830.00","policies":363,"unearned":"7887729.31","written":"23520805.00"},"lines":[{"claims":39,"earned":"4422150.43","line_of_business":"casualty","open_reserve":"870800.00","paid":"1606360.00","policies":80,"product_code":"CA","written":"7166465.00"},{"claims":38,"earned":"2942485.56","line_of_business":"property","open_reserve":"367300.00","paid":"443200.00","policies":118,"product_code":"PR","written":"4644075.00"},{"claims":93,"earned":"7831991.61","line_of_business":"trade_credit","open_reserve":"1281800.00","paid":"3396270.00","policies":174,"product_code":"TC","written":"11710265.00"}],"monthly":[{"earned":"616583.60","month_end":"2024-01-31","paid":"0.00","written":"7490650.00"},{"earned":"615844.36","month_end":"2024-02-29","paid":"109220.00","written":"718360.00"},{"earned":"752390.39","month_end":"2024-03-31","paid":"147850.00","written":"1009180.00"},{"earned":"928352.34","month_end":"2024-04-30","paid":"102500.00","written":"2398240.00"},{"earned":"1002657.51","month_end":"2024-05-31","paid":"206740.00","written":"473450.00"},{"earned":"1020970.15","month_end":"2024-06-30","paid":"182760.00","written":"863900.00"},{"earned":"1448027.84","month_end":"2024-07-31","paid":"585460.00","written":"4949610.00"},{"earned":"1550488.01","month_end":"2024-08-31","paid":"336500.00","written":"1228380.00"},{"earned":"1596106.31","month_end":"2024-09-30","paid":"1005880.00","written":"1029410.00"},{"earned":"1857515.91","month_end":"2024-10-31","paid":"802300.00","written":"2347850.00"},{"earned":"1845035.02","month_end":"2024-11-30","paid":"1033500.00","written":"943100.00"},{"earned":"1962656.16","month_end":"2024-12-31","paid":"933120.00","written":"68675.00"}],"triangle":{"cumulative":[["0.00","0.00","25060.00","25060.00","25060.00","25060.00","25060.00","25060.00","25060.00","25060.00","25060.00","25060.00"],["109220.00","228350.00","316200.00","394040.00","446020.00","487200.00","488720.00","522340.00","522340.00","522340.00","522340.00"],["3660.00","18310.00","95480.00","95480.00","96900.00","160710.00","161760.00","161760.00","161760.00","161760.00"],["0.00","5180.00","37930.00","37930.00","49650.00","56620.00","57210.00","64350.00","67230.00"],["46550.00","144580.00","330380.00","343370.00","518820.00","522430.00","528560.00","537410.00"],["0.00","149660.00","187800.00","223090.00","225440.00","240950.00","258050.00"],["207400.00","394340.00","796630.00","837790.00","915030.00","958000.00"],["21380.00","224690.00","354810.00","467460.00","526750.00"],["147900.00","473430.00","1067410.00","1167790.00"],["298940.00","466350.00","897590.00"],["53440.00","297450.00"],["26400.00"]],"factors":[{"dev_month":0,"factor":"2.7038","origins":11},{"dev_month":1,"factor":"1.9523","origins":10},{"dev_month":2,"factor":"1.1184","origins":9},{"dev_month":3,"factor":"1.1565","origins":8},{"dev_month":4,"factor":"1.0764","origins":7},{"dev_month":5,"factor":"1.0177","origins":6},{"dev_month":6,"factor":"1.0393","origins":5},{"dev_month":7,"factor":"1.0037","origins":4},{"dev_month":8,"factor":"1.0000","origins":3},{"dev_month":9,"factor":"1.0000","origins":2},{"dev_month":10,"factor":"1.0000","origins":1}],"origins":["2024-01-01","2024-02-01","2024-03-01","2024-04-01","2024-05-01","2024-06-01","2024-07-01","2024-08-01","2024-09-01","2024-10-01","2024-11-01","2024-12-01"],"ultimate":[{"cdf":"1.0000","ibnr":"0.00","latest_dev":11,"origin_month":"2024-01-01","paid_to_date":"25060.00","ultimate":"25060.00"},{"cdf":"1.0000","ibnr":"0.00","latest_dev":10,"origin_month":"2024-02-01","paid_to_date":"522340.00","ultimate":"522340.00"},{"cdf":"1.0000","ibnr":"0.00","latest_dev":9,"origin_month":"2024-03-01","paid_to_date":"161760.00","ultimate":"161760.00"},{"cdf":"1.0000","ibnr":"0.00","latest_dev":8,"origin_month":"2024-04-01","paid_to_date":"67230.00","ultimate":"67230.00"},{"cdf":"1.0037","ibnr":"1988.42","latest_dev":7,"origin_month":"2024-05-01","paid_to_date":"537410.00","ultimate":"539398.42"},{"cdf":"1.0431","ibnr":"11121.96","latest_dev":6,"origin_month":"2024-06-01","paid_to_date":"258050.00","ultimate":"269171.96"},{"cdf":"1.0616","ibnr":"59012.80","latest_dev":5,"origin_month":"2024-07-01","paid_to_date":"958000.00","ultimate":"1017012.80"},{"cdf":"1.1427","ibnr":"75167.23","latest_dev":4,"origin_month":"2024-08-01","paid_to_date":"526750.00","ultimate":"601917.23"},{"cdf":"1.3216","ibnr":"375561.26","latest_dev":3,"origin_month":"2024-09-01","paid_to_date":"1167790.00","ultimate":"1543351.26"},{"cdf":"1.4780","ibnr":"429048.02","latest_dev":2,"origin_month":"2024-10-01","paid_to_date":"897590.00","ultimate":"1326638.02"},{"cdf":"2.8855","ibnr":"560841.98","latest_dev":1,"origin_month":"2024-11-01","paid_to_date":"297450.00","ultimate":"858291.98"},{"cdf":"7.8019","ibnr":"179570.16","latest_dev":0,"origin_month":"2024-12-01","paid_to_date":"26400.00","ultimate":"205970.16"}]}}},"controls":[{"left":9119,"name":"Premium rows delivered = loaded + rejected + parked","note":"9,112 loaded, 5 rejected, 2 parked until the policy starts.","right":9119},{"left":2272,"name":"Claim rows delivered = loaded + rejected","note":"2,265 loaded, 7 rejected for a bad type or an unknown policy.","right":2272},{"left":0,"name":"History tables: versions of one key never overlap","note":"Checked on policyholders, buyers, policies and credit limits.","right":0}],"currencies":["EUR","GBP","USD"],"delivered":{"brokers":8,"buyers":583,"claims":2272,"countries":9,"credit_decisions":1056,"credit_limits":1053,"currencies":3,"exposure_month":6991,"policies":1072,"policyholders":449,"premium_txn":1165,"premiums":9119,"products":3},"dq_warnings":[{"failed_rows":118,"rule_id":"exposure_over_limit_flagged","table_name":"fact_credit_exposure_month"},{"failed_rows":134,"rule_id":"loss_ratio_sanity","table_name":"mart_loss_ratio"}],"held_back":[{"records":3,"rule_id":"claim_policy_fk","source":"claims"},{"records":4,"rule_id":"claim_type_allowed","source":"claims"},{"records":3,"rule_id":"decision_party_fk","source":"credit_decisions"},{"records":2,"rule_id":"exposure_within_limit","source":"exposure_month"},{"records":1,"rule_id":"earning_bad_type","source":"premium_txn"},{"records":1,"rule_id":"earning_currency_mismatch","source":"premium_txn"},{"records":2,"rule_id":"earning_duplicate_new","source":"premium_txn"},{"records":2,"rule_id":"earning_no_policy","source":"premium_txn"},{"records":2,"rule_id":"earning_outside_term","source":"premium_txn"},{"records":5,"rule_id":"premium_amount_non_negative","source":"premiums"},{"records":2,"rule_id":"policy_not_effective_yet","source":"premiums"}],"runs":[{"batch_id":"2024-12-23","cdc_applied":87,"cdc_duplicates":2,"cdc_stale":3,"dq_block_failures":0,"dq_rules":30,"dq_warn_failures":2,"drift_blocked":0,"drift_warned":0,"fact_premium_rows":8169,"files":3,"holder_versions":4,"premium_file":"accept","steps_failed":0,"steps_succeeded":14},{"batch_id":"2024-12-24","cdc_applied":8,"cdc_duplicates":0,"cdc_stale":0,"dq_block_failures":0,"dq_rules":30,"dq_warn_failures":2,"drift_blocked":0,"drift_warned":1,"fact_premium_rows":8187,"files":3,"holder_versions":4,"premium_file":"warn","steps_failed":0,"steps_succeeded":14},{"batch_id":"2024-12-27","cdc_applied":40,"cdc_duplicates":3,"cdc_stale":2,"dq_block_failures":0,"dq_rules":30,"dq_warn_failures":2,"drift_blocked":1,"drift_warned":0,"fact_premium_rows":8188,"files":3,"holder_versions":6,"premium_file":"block","steps_failed":0,"steps_succeeded":7},{"batch_id":"2024-12-30","cdc_applied":30,"cdc_duplicates":1,"cdc_stale":0,"dq_block_failures":0,"dq_rules":30,"dq_warn_failures":2,"drift_blocked":0,"drift_warned":0,"fact_premium_rows":8220,"files":3,"holder_versions":5,"premium_file":"accept","steps_failed":0,"steps_succeeded":14},{"batch_id":"2024-12-31","cdc_applied":13,"cdc_duplicates":2,"cdc_stale":1,"dq_block_failures":0,"dq_rules":30,"dq_warn_failures":2,"drift_blocked":0,"drift_warned":0,"fact_premium_rows":9218,"files":3,"holder_versions":6,"premium_file":"accept","steps_failed":0,"steps_succeeded":14}],"seed":20241231,"tables":[{"label":"Policyholder versions","rows":474,"table":"dim_policyholder"},{"label":"Buyer versions","rows":583,"table":"dim_buyer"},{"label":"Policy versions","rows":1071,"table":"dim_policy"},{"label":"Credit limit versions","rows":1051,"table":"dim_credit_limit"},{"label":"Premium postings","rows":9218,"table":"fact_premium"},{"label":"Premium layers","rows":1128,"table":"fact_premium_layer"},{"label":"Earned premium, policy by month","rows":12167,"table":"fact_earned_premium_month"},{"label":"Claim transactions","rows":2265,"table":"fact_claim"},{"label":"Claims","rows":421,"table":"fact_claim_lifecycle"},{"label":"Credit decisions","rows":1053,"table":"fact_credit_decision"},{"label":"Buyer exposure, by month","rows":6989,"table":"fact_credit_exposure_month"},{"label":"Policy exposure, by month","rows":7989,"table":"fact_policy_exposure_month"}]}</script>
 <script>
 const D=JSON.parse(document.getElementById('data').textContent);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const num=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:0});
-const money=(v,c)=>`${num(v)} ${c}`;
-const pct=v=>`${Math.round(Number(v)*100)}%`;
-const month=s=>new Date(s+'T00:00:00Z').toLocaleString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+const N=v=>Number(v);
+const int=v=>N(v).toLocaleString('en-US',{maximumFractionDigits:0});
+const short=v=>{v=N(v);const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(a>=1e7?1:2)+'M':a>=1e4?Math.round(v/1e3)+'K':a>=1e3?(v/1e3).toFixed(1)+'K':String(Math.round(v))};
+const pct=(v,d=0)=>(N(v)*100).toFixed(d)+'%';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mon=s=>MON[N(String(s).slice(5,7))-1];
+const LINE={trade_credit:'Trade credit',property:'Property',casualty:'Casualty'};
 function table(cols,rows){
-  return `<table><thead><tr>${cols.map(c=>`<th class="${c.n?'n':''}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td class="${c.n?'n':''}">${c.html?c.f(r):esc(c.f(r))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<table><thead><tr>${cols.map(c=>`<th class="${c.n?'n':''}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td class="${c.n?'n':''} ${c.c||''}">${c.html?c.f(r):esc(c.f(r))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
+const chip=(cls,text)=>`<span class="chip ${cls}">${cls==='good'?'✓':cls==='crit'?'✕':cls==='warn'?'!':''} ${esc(text)}</span>`;
+const bar=(lab,frac,val,cls='')=>`<div class="bar-row"><span class="lab">${lab}</span><div class="track"><i class="${cls}" style="width:${Math.max(0,Math.min(1,frac))*100}%"></i></div><span class="val">${val}</span></div>`;
 const tip=$('tip');
-document.addEventListener('mousemove',e=>{
-  const t=e.target.closest('[data-tip]');
-  if(!t){tip.style.display='none';return}
-  tip.textContent=t.dataset.tip;tip.style.display='block';
-  tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+14)+'px';
-});
+function showTip(e){const t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}
+  const p=e.touches?e.touches[0]:e;tip.textContent=t.dataset.tip;tip.style.display='block';
+  tip.style.left=Math.max(8,Math.min(p.clientX+12,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(8,p.clientY-tip.offsetHeight-12)+'px'}
+document.addEventListener('mousemove',showTip);document.addEventListener('touchstart',showTip,{passive:true});
+function nice(v){const p=10**Math.floor(Math.log10(v||1));const m=v/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:m<=8?8:10)*p}
 
-$('totals').innerHTML=D.totals_by_currency.map(t=>`<p class="cur">${esc(t.currency_code)}</p><div class="tiles">${
-  [['Written premium',t.written_amount],['Earned premium',t.earned_amount],['Claims paid',t.total_paid],['Open reserve',t.open_reserve]]
-  .map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${num(v)}</div></div>`).join('')}</div>`).join('');
+let cur=D.currencies.includes('USD')?'USD':D.currencies[0];
+const delivered=Object.values(D.delivered).reduce((a,b)=>a+b,0);
+$('lede').textContent=`One synthetic insurer's first year, loaded through the same warehouse the FlowSmith agents are graded on building: ${int(D.delivered.policies)} policy versions, ${int(D.delivered.premiums)} premium postings, ${int(D.delivered.claims)} claim transactions and ${int(D.delivered.exposure_month)} monthly credit exposures, in ${D.runs.length} daily loads.`;
+$('cur').innerHTML=D.currencies.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===cur}">${c}</button>`).join('');
+$('cur').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.c;
+  document.querySelectorAll('#cur button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 
-function niceMax(v){const p=10**Math.floor(Math.log10(v||1));return Math.ceil(v/p)*p}
-const months=[...new Set(D.mart_premium_month.map(r=>r.month_end))].sort();
-const currencies=[...new Set(D.mart_premium_month.map(r=>r.currency_code))].sort();
-$('premium').innerHTML=currencies.map(cur=>{
-  const rows=D.mart_premium_month.filter(r=>r.currency_code===cur);
-  const by=m=>rows.filter(r=>r.month_end===m).reduce((a,r)=>({w:a.w+Number(r.written_amount),e:a.e+Number(r.earned_amount)}),{w:0,e:0});
-  const max=niceMax(Math.max(...months.map(m=>by(m).w),1));
-  const W=440,H=220,L=44,B=24,T=18,pw=W-L-8,ph=H-B-T,slot=pw/months.length,bw=Math.min(22,slot/2-6);
-  const y=v=>T+ph-(v/max)*ph;
-  const bar=(x,v,fill)=>{if(v<=0)return'';const h=T+ph-y(v),r=Math.min(4,h);
-    return `<path fill="${fill}" d="M${x} ${T+ph}V${y(v)+r}q0-${r} ${r}-${r}h${bw-2*r}q${r} 0 ${r} ${r}V${T+ph}z"/>`};
-  const ticks=[0,.5,1].map(f=>`<line class="grid" x1="${L}" x2="${W-8}" y1="${y(max*f)}" y2="${y(max*f)}"/><text x="${L-6}" y="${y(max*f)+4}" text-anchor="end">${max*f>=10000?(max*f/1000)+'K':num(max*f)}</text>`).join('');
-  const bars=months.map((m,i)=>{const v=by(m),cx=L+slot*i+slot/2;
-    return `${bar(cx-bw-1,v.w,'var(--s1)')}${bar(cx+1,v.e,'var(--s2)')}<text x="${cx}" y="${H-6}" text-anchor="middle">${month(m).split(' ')[0]}</text>`+
-      `<rect class="hit" data-tip="${esc(month(m))} · ${cur}\nWritten  ${num(v.w)}\nEarned   ${num(v.e)}" x="${L+slot*i}" y="${T}" width="${slot}" height="${ph}"/>`}).join('');
-  return `<div><p class="cur" style="margin:0 0 4px">${esc(cur)}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Written and earned premium by month, ${esc(cur)}">${ticks}${bars}</svg></div>`;
-}).join('');
-$('premium-table').innerHTML=table([
-  {h:'Month end',f:r=>r.month_end},{h:'Product',f:r=>r.product_code},{h:'Line of business',f:r=>r.line_of_business},{h:'Currency',f:r=>r.currency_code},
-  {h:'Written',n:1,f:r=>num(r.written_amount)},{h:'Earned',n:1,f:r=>num(r.earned_amount)},{h:'Premiums',n:1,f:r=>r.premium_count}],D.mart_premium_month);
+function premiumChart(rows){
+  const el=$('premium'),W=Math.max(300,el.clientWidth),H=W<480?230:280,L=40,R=6,T=14,B=24,pw=W-L-R,ph=H-T-B;
+  const max=nice(Math.max(...rows.map(r=>Math.max(N(r.written),N(r.earned),N(r.paid)))));
+  const slot=pw/rows.length,bw=Math.min(34,slot*.62),x=i=>L+slot*i+slot/2,y=v=>T+ph-(v/max)*ph;
+  const ticks=[0,.25,.5,.75,1].map(f=>`<line class="gridline" x1="${L}" x2="${W-R}" y1="${y(max*f)}" y2="${y(max*f)}"/><text x="${L-6}" y="${y(max*f)+4}" text-anchor="end">${short(max*f)}</text>`).join('');
+  const bars=rows.map((r,i)=>{const v=N(r.written),h=T+ph-y(v),rr=Math.min(3,h);
+    return v<=0?'':`<path fill="var(--s1-soft)" d="M${x(i)-bw/2} ${T+ph}V${y(v)+rr}q0-${rr} ${rr}-${rr}h${bw-2*rr}q${rr} 0 ${rr} ${rr}V${T+ph}z"/>`}).join('');
+  const line=(k,col)=>`<path fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" d="${rows.map((r,i)=>`${i?'L':'M'}${x(i)} ${y(N(r[k]))}`).join('')}"/>`+
+    rows.map((r,i)=>`<circle cx="${x(i)}" cy="${y(N(r[k]))}" r="${i===rows.length-1?3.6:2.2}" fill="${col}"/>`).join('');
+  const labs=rows.map((r,i)=>`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${W<480?mon(r.month_end)[0]:mon(r.month_end)}</text>`+
+    `<rect fill="transparent" data-tip="${mon(r.month_end)} 2024 · ${cur}\nWritten  ${int(r.written).padStart(11)}\nEarned   ${int(r.earned).padStart(11)}\nPaid     ${int(r.paid).padStart(11)}" x="${L+slot*i}" y="${T}" width="${slot}" height="${ph+B}"/>`).join('');
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Written premium, earned premium and claims paid by month, ${cur}">${ticks}${bars}${line('earned','var(--s1)')}${line('paid','var(--s2)')}${labs}</svg>`;
+}
+function trendChart(rows){
+  const el=$('trend'),W=Math.max(260,el.clientWidth),H=190,L=36,R=40,T=12,B=22,pw=W-L-R,ph=H-T-B;
+  const u=rows.map(r=>N(r.used)/N(r.approved)),max=Math.max(.8,Math.ceil(Math.max(...u)*10)/10),min=Math.max(0,Math.floor(Math.min(...u)*10)/10-.1);
+  const x=i=>L+(rows.length>1?pw*i/(rows.length-1):pw/2),y=v=>T+ph-((v-min)/(max-min))*ph;
+  const ticks=[min,(min+max)/2,max].map(v=>`<line class="gridline" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${pct(v)}</text>`).join('');
+  const d=u.map((v,i)=>`${i?'L':'M'}${x(i)} ${y(v)}`).join('');
+  const area=`${d}L${x(u.length-1)} ${T+ph}L${x(0)} ${T+ph}z`;
+  const labs=rows.map((r,i)=>(i%2===0||rows.length<7)?`<text x="${x(i)}" y="${H-5}" text-anchor="middle">${mon(r.month_end)}</text>`:'').join('')+
+    rows.map((r,i)=>`<rect fill="transparent" data-tip="${mon(r.month_end)} 2024 · ${cur}\n${int(r.limits)} limits, ${r.over_limit} over\nUsed ${pct(u[i],1)} of ${short(r.approved)}" x="${x(i)-pw/rows.length/2}" y="${T}" width="${pw/rows.length}" height="${ph+B}"/>`).join('');
+  const last=u.length-1;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Share of approved credit limits in use by month, ${cur}">${ticks}<path d="${area}" fill="var(--s1)" opacity=".1"/><path d="${d}" fill="none" stroke="var(--s1)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${x(last)}" cy="${y(u[last])}" r="3.8" fill="var(--s1)"/><text x="${x(last)+7}" y="${y(u[last])+4}" style="fill:var(--ink);font-weight:600">${pct(u[last])}</text>${labs}</svg>`;
+}
 
-const status=(cls,icon,label)=>`<span class="st ${cls}">${icon} ${label}</span>`;
-(function(){
-  const rows=D.mart_credit_watchlist,W=900,L=150,R=150,rh=38,T=22,pw=W-L-R;
-  const max=Math.max(1.25,...rows.map(r=>Number(r.utilization_pct)*1.05)),x=v=>L+(v/max)*pw,H=T+rows.length*rh+6;
-  const body=rows.map((r,i)=>{const u=Number(r.utilization_pct),yy=T+i*rh+8,w=x(u)-L,rr=Math.min(4,w);
-    return `<text x="${L-10}" y="${yy+15}" text-anchor="end" style="fill:var(--text);font-size:12px">${esc(r.buyer_id)} · ${esc(r.risk_grade)}</text>`+
-      `<path fill="var(--s1)" d="M${L} ${yy}h${w-rr}q${rr} 0 ${rr} ${rr}v${20-2*rr}q0 ${rr}-${rr} ${rr}H${L}z"/>`+
-      `<text x="${x(u)+8}" y="${yy+15}" style="fill:var(--text);font-size:12px">${pct(u)}</text>`+
-      `<rect class="hit" data-tip="${esc(r.buyer_id)} for ${esc(r.policyholder_id)} · ${esc(r.month_end)}\nUsed   ${money(r.utilized_amount,r.currency_code)}\nLimit  ${money(r.approved_limit,r.currency_code)}\n${r.over_limit_flag?'Over limit':'Within limit'}" x="0" y="${yy-8}" width="${W}" height="${rh}"/>`}).join('');
-  $('watch').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Credit limit utilisation by buyer">${body}<line class="ref" x1="${x(1)}" x2="${x(1)}" y1="${T-4}" y2="${H}"/><text x="${x(1)}" y="${T-9}" text-anchor="middle">Limit 100%</text></svg>`;
-  $('watch-table').innerHTML=table([
-    {h:'Buyer',f:r=>r.buyer_id},{h:'Policyholder',f:r=>r.policyholder_id},{h:'Month end',f:r=>r.month_end},{h:'Grade',f:r=>r.risk_grade},
-    {h:'Limit',n:1,f:r=>money(r.approved_limit,r.currency_code)},{h:'Used',n:1,f:r=>money(r.utilized_amount,r.currency_code)},{h:'Utilisation',n:1,f:r=>pct(r.utilization_pct)},
-    {h:'Status',html:1,f:r=>r.over_limit_flag?status('crit','▲','Over limit'):status('good','✓','Within limit')}],rows);
-})();
+function render(){
+  const C=D.by_currency[cur],k=C.kpi,incurred=N(k.paid)+N(k.open_reserve),lr=incurred/N(k.earned);
+  const tile=(label,v,unit,d)=>`<div class="tile"><div class="k">${label}</div><div class="v">${v}${unit?`<small>${unit}</small>`:''}</div><div class="d">${d}</div></div>`;
+  $('tiles').innerHTML=[
+    tile('Written premium',short(k.written),cur,`${int(k.policies)} policies in force`),
+    tile('Earned premium',short(k.earned),cur,`${pct(N(k.earned)/N(k.written))} of written`),
+    tile('Unearned premium',short(k.unearned),cur,'still to earn in 2025'),
+    tile('Claims paid',short(k.paid),cur,`${int(k.claims)} claims reported`),
+    tile('Open reserve',short(k.open_reserve),cur,`${int(k.open_claims)} claims still open`),
+    tile('Loss ratio',pct(lr,1),'','incurred over earned'),
+  ].join('');
 
-$('claims').innerHTML=table([
-  {h:'Claim',f:r=>r.claim_id},{h:'Policy',f:r=>r.policy_id},{h:'Product',f:r=>r.product_code},{h:'Status',f:r=>r.status},
-  {h:'Latest reserve',n:1,f:r=>money(r.latest_reserve,r.currency_code)},{h:'Paid',n:1,f:r=>money(r.total_paid,r.currency_code)},
-  {h:'Days to first payment',n:1,f:r=>r.days_to_first_payment??'not paid yet'}],D.mart_claim_status);
+  premiumChart(C.monthly);
+  $('premium-table').innerHTML=table([{h:'Month',f:r=>mon(r.month_end)+' 2024'},{h:'Written',n:1,f:r=>int(r.written)},{h:'Earned',n:1,f:r=>int(r.earned)},{h:'Claims paid',n:1,f:r=>int(r.paid)}],C.monthly);
 
-$('health').innerHTML=table([
-  {h:'Batch',f:r=>r.batch_id},{h:'Steps OK',n:1,f:r=>r.steps_succeeded},{h:'Steps failed',n:1,f:r=>r.steps_failed},{h:'DQ rules',n:1,f:r=>r.dq_rules},
-  {h:'Block failures',n:1,f:r=>r.dq_block_failures},{h:'Warnings',n:1,f:r=>r.dq_warn_failures},{h:'Open rejects',n:1,f:r=>r.open_rejects},
-  {h:'Open late',n:1,f:r=>r.open_late},{h:'Drift warned',n:1,f:r=>r.drift_warned},{h:'Drift blocked',n:1,f:r=>r.drift_blocked},
-  {h:'Status',html:1,f:r=>(r.steps_failed||r.dq_block_failures)?status('crit','▲','Failed'):(r.open_rejects||r.open_late||r.drift_blocked||r.dq_warn_failures)?status('warn','●','Loaded, items held back'):status('good','✓','Clean')}],D.mart_load_health);
+  const lrOf=l=>N(l.earned)?(N(l.paid)+N(l.open_reserve))/N(l.earned):0,lmax=Math.max(.8,...C.lines.map(lrOf));
+  $('lines').innerHTML=C.lines.map(l=>`<div><div class="lhead"><b>${LINE[l.line_of_business]||esc(l.line_of_business)}</b><span>${pct(lrOf(l),1)}</span></div><div class="track"><i style="width:${lrOf(l)/lmax*100}%"></i></div><p>${int(l.policies)} policies · ${short(l.earned)} earned · ${short(N(l.paid)+N(l.open_reserve))} incurred · ${int(l.claims)} claims</p></div>`).join('');
+  $('lines-table').innerHTML=table([
+    {h:'Line',f:l=>LINE[l.line_of_business]||l.line_of_business},{h:'Loss ratio',n:1,f:l=>pct(lrOf(l),1)},{h:'Policies',n:1,f:l=>int(l.policies)},{h:'Written',n:1,f:l=>int(l.written)},{h:'Earned',n:1,f:l=>int(l.earned)},
+    {h:'Paid',n:1,f:l=>int(l.paid)},{h:'Open reserve',n:1,f:l=>int(l.open_reserve)},{h:'Claims',n:1,f:l=>int(l.claims)}],C.lines);
+
+  const t=C.triangle,tmax=Math.max(1,...t.cumulative.flat().map(N));
+  const devs=t.origins.length;
+  $('triangle').innerHTML=`<table class="tri"><thead><tr><th>Reported</th>${Array.from({length:devs},(_,i)=>`<th class="n">+${i}</th>`).join('')}</tr></thead><tbody>${
+    t.origins.map((o,i)=>`<tr><td>${mon(o)} 2024</td>${Array.from({length:devs},(_,d)=>{const v=t.cumulative[i][d];
+      if(v===undefined)return '<td></td>';const f=N(v)/tmax;
+      return `<td class="c" style="background:color-mix(in srgb,var(--s1) ${Math.round(6+f*62)}%,transparent)" data-tip="Reported ${mon(o)} 2024, ${d} month${d===1?'':'s'} later\nCumulative paid ${int(v)} ${cur}">${int(N(v)/1000)}</td>`}).join('')}</tr>`).join('')
+  }<tr class="f"><td>Factor</td>${t.factors.map(f=>`<td title="from ${f.origins} reporting months">${f.factor===null?'':N(f.factor).toFixed(2)}</td>`).join('')}<td></td></tr></tbody></table>`;
+
+  const umax=Math.max(1,...t.ultimate.map(u=>N(u.ultimate)));
+  $('ultimate').innerHTML=t.ultimate.map(u=>`<div class="bar-row" data-tip="Reported ${mon(u.origin_month)} 2024 · ${cur}\nPaid to date  ${int(u.paid_to_date).padStart(11)}\nStill to pay  ${int(u.ibnr).padStart(11)}\nUltimate      ${int(u.ultimate).padStart(11)}"><span class="lab">${mon(u.origin_month)}</span><div class="stack"><i style="width:${N(u.paid_to_date)/umax*100}%;background:var(--s1)"></i><i style="width:${N(u.ibnr)/umax*100}%;background:var(--s1-soft)"></i></div><span class="val">${short(u.ultimate)}</span></div>`).join('');
+
+  const DAYS=['0 to 14','15 to 29','30 to 44','45 to 59','60 to 74','75 or more'];
+  const dm=new Map(C.claims.days_to_first_payment.map(r=>[N(r.bucket),N(r.claims)])),dmax=Math.max(1,...dm.values()),dn=[...dm.values()].reduce((a,b)=>a+b,0);
+  $('days-note').textContent=`${int(dn)} claims have had a first payment.`;
+  $('days').innerHTML=DAYS.map((lab,i)=>bar(lab,(dm.get(i)||0)/dmax,int(dm.get(i)||0))).join('');
+
+  const st=Object.fromEntries(C.claims.by_status.map(s=>[s.status,s]));
+  $('claims-sub').textContent=`${int(k.claims)} claims reported: ${int(st.open?.claims||0)} open with ${int(k.open_reserve)} ${cur} reserved, ${int(st.closed?.claims||0)} closed. Paid so far: ${int(k.paid)} ${cur}.`;
+  $('claims').innerHTML=table([{h:'Claim',c:'id',f:r=>r.claim_id},{h:'Open reserve',n:1,f:r=>int(r.latest_reserve)},{h:'Paid so far',n:1,f:r=>int(r.total_paid)},
+    {h:'Line',f:r=>({TC:'Trade credit',PR:'Property',CA:'Casualty'}[r.product_code]||r.product_code)},{h:'Reported',f:r=>r.reported},{h:'Policy',c:'id',f:r=>r.policy_id}],C.claims.largest_open);
+
+  const ctl=(c,money)=>{const l=N(c.left),r=N(c.right),diff=Math.abs(l-r),ok=c.tolerance?diff<=Math.abs(r)*N(c.tolerance):diff===0;
+    const f=v=>money?N(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+cur:int(v)+' rows';
+    return `<div><b>${esc(c.name)}</b>${chip(ok?'good':'crit',ok?(diff?'Within tolerance':'Ties'):'Break')}<span class="nums">${f(c.left)} vs ${f(c.right)}${diff?` · difference ${f(diff)}`:''}</span><p>${esc(c.note)}</p></div>`};
+  $('controls').innerHTML=D.controls.map(c=>ctl(c,false)).join('')+C.controls.map(c=>ctl(c,true)).join('');
+  const g=C.credit.by_grade;
+  $('grades').innerHTML=g.length?g.map(r=>{const u=N(r.used)/N(r.approved);return `<div class="bar-row" data-tip="Grade ${r.risk_grade} · ${cur}\n${int(r.limits)} limits, ${r.over_limit} over\nUsed ${short(r.used)} of ${short(r.approved)}"><span class="lab">${esc(r.risk_grade)} <span style="color:var(--ink-3)">· ${int(r.limits)}</span></span><div class="track"><i style="width:${Math.min(1,u)*100}%"></i></div><span class="val">${pct(u)}${N(r.over_limit)?` <span class="chip crit" style="margin-left:4px">${r.over_limit} over</span>`:''}</span></div>`}).join(''):'<p class="note">No trade credit limits in this currency.</p>';
+  if(C.credit.trend.length)trendChart(C.credit.trend);else $('trend').innerHTML='';
+  const over=g.reduce((a,r)=>a+N(r.over_limit),0),lim=g.reduce((a,r)=>a+N(r.limits),0);
+  $('watch-h').textContent=`${over} of ${int(lim)} buyer limits are over, largest excess first`;
+  $('watch').innerHTML=C.credit.watchlist.length?table([{h:'Buyer',c:'id',f:r=>r.buyer_id},{h:'Used',html:1,f:r=>`<span class="chip crit">${pct(r.utilization_pct)}</span>`},{h:'Excess',n:1,f:r=>int(N(r.utilized_amount)-N(r.approved_limit))},
+    {h:'Limit',n:1,f:r=>int(r.approved_limit)},{h:'Grade',f:r=>r.risk_grade},{h:'Industry',f:r=>r.industry},{h:'Country',f:r=>r.country_code}],C.credit.watchlist):'<p class="note">No buyer is over its limit.</p>';
+}
+
+const FILE={accept:['good','Loaded'],warn:['warn','Loaded, extra column'],block:['crit','Blocked, bad amount']};
+$('runs').innerHTML=table([
+  {h:'Load',c:'id',f:r=>r.batch_id},{h:'Premium file',html:1,f:r=>chip(...FILE[r.premium_file])},
+  {h:'Quality rules',html:1,f:r=>r.dq_block_failures?chip('crit',`${r.dq_block_failures} blocking`):`${r.dq_rules-r.dq_warn_failures}/${r.dq_rules} ${r.dq_warn_failures?`<span class="chip warn">${r.dq_warn_failures} warn</span>`:''}`},
+  {h:'Steps',n:1,html:1,f:r=>r.steps_failed?chip('crit',`${r.steps_failed} failed`):`${r.steps_succeeded}/${r.steps_succeeded}`},
+  {h:'Premium rows',n:1,f:r=>int(r.fact_premium_rows)},{h:'Claim events',n:1,f:r=>int(r.cdc_applied)},{h:'Duplicates',n:1,f:r=>r.cdc_duplicates},{h:'Out of order',n:1,f:r=>r.cdc_stale},
+  {h:'Policyholder changes',n:1,f:r=>r.holder_versions}],D.runs);
+const RULE={claim_policy_fk:'Claim for a policy that is not on file',claim_type_allowed:'Claim with an unknown transaction type',decision_party_fk:'Credit decision for a buyer that is not on file',
+  exposure_within_limit:'Exposure over its limit without the over-limit flag',earning_bad_type:'Ledger entry with an unknown type',earning_currency_mismatch:'Endorsement in another currency than its policy',
+  earning_duplicate_new:'Second "new" entry for one policy',earning_no_policy:'Ledger entry for a policy with no "new" entry',earning_outside_term:'Ledger entry dated outside the policy term',
+  earning_after_cancel:'Ledger entry dated after the cancellation',premium_amount_non_negative:'Premium posting with a negative amount',policy_not_effective_yet:'Premium dated before its policy starts (parked, not rejected)'};
+$('held').innerHTML=table([{h:'Why',c:'wrap',f:r=>RULE[r.rule_id]||r.rule_id},{h:'Records',n:1,f:r=>r.records},{h:'Feed',c:'id',f:r=>r.source}],D.held_back.filter(r=>N(r.records)>0));
+const WARN={exposure_over_limit_flagged:n=>`${int(n)} buyer-months over their limit with the flag set`,loss_ratio_sanity:n=>`${int(n)} policies with a loss ratio above 150%`};
+$('dq').textContent=D.dq_warnings.length?`The warnings are expected and are reported, not hidden: ${D.dq_warnings.map(w=>(WARN[w.rule_id]||(n=>`${w.rule_id} (${n})`))(w.failed_rows)).join(', and ')}.`:'';
+$('tables').innerHTML=table([{h:'Table',f:r=>r.label},{h:'Rows',n:1,f:r=>int(r.rows)}],D.tables);
+$('foot').innerHTML=`Built from <code>dim_*</code>, <code>fact_*</code> and <code>mart_*</code> tables in DuckDB after ${D.runs.length} runs of <code>warehouse.daily</code>. The book comes from <code>scripts/northwind_book.py</code> with seed ${D.seed}, so anyone can rebuild this page byte for byte. Money is summed as decimals, never as floats. <a href="https://github.com/neo-bumblebee-ai/flowsmith">FlowSmith on GitHub</a>`;
+render();
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,150)});
 </script>
+</body>
 </html>

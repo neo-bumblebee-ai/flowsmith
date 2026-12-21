@@ -23,6 +23,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import site_shared as shared  # noqa: E402
+
 from flowsmith.catalog import SCENARIOS  # noqa: E402
 from flowsmith.roles import _LAYERS  # noqa: E402
 
@@ -204,68 +208,132 @@ def impact(graph: dict, target: str) -> list[str]:
     return sorted(touched)
 
 
-def _html(graph: dict) -> str:
+def _diagram(graph: dict) -> str:
+    """The four-column wiring diagram as one SVG. It is wide, so the page lets it scroll sideways."""
     cols = {"spec": 0, "module": 1, "test": 2, "run": 3}
-    names = {"spec": "Spec", "module": "Module", "test": "Hidden test", "run": "Live result"}
+    names = {
+        "spec": "Spec",
+        "module": "Module it builds",
+        "test": "Test file that grades it",
+        "run": "Latest live result",
+    }
     ypos: dict[str, int] = {}
     counters = {k: 0 for k in cols}
     for kind in cols:
         for n in graph["nodes"]:
             if n["kind"] == kind:
-                ypos[n["id"]] = 70 + counters[kind] * 30
+                ypos[n["id"]] = 58 + counters[kind] * 30
                 counters[kind] += 1
-    height = 90 + max(counters.values()) * 30
-    xs = {0: 20, 1: 250, 2: 560, 3: 850}
+    height = 70 + max(counters.values()) * 30
+    xs = {0: 4, 1: 250, 2: 520, 3: 820}
+    width = {0: 190, 1: 200, 2: 230, 3: 176}
     kind_of = {n["id"]: n["kind"] for n in graph["nodes"]}
-    node_by = {n["id"]: n for n in graph["nodes"]}
-    parts = [
-        f'<svg viewBox="0 0 1060 {height}" role="img" aria-label="FlowSmith project graph" xmlns="http://www.w3.org/2000/svg">'
-    ]
+    parts = [f'<svg viewBox="0 0 1000 {height}" width="1000" height="{height}" role="img" aria-label="Project wiring">']
     for kind, col in cols.items():
-        parts.append(f'<text x="{xs[col]}" y="30" class="head">{names[kind]}</text>')
+        parts.append(f'<text x="{xs[col]}" y="24" class="head">{names[kind]}</text>')
     for e in graph["edges"]:
         if e["kind"] in ("depends_on", "imports"):
             continue
         a, b = e["from"], e["to"]
-        x1, y1 = xs[cols[kind_of[a]]] + 190, ypos[a]
+        x1, y1 = xs[cols[kind_of[a]]] + width[cols[kind_of[a]]], ypos[a]
         x2, y2 = xs[cols[kind_of[b]]], ypos[b]
         mid = (x1 + x2) / 2
-        parts.append(f'<path d="M{x1} {y1} C{mid} {y1} {mid} {y2} {x2} {y2}" class="edge {e["kind"]}"/>')
+        parts.append(f'<path d="M{x1} {y1} C{mid} {y1} {mid} {y2} {x2} {y2}" class="edge"/>')
     for n in graph["nodes"]:
-        x, y = xs[cols[n["kind"]]], ypos[n["id"]]
+        col = cols[n["kind"]]
+        x, y = xs[col], ypos[n["id"]]
         cls = "node " + n["kind"]
-        label = n["label"]
+        label = n["label"].replace("warehouse/", "").replace("tests/", "")
         if n["kind"] == "run":
             cls += " ok" if n["passed"] else " bad"
             label = f"{'pass' if n['passed'] else 'fail'}  ${n['cost_usd']:.2f}"
             if n.get("pass_at_k"):
-                label += f"  pass@5 {n['pass_at_k']}"
-        title = n.get("title") or n["label"]
-        parts.append(
-            f'<g class="{cls}"><title>{title}</title><rect x="{x}" y="{y - 11}" width="190" height="22" rx="4"/>'
-        )
-        parts.append(
-            f'<text x="{x + 8}" y="{y + 4}">{label.replace("warehouse/", "").replace("tests/", "")}</text></g>'
-        )
+                label += f"  {n['pass_at_k']} runs"
+        parts.append(f'<g class="{cls}"><rect x="{x}" y="{y - 11}" width="{width[col]}" height="22" rx="4"/>')
+        parts.append(f'<text x="{x + 8}" y="{y + 4}">{label}</text></g>')
     parts.append("</svg>")
-    n_spec = sum(1 for n in node_by.values() if n["kind"] == "spec")
+    return "".join(parts)
+
+
+def _html(graph: dict) -> str:
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    out: dict[tuple[str, str], list[str]] = {}
+    for e in graph["edges"]:
+        out.setdefault((e["from"], e["kind"]), []).append(e["to"])
+    short = lambda node_id: node_id.split(":", 1)[1].replace("warehouse/", "").replace("tests/", "")  # noqa: E731
+    tags = lambda ids: "".join(f"<code>{short(i)}</code>" for i in ids) or '<span class="none">none</span>'  # noqa: E731
+    cards = []
+    for spec in sorted((n for n in graph["nodes"] if n["kind"] == "spec"), key=lambda n: n["order"]):
+        run = nodes.get(f"run:{spec['label']}")
+        result = '<span class="chip flat">No live run yet</span>'
+        if run:
+            verdict = "Passed" if run["passed"] else "Failed"
+            if run["passed"] and run["dev_attempts"] > 1:
+                verdict = f"Passed on attempt {run['dev_attempts']}"
+            mode = "tests hidden" if not run.get("tests_visible", True) else "tests visible to the coder"
+            kind = "good" if run["passed"] else "crit"
+            result = (
+                f'<span class="chip {kind}">{"✓" if run["passed"] else "✕"} {verdict}</span>'
+                f'<span class="meta">${run["cost_usd"]:.2f} · {run["grade"]} · {mode}</span>'
+            )
+        cards.append(
+            f'<article class="card g"><p class="num">{spec["order"]:02d}</p><h3><code>{spec["label"]}</code></h3>'
+            f'<p class="note">{spec["title"]}.</p><dl>'
+            f"<div><dt>Builds</dt><dd>{tags(out.get((spec['id'], 'builds'), []))}</dd></div>"
+            f"<div><dt>Graded by</dt><dd>{tags(out.get((spec['id'], 'graded_by'), []))}</dd></div>"
+            f"<div><dt>Needs</dt><dd>{tags(out.get((spec['id'], 'depends_on'), []))}</dd></div>"
+            f'<div><dt>Latest run</dt><dd class="res">{result}</dd></div></dl></article>'
+        )
+    count = lambda kind: sum(1 for n in graph["nodes"] if n["kind"] == kind)  # noqa: E731
+    needs = sum(1 for e in graph["edges"] if e["kind"] == "depends_on")
+    hidden = sum(1 for n in graph["nodes"] if n["kind"] == "run" and not n.get("tests_visible", True))
+    tiles = "".join(
+        f'<div class="tile"><div class="k">{label}</div><div class="v">{value}</div><div class="d">{detail}</div></div>'
+        for label, value, detail in (
+            ("Specs", count("spec"), "built in order, on one warehouse"),
+            ("Modules", count("module"), "of reference code"),
+            ("Test files", count("test"), "the coder never sees them"),
+            ("Links between specs", needs, "a spec that imports another's module"),
+        )
+    )
+    style = (
+        ".cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}"
+        ".g{position:relative}.g .num{position:absolute;right:16px;top:14px;margin:0;font:600 12px var(--mono);"
+        "color:var(--ink-3)}"
+        ".g h3 code{font-size:15px;font-weight:650}.g .note{font-size:13.5px;color:var(--ink-2);margin:2px 0 12px}"
+        ".g dl{margin:0}.g dl div{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:8px 0;"
+        "border-top:1px solid var(--rule-2);font-size:13px}.g dt{color:var(--ink-3);font:600 11px/1.9 var(--mono);"
+        "letter-spacing:.05em;text-transform:uppercase}"
+        ".g dd{margin:0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}"
+        ".g dd code{background:var(--rule-2);border-radius:4px;padding:2px 6px;font-size:12px}"
+        ".none{color:var(--ink-3)}.meta{color:var(--ink-2);font-size:12.5px;flex-basis:100%}"
+        ".wire{min-width:1000px}"
+        ".head{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;fill:var(--ink-3)}"
+        ".edge{fill:none;stroke:var(--rule);stroke-width:1}.node rect{fill:var(--surface);stroke:var(--rule)}"
+        ".node text{font:12px var(--mono);fill:var(--ink)}.spec rect{fill:var(--s1-soft);stroke:var(--s1-soft)}"
+        ".run.ok rect{fill:var(--good-bg);stroke:var(--good)}.run.bad rect{fill:var(--crit-bg);stroke:var(--crit)}"
+    )
     return (
-        "<!doctype html><html lang=en><meta charset=utf-8>"
-        "<meta name=viewport content='width=device-width,initial-scale=1'>"
-        "<title>FlowSmith project graph</title><style>"
-        ":root{color-scheme:light dark;--bg:#fff;--fg:#1c2530;--mut:#5b6672;--line:#b9c2cc;"
-        "--spec:#e6eefb;--mod:#eef6ee;--tst:#fdf3e2;--ok:#d9f0e1;--bad:#fbdcdc}"
-        "@media(prefers-color-scheme:dark){:root{--bg:#10151b;--fg:#e6ebf0;--mut:#93a0ad;--line:#3a4552;"
-        "--spec:#1c2a42;--mod:#1b2c20;--tst:#3a2d17;--ok:#173523;--bad:#4a1f1f}}"
-        "body{margin:0;padding:24px;background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif}"
-        "h1{font-size:20px;margin:0 0 4px}p{color:var(--mut);margin:0 0 16px;max-width:70ch}svg{width:100%;height:auto}"
-        ".head{font:600 13px system-ui;fill:var(--mut)}.edge{fill:none;stroke:var(--line);stroke-width:1}"
-        ".node rect{stroke:var(--line)}.node text{font:12px ui-monospace,monospace;fill:var(--fg)}"
-        ".spec rect{fill:var(--spec)}.module rect{fill:var(--mod)}.test rect{fill:var(--tst)}"
-        ".run.ok rect{fill:var(--ok);stroke:#3b8f5a}.run.bad rect{fill:var(--bad);stroke:#c24a4a}</style>"
-        f"<h1>FlowSmith project graph</h1><p>{n_spec} specs, the modules each builds, the hidden tests that grade it, "
-        "and its latest live result. Generated by <code>scripts/build_graph.py</code> from the catalog, "
-        "the reference code and the committed results. No model is called.</p>" + "".join(parts) + "</html>\n"
+        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        f"<title>FlowSmith project graph</title>\n<style>\n{shared.css()}\n{style}\n</style>\n</head>\n<body>\n"
+        f"{shared.masthead('graph')}\n<main>\n"
+        '<p class="eyebrow">Project graph</p>\n<h1>What each spec builds, and what grades it</h1>\n'
+        '<p class="lede">The specs build on each other. This map is generated from the spec catalog, the imports in '
+        "the reference code and the committed results, so it cannot drift from the code.</p>\n"
+        f'<p class="sub">A check fails the build if a spec has no tests, a module belongs to no spec, or a spec '
+        f"depends on a later one. {hidden} of the latest runs were graded with the tests hidden. The older ones are "
+        "labelled.</p>\n"
+        f'<div class="tiles">{tiles}</div>\n'
+        '<section class="sec"><p class="eyebrow">Spec by spec</p><h2>Fifteen steps to one warehouse</h2>'
+        '<p class="sub">Each card lists the modules a spec builds, the test files that grade it, the earlier specs it '
+        "needs, and its latest graded run on Opus 5.5.</p>"
+        f'<div class="cards">{"".join(cards)}</div></section>\n'
+        '<section class="sec"><p class="eyebrow">Wiring</p><h2>The same map as one diagram</h2>'
+        '<p class="sub">Scroll sideways on a small screen.</p>'
+        f'<div class="card"><div class="scroll"><div class="wire">{_diagram(graph)}</div></div></div></section>\n'
+        f'<p class="foot">Generated by <code>scripts/build_graph.py</code>. No model is called. '
+        f'<a href="{shared.REPO}">FlowSmith on GitHub</a></p>\n</main>\n</body>\n</html>\n'
     )
 
 

@@ -1,4 +1,4 @@
-.PHONY: install lint test eval graph daily-load report mutation hard-tier fuzz-expected offline demo
+.PHONY: install lint test eval graph daily-load report site mutation hard-tier fuzz-expected offline demo
 
 install:
 	uv sync
@@ -21,6 +21,9 @@ daily-load:
 
 report:
 	uv run python scripts/build_report.py
+
+site:
+	uv run python scripts/build_site.py
 
 mutation:
 	uv run python scripts/mutation_check.py

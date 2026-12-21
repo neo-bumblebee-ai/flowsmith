@@ -1,128 +1,2427 @@
 {
-  "mart_claim_status": [
-    {
-      "claim_id": "CLM001",
-      "currency_code": "USD",
-      "days_to_first_payment": 61,
-      "latest_reserve": "2500.00",
-      "policy_id": "POL001",
+ "as_of": "2024-12-31",
+ "by_currency": {
+  "EUR": {
+   "claims": {
+    "by_status": [
+     {
+      "claims": 104,
+      "paid": "5061330.00",
+      "reserve": "0.00",
+      "status": "closed"
+     },
+     {
+      "claims": 104,
+      "paid": "4181530.00",
+      "reserve": "5677200.00",
+      "status": "open"
+     }
+    ],
+    "days_to_first_payment": [
+     {
+      "bucket": 0,
+      "claims": 20
+     },
+     {
+      "bucket": 1,
+      "claims": 33
+     },
+     {
+      "bucket": 2,
+      "claims": 37
+     },
+     {
+      "bucket": 3,
+      "claims": 26
+     },
+     {
+      "bucket": 4,
+      "claims": 29
+     },
+     {
+      "bucket": 5,
+      "claims": 2
+     }
+    ],
+    "largest_open": [
+     {
+      "claim_id": "CLM00328",
+      "latest_reserve": "750400.00",
+      "policy_id": "POL00796",
+      "product_code": "CA",
+      "reported": "2024-09-25",
+      "total_paid": "619560.00"
+     },
+     {
+      "claim_id": "CLM00370",
+      "latest_reserve": "625300.00",
+      "policy_id": "POL00873",
       "product_code": "TC",
-      "status": "closed",
-      "total_paid": "1500.00"
-    },
-    {
-      "claim_id": "CLM002",
-      "currency_code": "EUR",
-      "days_to_first_payment": null,
-      "latest_reserve": "1000.00",
-      "policy_id": "POL002",
+      "reported": "2024-10-28",
+      "total_paid": "339410.00"
+     },
+     {
+      "claim_id": "CLM00071",
+      "latest_reserve": "458600.00",
+      "policy_id": "POL00200",
       "product_code": "TC",
-      "status": "open",
+      "reported": "2024-12-08",
       "total_paid": "0.00"
-    }
-  ],
-  "mart_credit_watchlist": [
+     },
+     {
+      "claim_id": "CLM00289",
+      "latest_reserve": "400100.00",
+      "policy_id": "POL00715",
+      "product_code": "CA",
+      "reported": "2024-11-04",
+      "total_paid": "0.00"
+     },
+     {
+      "claim_id": "CLM00151",
+      "latest_reserve": "237000.00",
+      "policy_id": "POL00384",
+      "product_code": "TC",
+      "reported": "2024-11-28",
+      "total_paid": "0.00"
+     },
+     {
+      "claim_id": "CLM00373",
+      "latest_reserve": "232600.00",
+      "policy_id": "POL00881",
+      "product_code": "TC",
+      "reported": "2024-11-23",
+      "total_paid": "0.00"
+     },
+     {
+      "claim_id": "CLM00186",
+      "latest_reserve": "191900.00",
+      "policy_id": "POL00450",
+      "product_code": "CA",
+      "reported": "2024-12-12",
+      "total_paid": "0.00"
+     },
+     {
+      "claim_id": "CLM00266",
+      "latest_reserve": "137800.00",
+      "policy_id": "POL00657",
+      "product_code": "TC",
+      "reported": "2024-12-25",
+      "total_paid": "0.00"
+     }
+    ]
+   },
+   "controls": [
     {
-      "approved_limit": "80000.00",
-      "buyer_id": "BY002",
-      "currency_code": "EUR",
-      "month_end": "2024-09-30",
-      "over_limit_flag": true,
-      "policyholder_id": "PH002",
-      "risk_grade": "BB",
-      "utilization_pct": 1.125,
-      "utilized_amount": "90000.00"
+     "left": "9242860.00",
+     "name": "Claims paid: transactions = claim status mart",
+     "note": "The sum of paid transactions against the per-claim totals the dashboard reads.",
+     "right": "9242860.00"
     },
     {
-      "approved_limit": "150000.00",
-      "buyer_id": "BY001",
-      "currency_code": "USD",
-      "month_end": "2024-08-31",
-      "over_limit_flag": false,
-      "policyholder_id": "PH001",
+     "left": "9242860.00",
+     "name": "Claims paid: transactions = latest diagonal of the triangle",
+     "note": "Every payment lands in exactly one cell of the development triangle.",
+     "right": "9242860.00"
+    },
+    {
+     "left": "36240490.00",
+     "name": "Written premium: billing postings = policy ledger",
+     "note": "Postings loaded to the fact table against the layers the earning engine accepted.",
+     "right": "36240490.00"
+    },
+    {
+     "left": "24346874.10",
+     "name": "Earned premium: billing feed = earning engine",
+     "note": "The feed rounds each month. The engine rounds the running total, so cents can differ.",
+     "right": "24346873.74",
+     "tolerance": "0.00001"
+    }
+   ],
+   "credit": {
+    "by_grade": [
+     {
+      "approved": "35295000.00",
+      "limits": 88,
+      "over_limit": 0,
+      "risk_grade": "A",
+      "used": "13000500.00"
+     },
+     {
+      "approved": "54060000.00",
+      "limits": 141,
+      "over_limit": 2,
       "risk_grade": "BBB",
-      "utilization_pct": 0.6,
-      "utilized_amount": "90000.00"
-    }
-  ],
-  "mart_load_health": [
-    {
-      "batch_id": "2024-12-31",
-      "dq_block_failures": 0,
-      "dq_rules": 30,
-      "dq_warn_failures": 1,
-      "drift_blocked": 1,
-      "drift_warned": 1,
-      "open_late": 1,
-      "open_rejects": 1,
-      "steps_failed": 0,
-      "steps_succeeded": 7
-    },
-    {
-      "batch_id": "2024-12-31-premiums-1",
-      "dq_block_failures": 0,
-      "dq_rules": 30,
-      "dq_warn_failures": 1,
-      "drift_blocked": 0,
-      "drift_warned": 0,
-      "open_late": 0,
-      "open_rejects": 0,
-      "steps_failed": 0,
-      "steps_succeeded": 7
-    }
-  ],
-  "mart_premium_month": [
-    {
-      "currency_code": "USD",
-      "earned_amount": "2500.00",
-      "line_of_business": "trade_credit",
+      "used": "25696500.00"
+     },
+     {
+      "approved": "43060000.00",
+      "limits": 118,
+      "over_limit": 3,
+      "risk_grade": "BB",
+      "used": "25272000.00"
+     },
+     {
+      "approved": "35745000.00",
+      "limits": 82,
+      "over_limit": 3,
+      "risk_grade": "B",
+      "used": "25025500.00"
+     },
+     {
+      "approved": "10125000.00",
+      "limits": 29,
+      "over_limit": 3,
+      "risk_grade": "CCC",
+      "used": "7896500.00"
+     }
+    ],
+    "trend": [
+     {
+      "approved": "55415000.00",
+      "limits": 129,
+      "month_end": "2024-01-31",
+      "over_limit": 0,
+      "used": "30408000.00"
+     },
+     {
+      "approved": "62615000.00",
+      "limits": 146,
       "month_end": "2024-02-29",
-      "premium_count": 1,
-      "product_code": "TC",
-      "written_amount": "10000.00"
-    },
-    {
-      "currency_code": "EUR",
-      "earned_amount": "2000.00",
-      "line_of_business": "trade_credit",
+      "over_limit": 2,
+      "used": "33985500.00"
+     },
+     {
+      "approved": "69235000.00",
+      "limits": 162,
       "month_end": "2024-03-31",
-      "premium_count": 1,
-      "product_code": "TC",
-      "written_amount": "8000.00"
-    },
-    {
-      "currency_code": "EUR",
-      "earned_amount": "1250.00",
-      "line_of_business": "property",
+      "over_limit": 1,
+      "used": "37512000.00"
+     },
+     {
+      "approved": "89210000.00",
+      "limits": 212,
       "month_end": "2024-04-30",
-      "premium_count": 1,
-      "product_code": "PR",
-      "written_amount": "5000.00"
-    },
-    {
-      "currency_code": "USD",
-      "earned_amount": "6000.00",
-      "line_of_business": "trade_credit",
+      "over_limit": 2,
+      "used": "48852000.00"
+     },
+     {
+      "approved": "93260000.00",
+      "limits": 225,
+      "month_end": "2024-05-31",
+      "over_limit": 2,
+      "used": "51161000.00"
+     },
+     {
+      "approved": "96930000.00",
+      "limits": 240,
+      "month_end": "2024-06-30",
+      "over_limit": 3,
+      "used": "52443000.00"
+     },
+     {
+      "approved": "130440000.00",
+      "limits": 333,
       "month_end": "2024-07-31",
-      "premium_count": 1,
-      "product_code": "TC",
-      "written_amount": "12000.00"
-    }
-  ],
-  "totals_by_currency": [
+      "over_limit": 5,
+      "used": "71706500.00"
+     },
+     {
+      "approved": "140905000.00",
+      "limits": 361,
+      "month_end": "2024-08-31",
+      "over_limit": 4,
+      "used": "77434500.00"
+     },
+     {
+      "approved": "141630000.00",
+      "limits": 366,
+      "month_end": "2024-09-30",
+      "over_limit": 5,
+      "used": "76831000.00"
+     },
+     {
+      "approved": "166850000.00",
+      "limits": 429,
+      "month_end": "2024-10-31",
+      "over_limit": 10,
+      "used": "89847500.00"
+     },
+     {
+      "approved": "169465000.00",
+      "limits": 438,
+      "month_end": "2024-11-30",
+      "over_limit": 8,
+      "used": "91928500.00"
+     },
+     {
+      "approved": "169745000.00",
+      "limits": 439,
+      "month_end": "2024-12-31",
+      "over_limit": 11,
+      "used": "91942000.00"
+     }
+    ],
+    "watchlist": [
+     {
+      "approved_limit": "605000.00",
+      "buyer_id": "BY0293",
+      "country_code": "FR",
+      "industry": "machinery",
+      "month_end": "2024-12-31",
+      "risk_grade": "BB",
+      "utilization_pct": 1.2248,
+      "utilized_amount": "741000.00"
+     },
+     {
+      "approved_limit": "440000.00",
+      "buyer_id": "BY0008",
+      "country_code": "DE",
+      "industry": "food",
+      "month_end": "2024-12-31",
+      "risk_grade": "CCC",
+      "utilization_pct": 1.3011,
+      "utilized_amount": "572500.00"
+     },
+     {
+      "approved_limit": "625000.00",
+      "buyer_id": "BY0417",
+      "country_code": "US",
+      "industry": "packaging",
+      "month_end": "2024-12-31",
+      "risk_grade": "BB",
+      "utilization_pct": 1.1752,
+      "utilized_amount": "734500.00"
+     },
+     {
+      "approved_limit": "70000.00",
+      "buyer_id": "BY0165",
+      "country_code": "CA",
+      "industry": "ceramics",
+      "month_end": "2024-12-31",
+      "risk_grade": "BBB",
+      "utilization_pct": 1.2286,
+      "utilized_amount": "86000.00"
+     },
+     {
+      "approved_limit": "220000.00",
+      "buyer_id": "BY0176",
+      "country_code": "NL",
+      "industry": "furniture",
+      "month_end": "2024-12-31",
+      "risk_grade": "B",
+      "utilization_pct": 1.0364,
+      "utilized_amount": "228000.00"
+     },
+     {
+      "approved_limit": "25000.00",
+      "buyer_id": "BY0241",
+      "country_code": "IE",
+      "industry": "metals",
+      "month_end": "2024-12-31",
+      "risk_grade": "B",
+      "utilization_pct": 1.2,
+      "utilized_amount": "30000.00"
+     },
+     {
+      "approved_limit": "115000.00",
+      "buyer_id": "BY0181",
+      "country_code": "GB",
+      "industry": "food",
+      "month_end": "2024-12-31",
+      "risk_grade": "CCC",
+      "utilization_pct": 1.0391,
+      "utilized_amount": "119500.00"
+     },
+     {
+      "approved_limit": "50000.00",
+      "buyer_id": "BY0019",
+      "country_code": "US",
+      "industry": "ceramics",
+      "month_end": "2024-12-31",
+      "risk_grade": "CCC",
+      "utilization_pct": 1.05,
+      "utilized_amount": "52500.00"
+     },
+     {
+      "approved_limit": "90000.00",
+      "buyer_id": "BY0144",
+      "country_code": "FR",
+      "industry": "ceramics",
+      "month_end": "2024-12-31",
+      "risk_grade": "BBB",
+      "utilization_pct": 1.0278,
+      "utilized_amount": "92500.00"
+     },
+     {
+      "approved_limit": "15000.00",
+      "buyer_id": "BY0233",
+      "country_code": "US",
+      "industry": "metals",
+      "month_end": "2024-12-31",
+      "risk_grade": "BB",
+      "utilization_pct": 1.0667,
+      "utilized_amount": "16000.00"
+     }
+    ]
+   },
+   "kpi": {
+    "claims": 208,
+    "earned": "24346873.74",
+    "open_claims": 104,
+    "open_reserve": "5677200.00",
+    "paid": "9242860.00",
+    "policies": 505,
+    "unearned": "11137656.19",
+    "written": "36311742.00"
+   },
+   "lines": [
     {
-      "currency_code": "EUR",
-      "earned_amount": "3250.00",
-      "open_reserve": "1000.00",
-      "total_paid": "0.00",
-      "written_amount": "13000.00"
+     "claims": 62,
+     "earned": "8040279.29",
+     "line_of_business": "casualty",
+     "open_reserve": "2244700.00",
+     "paid": "4346010.00",
+     "policies": 106,
+     "product_code": "CA",
+     "written": "11629665.00"
     },
     {
-      "currency_code": "USD",
-      "earned_amount": "8500.00",
-      "open_reserve": "0.00",
-      "total_paid": "1500.00",
-      "written_amount": "22000.00"
+     "claims": 48,
+     "earned": "5190438.75",
+     "line_of_business": "property",
+     "open_reserve": "581000.00",
+     "paid": "1521670.00",
+     "policies": 181,
+     "product_code": "PR",
+     "written": "7717753.00"
+    },
+    {
+     "claims": 98,
+     "earned": "11116155.70",
+     "line_of_business": "trade_credit",
+     "open_reserve": "2851500.00",
+     "paid": "3375180.00",
+     "policies": 234,
+     "product_code": "TC",
+     "written": "16964324.00"
     }
-  ]
+   ],
+   "monthly": [
+    {
+     "earned": "849192.40",
+     "month_end": "2024-01-31",
+     "paid": "0.00",
+     "written": "10937000.00"
+    },
+    {
+     "earned": "939387.12",
+     "month_end": "2024-02-29",
+     "paid": "0.00",
+     "written": "2230220.00"
+    },
+    {
+     "earned": "1172029.25",
+     "month_end": "2024-03-31",
+     "paid": "130550.00",
+     "written": "1286450.00"
+    },
+    {
+     "earned": "1552607.53",
+     "month_end": "2024-04-30",
+     "paid": "79040.00",
+     "written": "5295970.00"
+    },
+    {
+     "earned": "1716994.72",
+     "month_end": "2024-05-31",
+     "paid": "209530.00",
+     "written": "1079770.00"
+    },
+    {
+     "earned": "1731091.20",
+     "month_end": "2024-06-30",
+     "paid": "707690.00",
+     "written": "847560.00"
+    },
+    {
+     "earned": "2377951.25",
+     "month_end": "2024-07-31",
+     "paid": "656870.00",
+     "written": "7193330.00"
+    },
+    {
+     "earned": "2534696.94",
+     "month_end": "2024-08-31",
+     "paid": "551810.00",
+     "written": "1942020.00"
+    },
+    {
+     "earned": "2556460.73",
+     "month_end": "2024-09-30",
+     "paid": "1654950.00",
+     "written": "864690.00"
+    },
+    {
+     "earned": "2984047.02",
+     "month_end": "2024-10-31",
+     "paid": "1325750.00",
+     "written": "3968900.00"
+    },
+    {
+     "earned": "2905828.19",
+     "month_end": "2024-11-30",
+     "paid": "2340720.00",
+     "written": "566860.00"
+    },
+    {
+     "earned": "3026587.39",
+     "month_end": "2024-12-31",
+     "paid": "1585950.00",
+     "written": "98972.00"
+    }
+   ],
+   "triangle": {
+    "cumulative": [
+     [
+      "0.00",
+      "0.00",
+      "3650.00",
+      "3650.00",
+      "4500.00",
+      "4500.00",
+      "5140.00",
+      "5140.00",
+      "5330.00",
+      "5610.00",
+      "5610.00",
+      "5610.00"
+     ],
+     [
+      "0.00",
+      "82640.00",
+      "120730.00",
+      "181760.00",
+      "282760.00",
+      "285550.00",
+      "292590.00",
+      "293070.00",
+      "293070.00",
+      "293070.00",
+      "293070.00"
+     ],
+     [
+      "44260.00",
+      "81200.00",
+      "164050.00",
+      "181230.00",
+      "195440.00",
+      "201090.00",
+      "227440.00",
+      "231520.00",
+      "231520.00",
+      "231520.00"
+     ],
+     [
+      "4010.00",
+      "9150.00",
+      "322300.00",
+      "355360.00",
+      "438590.00",
+      "457010.00",
+      "474550.00",
+      "489550.00",
+      "489550.00"
+     ],
+     [
+      "59660.00",
+      "283300.00",
+      "342880.00",
+      "408320.00",
+      "468840.00",
+      "474780.00",
+      "478330.00",
+      "478330.00"
+     ],
+     [
+      "52720.00",
+      "314590.00",
+      "418330.00",
+      "590820.00",
+      "685140.00",
+      "783370.00",
+      "801750.00"
+     ],
+     [
+      "284720.00",
+      "414490.00",
+      "1296690.00",
+      "1566350.00",
+      "1740190.00",
+      "1932030.00"
+     ],
+     [
+      "156940.00",
+      "651240.00",
+      "987970.00",
+      "1179580.00",
+      "1415750.00"
+     ],
+     [
+      "0.00",
+      "594930.00",
+      "1519800.00",
+      "1949100.00"
+     ],
+     [
+      "2270.00",
+      "787770.00",
+      "927540.00"
+     ],
+     [
+      "148120.00",
+      "634600.00"
+     ],
+     [
+      "84010.00"
+     ]
+    ],
+    "factors": [
+     {
+      "dev_month": 0,
+      "factor": "5.1201",
+      "origins": 11
+     },
+     {
+      "dev_month": 1,
+      "factor": "1.8960",
+      "origins": 10
+     },
+     {
+      "dev_month": 2,
+      "factor": "1.2395",
+      "origins": 9
+     },
+     {
+      "dev_month": 3,
+      "factor": "1.1711",
+      "origins": 8
+     },
+     {
+      "dev_month": 4,
+      "factor": "1.0846",
+      "origins": 7
+     },
+     {
+      "dev_month": 5,
+      "factor": "1.0333",
+      "origins": 6
+     },
+     {
+      "dev_month": 6,
+      "factor": "1.0132",
+      "origins": 5
+     },
+     {
+      "dev_month": 7,
+      "factor": "1.0002",
+      "origins": 4
+     },
+     {
+      "dev_month": 8,
+      "factor": "1.0005",
+      "origins": 3
+     },
+     {
+      "dev_month": 9,
+      "factor": "1.0000",
+      "origins": 2
+     },
+     {
+      "dev_month": 10,
+      "factor": "1.0000",
+      "origins": 1
+     }
+    ],
+    "origins": [
+     "2024-01-01",
+     "2024-02-01",
+     "2024-03-01",
+     "2024-04-01",
+     "2024-05-01",
+     "2024-06-01",
+     "2024-07-01",
+     "2024-08-01",
+     "2024-09-01",
+     "2024-10-01",
+     "2024-11-01",
+     "2024-12-01"
+    ],
+    "ultimate": [
+     {
+      "cdf": "1.0000",
+      "ibnr": "0.00",
+      "latest_dev": 11,
+      "origin_month": "2024-01-01",
+      "paid_to_date": "5610.00",
+      "ultimate": "5610.00"
+     },
+     {
+      "cdf": "1.0000",
+      "ibnr": "0.00",
+      "latest_dev": 10,
+      "origin_month": "2024-02-01",
+      "paid_to_date": "293070.00",
+      "ultimate": "293070.00"
+     },
+     {
+      "cdf": "1.0000",
+      "ibnr": "0.00",
+      "latest_dev": 9,
+      "origin_month": "2024-03-01",
+      "paid_to_date": "231520.00",
+      "ultimate": "231520.00"
+     },
+     {
+      "cdf": "1.0005",
+      "ibnr": "244.78",
+      "latest_dev": 8,
+      "origin_month": "2024-04-01",
+      "paid_to_date": "489550.00",
+      "ultimate": "489794.78"
+     },
+     {
+      "cdf": "1.0007",
+      "ibnr": "334.83",
+      "latest_dev": 7,
+      "origin_month": "2024-05-01",
+      "paid_to_date": "478330.00",
+      "ultimate": "478664.83"
+     },
+     {
+      "cdf": "1.0139",
+      "ibnr": "11144.33",
+      "latest_dev": 6,
+      "origin_month": "2024-06-01",
+      "paid_to_date": "801750.00",
+      "ultimate": "812894.33"
+     },
+     {
+      "cdf": "1.0477",
+      "ibnr": "92157.83",
+      "latest_dev": 5,
+      "origin_month": "2024-07-01",
+      "paid_to_date": "1932030.00",
+      "ultimate": "2024187.83"
+     },
+     {
+      "cdf": "1.1363",
+      "ibnr": "192966.73",
+      "latest_dev": 4,
+      "origin_month": "2024-08-01",
+      "paid_to_date": "1415750.00",
+      "ultimate": "1608716.73"
+     },
+     {
+      "cdf": "1.3307",
+      "ibnr": "644567.37",
+      "latest_dev": 3,
+      "origin_month": "2024-09-01",
+      "paid_to_date": "1949100.00",
+      "ultimate": "2593667.37"
+     },
+     {
+      "cdf": "1.6494",
+      "ibnr": "602344.48",
+      "latest_dev": 2,
+      "origin_month": "2024-10-01",
+      "paid_to_date": "927540.00",
+      "ultimate": "1529884.48"
+     },
+     {
+      "cdf": "3.1273",
+      "ibnr": "1349984.58",
+      "latest_dev": 1,
+      "origin_month": "2024-11-01",
+      "paid_to_date": "634600.00",
+      "ultimate": "1984584.58"
+     },
+     {
+      "cdf": "16.0123",
+      "ibnr": "1261183.32",
+      "latest_dev": 0,
+      "origin_month": "2024-12-01",
+      "paid_to_date": "84010.00",
+      "ultimate": "1345193.32"
+     }
+    ]
+   }
+  },
+  "GBP": {
+   "claims": {
+    "by_status": [
+     {
+      "claims": 23,
+      "paid": "1062710.00",
+      "reserve": "0.00",
+      "status": "closed"
+     },
+     {
+      "claims": 20,
+      "paid": "754310.00",
+      "reserve": "1444400.00",
+      "status": "open"
+     }
+    ],
+    "days_to_first_payment": [
+     {
+      "bucket": 0,
+      "claims": 4
+     },
+     {
+      "bucket": 1,
+      "claims": 9
+     },
+     {
+      "bucket": 2,
+      "claims": 8
+     },
+     {
+      "bucket": 3,
+      "claims": 6
+     },
+     {
+      "bucket": 4,
+      "claims": 1
+     },
+     {
+      "bucket": 5,
+      "claims": 1
+     }
+    ],
+    "largest_open": [
+     {
+      "claim_id": "CLM00076",
+      "latest_reserve": "399300.00",
+      "policy_id": "POL00212",
+      "product_code": "PR",
+      "reported": "2024-12-26",
+      "total_paid": "0.00"
+     },
+     {
+      "claim_id": "CLM00019",
+      "latest_reserve": "236700.00",
+      "policy_id": "POL00078",
+      "product_code": "CA",
+      "reported": "2024-10-23",
+      "total_paid": "273350.00"
+     },
+     {
+      "claim_id": "CLM00083",
+      "latest_reserve": "196800.00",
+      "policy_id": "POL00221",
+      "product_code": "CA",
+      "reported": "2024-10-01",
+      "total_paid": "246770.00"
+     },
+     {
+      "claim_id": "CLM00082",
+      "latest_reserve": "183200.00",
+      "policy_id": "POL00221",
+      "product_code": "CA",
+      "reported": "2024-12-19",
+      "total_paid": "0.00"
+     },
+     {
+      "claim_id": "CLM00377",
+      "latest_reserve": "56400.00",
+      "policy_id": "POL00886",
+      "product_code": "PR",
+      "reported": "2024-11-28",
+      "total_paid": "39090.00"
+     },
+     {
+      "claim_id": "CLM00357",
+      "latest_reserve": "52700.00",
+      "policy_id": "POL00854",
+      "product_code": "TC",
+      "reported": "2024-11-17",
+      "total_paid": "0.00"
+     },
+     {
+      "claim_id": "CLM00287",
+      "latest_reserve": "50300.00",
+      "policy_id": "POL00712",
+      "product_code": "TC",
+      "reported": "2024-11-25",
+      "total_paid": "42660.00"
+     },
+     {
+      "claim_id": "CLM00163",
+      "latest_reserve": "47900.00",
+      "policy_id": "POL00406",
+      "product_code": "TC",
+      "reported": "2024-12-05",
+      "total_paid": "0.00"
+     }
+    ]
+   },
+   "controls": [
+    {
+     "left": "1817020.00",
+     "name": "Claims paid: transactions = claim status mart",
+     "note": "The sum of paid transactions against the per-claim totals the dashboard reads.",
+     "right": "1817020.00"
+    },
+    {
+     "left": "1817020.00",
+     "name": "Claims paid: transactions = latest diagonal of the triangle",
+     "note": "Every payment lands in exactly one cell of the development triangle.",
+     "right": "1817020.00"
+    },
+    {
+     "left": "6336070.00",
+     "name": "Written premium: billing postings = policy ledger",
+     "note": "Postings loaded to the fact table against the layers the earning engine accepted.",
+     "right": "6336070.00"
+    },
+    {
+     "left": "4156095.01",
+     "name": "Earned premium: billing feed = earning engine",
+     "note": "The feed rounds each month. The engine rounds the running total, so cents can differ.",
+     "right": "4156094.74",
+     "tolerance": "0.00001"
+    }
+   ],
+   "credit": {
+    "by_grade": [
+     {
+      "approved": "6415000.00",
+      "limits": 18,
+      "over_limit": 0,
+      "risk_grade": "A",
+      "used": "2539000.00"
+     },
+     {
+      "approved": "10320000.00",
+      "limits": 24,
+      "over_limit": 0,
+      "risk_grade": "BBB",
+      "used": "4795500.00"
+     },
+     {
+      "approved": "5700000.00",
+      "limits": 23,
+      "over_limit": 3,
+      "risk_grade": "BB",
+      "used": "3565500.00"
+     },
+     {
+      "approved": "5345000.00",
+      "limits": 13,
+      "over_limit": 1,
+      "risk_grade": "B",
+      "used": "3739500.00"
+     },
+     {
+      "approved": "7555000.00",
+      "limits": 13,
+      "over_limit": 1,
+      "risk_grade": "CCC",
+      "used": "5375500.00"
+     }
+    ],
+    "trend": [
+     {
+      "approved": "10270000.00",
+      "limits": 24,
+      "month_end": "2024-01-31",
+      "over_limit": 0,
+      "used": "5542500.00"
+     },
+     {
+      "approved": "13200000.00",
+      "limits": 28,
+      "month_end": "2024-02-29",
+      "over_limit": 0,
+      "used": "7003500.00"
+     },
+     {
+      "approved": "14165000.00",
+      "limits": 34,
+      "month_end": "2024-03-31",
+      "over_limit": 0,
+      "used": "7815500.00"
+     },
+     {
+      "approved": "18460000.00",
+      "limits": 42,
+      "month_end": "2024-04-30",
+      "over_limit": 0,
+      "used": "9934000.00"
+     },
+     {
+      "approved": "19525000.00",
+      "limits": 45,
+      "month_end": "2024-05-31",
+      "over_limit": 0,
+      "used": "10750500.00"
+     },
+     {
+      "approved": "19710000.00",
+      "limits": 47,
+      "month_end": "2024-06-30",
+      "over_limit": 0,
+      "used": "11052000.00"
+     },
+     {
+      "approved": "26900000.00",
+      "limits": 62,
+      "month_end": "2024-07-31",
+      "over_limit": 0,
+      "used": "15046500.00"
+     },
+     {
+      "approved": "27650000.00",
+      "limits": 65,
+      "month_end": "2024-08-31",
+      "over_limit": 1,
+      "used": "15111000.00"
+     },
+     {
+      "approved": "27895000.00",
+      "limits": 66,
+      "month_end": "2024-09-30",
+      "over_limit": 2,
+      "used": "15231000.00"
+     },
+     {
+      "approved": "32535000.00",
+      "limits": 84,
+      "month_end": "2024-10-31",
+      "over_limit": 3,
+      "used": "18259500.00"
+     },
+     {
+      "approved": "35195000.00",
+      "limits": 89,
+      "month_end": "2024-11-30",
+      "over_limit": 2,
+      "used": "19970000.00"
+     },
+     {
+      "approved": "35240000.00",
+      "limits": 89,
+      "month_end": "2024-12-31",
+      "over_limit": 5,
+      "used": "19968500.00"
+     }
+    ],
+    "watchlist": [
+     {
+      "approved_limit": "145000.00",
+      "buyer_id": "BY0024",
+      "country_code": "FR",
+      "industry": "furniture",
+      "month_end": "2024-12-31",
+      "risk_grade": "CCC",
+      "utilization_pct": 1.1966,
+      "utilized_amount": "173500.00"
+     },
+     {
+      "approved_limit": "315000.00",
+      "buyer_id": "BY0286",
+      "country_code": "IE",
+      "industry": "food",
+      "month_end": "2024-12-31",
+      "risk_grade": "B",
+      "utilization_pct": 1.0365,
+      "utilized_amount": "326500.00"
+     },
+     {
+      "approved_limit": "20000.00",
+      "buyer_id": "BY0417",
+      "country_code": "US",
+      "industry": "packaging",
+      "month_end": "2024-12-31",
+      "risk_grade": "BB",
+      "utilization_pct": 1.175,
+      "utilized_amount": "23500.00"
+     },
+     {
+      "approved_limit": "75000.00",
+      "buyer_id": "BY0251",
+      "country_code": "US",
+      "industry": "furniture",
+      "month_end": "2024-12-31",
+      "risk_grade": "BB",
+      "utilization_pct": 1.02,
+      "utilized_amount": "76500.00"
+     },
+     {
+      "approved_limit": "100000.00",
+      "buyer_id": "BY0215",
+      "country_code": "US",
+      "industry": "food",
+      "month_end": "2024-12-31",
+      "risk_grade": "BB",
+      "utilization_pct": 1.01,
+      "utilized_amount": "101000.00"
+     }
+    ]
+   },
+   "kpi": {
+    "claims": 43,
+    "earned": "4156094.74",
+    "open_claims": 20,
+    "open_reserve": "1444400.00",
+    "paid": "1817020.00",
+    "policies": 104,
+    "unearned": "2094063.15",
+    "written": "6344094.00"
+   },
+   "lines": [
+    {
+     "claims": 9,
+     "earned": "744848.74",
+     "line_of_business": "casualty",
+     "open_reserve": "670200.00",
+     "paid": "843230.00",
+     "policies": 18,
+     "product_code": "CA",
+     "written": "1198610.00"
+    },
+    {
+     "claims": 15,
+     "earned": "1156114.68",
+     "line_of_business": "property",
+     "open_reserve": "475300.00",
+     "paid": "327280.00",
+     "policies": 40,
+     "product_code": "PR",
+     "written": "1559535.00"
+    },
+    {
+     "claims": 19,
+     "earned": "2255131.32",
+     "line_of_business": "trade_credit",
+     "open_reserve": "298900.00",
+     "paid": "646510.00",
+     "policies": 49,
+     "product_code": "TC",
+     "written": "3585949.00"
+    }
+   ],
+   "monthly": [
+    {
+     "earned": "133474.04",
+     "month_end": "2024-01-31",
+     "paid": "0.00",
+     "written": "1703100.00"
+    },
+    {
+     "earned": "144402.59",
+     "month_end": "2024-02-29",
+     "paid": "0.00",
+     "written": "233050.00"
+    },
+    {
+     "earned": "165232.10",
+     "month_end": "2024-03-31",
+     "paid": "57580.00",
+     "written": "199300.00"
+    },
+    {
+     "earned": "262213.99",
+     "month_end": "2024-04-30",
+     "paid": "28100.00",
+     "written": "1356550.00"
+    },
+    {
+     "earned": "303042.48",
+     "month_end": "2024-05-31",
+     "paid": "79530.00",
+     "written": "321540.00"
+    },
+    {
+     "earned": "309682.67",
+     "month_end": "2024-06-30",
+     "paid": "151730.00",
+     "written": "87080.00"
+    },
+    {
+     "earned": "418179.73",
+     "month_end": "2024-07-31",
+     "paid": "102580.00",
+     "written": "1195070.00"
+    },
+    {
+     "earned": "433580.26",
+     "month_end": "2024-08-31",
+     "paid": "256380.00",
+     "written": "79940.00"
+    },
+    {
+     "earned": "427175.22",
+     "month_end": "2024-09-30",
+     "paid": "206190.00",
+     "written": "313340.00"
+    },
+    {
+     "earned": "515286.22",
+     "month_end": "2024-10-31",
+     "paid": "422310.00",
+     "written": "667100.00"
+    },
+    {
+     "earned": "511744.75",
+     "month_end": "2024-11-30",
+     "paid": "290990.00",
+     "written": "179280.00"
+    },
+    {
+     "earned": "532080.69",
+     "month_end": "2024-12-31",
+     "paid": "221630.00",
+     "written": "8744.00"
+    }
+   ],
+   "triangle": {
+    "cumulative": [
+     [
+      "0.00",
+      "36510.00",
+      "53730.00",
+      "80810.00",
+      "82980.00",
+      "98790.00",
+      "100350.00",
+      "126150.00",
+      "143110.00",
+      "143110.00",
+      "143110.00"
+     ],
+     [
+      "21070.00",
+      "31950.00",
+      "76940.00",
+      "85370.00",
+      "121010.00",
+      "121010.00",
+      "121010.00",
+      "121010.00",
+      "121010.00",
+      "121010.00"
+     ],
+     [
+      "0.00",
+      "2480.00",
+      "5880.00",
+      "5880.00",
+      "7910.00",
+      "8620.00",
+      "9480.00",
+      "9980.00",
+      "9980.00"
+     ],
+     [
+      "4980.00",
+      "4980.00",
+      "31430.00",
+      "85410.00",
+      "91900.00",
+      "91900.00",
+      "91900.00",
+      "91900.00"
+     ],
+     [
+      "137730.00",
+      "162410.00",
+      "190340.00",
+      "190340.00",
+      "233420.00",
+      "233420.00",
+      "233420.00"
+     ],
+     [
+      "0.00",
+      "170880.00",
+      "185150.00",
+      "223820.00",
+      "223820.00",
+      "223820.00"
+     ],
+     [
+      "0.00",
+      "125370.00",
+      "133990.00",
+      "151130.00",
+      "151130.00"
+     ],
+     [
+      "33550.00",
+      "100900.00",
+      "100900.00",
+      "125820.00"
+     ],
+     [
+      "246770.00",
+      "520120.00",
+      "628870.00"
+     ],
+     [
+      "0.00",
+      "87960.00"
+     ],
+     [
+      "0.00"
+     ]
+    ],
+    "factors": [
+     {
+      "dev_month": 0,
+      "factor": "2.8002",
+      "origins": 10
+     },
+     {
+      "dev_month": 1,
+      "factor": "1.2177",
+      "origins": 9
+     },
+     {
+      "dev_month": 2,
+      "factor": "1.2187",
+      "origins": 8
+     },
+     {
+      "dev_month": 3,
+      "factor": "1.1087",
+      "origins": 7
+     },
+     {
+      "dev_month": 4,
+      "factor": "1.0217",
+      "origins": 6
+     },
+     {
+      "dev_month": 5,
+      "factor": "1.0044",
+      "origins": 5
+     },
+     {
+      "dev_month": 6,
+      "factor": "1.0815",
+      "origins": 4
+     },
+     {
+      "dev_month": 7,
+      "factor": "1.0660",
+      "origins": 3
+     },
+     {
+      "dev_month": 8,
+      "factor": "1.0000",
+      "origins": 2
+     },
+     {
+      "dev_month": 9,
+      "factor": "1.0000",
+      "origins": 1
+     }
+    ],
+    "origins": [
+     "2024-02-01",
+     "2024-03-01",
+     "2024-04-01",
+     "2024-05-01",
+     "2024-06-01",
+     "2024-07-01",
+     "2024-08-01",
+     "2024-09-01",
+     "2024-10-01",
+     "2024-11-01",
+     "2024-12-01"
+    ],
+    "ultimate": [
+     {
+      "cdf": "1.0000",
+      "ibnr": "0.00",
+      "latest_dev": 10,
+      "origin_month": "2024-02-01",
+      "paid_to_date": "143110.00",
+      "ultimate": "143110.00"
+     },
+     {
+      "cdf": "1.0000",
+      "ibnr": "0.00",
+      "latest_dev": 9,
+      "origin_month": "2024-03-01",
+      "paid_to_date": "121010.00",
+      "ultimate": "121010.00"
+     },
+     {
+      "cdf": "1.0000",
+      "ibnr": "0.00",
+      "latest_dev": 8,
+      "origin_month": "2024-04-01",
+      "paid_to_date": "9980.00",
+      "ultimate": "9980.00"
+     },
+     {
+      "cdf": "1.0660",
+      "ibnr": "6065.40",
+      "latest_dev": 7,
+      "origin_month": "2024-05-01",
+      "paid_to_date": "91900.00",
+      "ultimate": "97965.40"
+     },
+     {
+      "cdf": "1.1529",
+      "ibnr": "35689.92",
+      "latest_dev": 6,
+      "origin_month": "2024-06-01",
+      "paid_to_date": "233420.00",
+      "ultimate": "269109.92"
+     },
+     {
+      "cdf": "1.1580",
+      "ibnr": "35363.56",
+      "latest_dev": 5,
+      "origin_month": "2024-07-01",
+      "paid_to_date": "223820.00",
+      "ultimate": "259183.56"
+     },
+     {
+      "cdf": "1.1831",
+      "ibnr": "27671.90",
+      "latest_dev": 4,
+      "origin_month": "2024-08-01",
+      "paid_to_date": "151130.00",
+      "ultimate": "178801.90"
+     },
+     {
+      "cdf": "1.3117",
+      "ibnr": "39218.09",
+      "latest_dev": 3,
+      "origin_month": "2024-09-01",
+      "paid_to_date": "125820.00",
+      "ultimate": "165038.09"
+     },
+     {
+      "cdf": "1.5985",
+      "ibnr": "376378.70",
+      "latest_dev": 2,
+      "origin_month": "2024-10-01",
+      "paid_to_date": "628870.00",
+      "ultimate": "1005248.70"
+     },
+     {
+      "cdf": "1.9465",
+      "ibnr": "83254.14",
+      "latest_dev": 1,
+      "origin_month": "2024-11-01",
+      "paid_to_date": "87960.00",
+      "ultimate": "171214.14"
+     },
+     {
+      "cdf": "5.4507",
+      "ibnr": "0.00",
+      "latest_dev": 0,
+      "origin_month": "2024-12-01",
+      "paid_to_date": "0.00",
+      "ultimate": "0.00"
+     }
+    ]
+   }
+  },
+  "USD": {
+   "claims": {
+    "by_status": [
+     {
+      "claims": 79,
+      "paid": "3503990.00",
+      "reserve": "0.00",
+      "status": "closed"
+     },
+     {
+      "claims": 91,
+      "paid": "1941840.00",
+      "reserve": "2519900.00",
+      "status": "open"
+     }
+    ],
+    "days_to_first_payment": [
+     {
+      "bucket": 0,
+      "claims": 22
+     },
+     {
+      "bucket": 1,
+      "claims": 28
+     },
+     {
+      "bucket": 2,
+      "claims": 18
+     },
+     {
+      "bucket": 3,
+      "claims": 24
+     },
+     {
+      "bucket": 4,
+      "claims": 22
+     }
+    ],
+    "largest_open": [
+     {
+      "claim_id": "CLM00211",
+      "latest_reserve": "172200.00",
+      "policy_id": "POL00514",
+      "product_code": "CA",
+      "reported": "2024-12-11",
+      "total_paid": "0.00"
+     },
+     {
+      "claim_id": "CLM00199",
+      "latest_reserve": "119700.00",
+      "policy_id": "POL00479",
+      "product_code": "CA",
+      "reported": "2024-12-08",
+      "total_paid": "0.00"
+     },
+     {
+      "claim_id": "CLM00033",
+      "latest_reserve": "105700.00",
+      "policy_id": "POL00114",
+      "product_code": "PR",
+      "reported": "2024-12-03",
+      "total_paid": "0.00"
+     },
+     {
+      "claim_id": "CLM00413",
+      "latest_reserve": "104200.00",
+      "policy_id": "POL00980",
+      "product_code": "TC",
+      "reported": "2024-11-22",
+      "total_paid": "50530.00"
+     },
+     {
+      "claim_id": "CLM00051",
+      "latest_reserve": "100500.00",
+      "policy_id": "POL00157",
+      "product_code": "TC",
+      "reported": "2024-10-05",
+      "total_paid": "94630.00"
+     },
+     {
+      "claim_id": "CLM00372",
+      "latest_reserve": "93000.00",
+      "policy_id": "POL00878",
+      "product_code": "CA",
+      "reported": "2024-11-09",
+      "total_paid": "0.00"
+     },
+     {
+      "claim_id": "CLM00200",
+      "latest_reserve": "90600.00",
+      "policy_id": "POL00479",
+      "product_code": "CA",
+      "reported": "2024-12-05",
+      "total_paid": "0.00"
+     },
+     {
+      "claim_id": "CLM00099",
+      "latest_reserve": "88400.00",
+      "policy_id": "POL00259",
+      "product_code": "TC",
+      "reported": "2024-11-24",
+      "total_paid": "52930.00"
+     }
+    ]
+   },
+   "controls": [
+    {
+     "left": "5445830.00",
+     "name": "Claims paid: transactions = claim status mart",
+     "note": "The sum of paid transactions against the per-claim totals the dashboard reads.",
+     "right": "5445830.00"
+    },
+    {
+     "left": "5445830.00",
+     "name": "Claims paid: transactions = latest diagonal of the triangle",
+     "note": "Every payment lands in exactly one cell of the development triangle.",
+     "right": "5445830.00"
+    },
+    {
+     "left": "23466000.00",
+     "name": "Written premium: billing postings = policy ledger",
+     "note": "Postings loaded to the fact table against the layers the earning engine accepted.",
+     "right": "23466000.00"
+    },
+    {
+     "left": "15196628.07",
+     "name": "Earned premium: billing feed = earning engine",
+     "note": "The feed rounds each month. The engine rounds the running total, so cents can differ.",
+     "right": "15196627.60",
+     "tolerance": "0.00001"
+    }
+   ],
+   "credit": {
+    "by_grade": [
+     {
+      "approved": "24915000.00",
+      "limits": 65,
+      "over_limit": 0,
+      "risk_grade": "A",
+      "used": "8044500.00"
+     },
+     {
+      "approved": "53645000.00",
+      "limits": 106,
+      "over_limit": 0,
+      "risk_grade": "BBB",
+      "used": "26323500.00"
+     },
+     {
+      "approved": "37070000.00",
+      "limits": 97,
+      "over_limit": 2,
+      "risk_grade": "BB",
+      "used": "22034000.00"
+     },
+     {
+      "approved": "17755000.00",
+      "limits": 50,
+      "over_limit": 1,
+      "risk_grade": "B",
+      "used": "11427000.00"
+     },
+     {
+      "approved": "16920000.00",
+      "limits": 38,
+      "over_limit": 5,
+      "risk_grade": "CCC",
+      "used": "14166000.00"
+     }
+    ],
+    "trend": [
+     {
+      "approved": "45180000.00",
+      "limits": 103,
+      "month_end": "2024-01-31",
+      "over_limit": 0,
+      "used": "23732000.00"
+     },
+     {
+      "approved": "49870000.00",
+      "limits": 117,
+      "month_end": "2024-02-29",
+      "over_limit": 1,
+      "used": "26466000.00"
+     },
+     {
+      "approved": "58450000.00",
+      "limits": 139,
+      "month_end": "2024-03-31",
+      "over_limit": 1,
+      "used": "31087000.00"
+     },
+     {
+      "approved": "76285000.00",
+      "limits": 182,
+      "month_end": "2024-04-30",
+      "over_limit": 2,
+      "used": "40860000.00"
+     },
+     {
+      "approved": "79820000.00",
+      "limits": 193,
+      "month_end": "2024-05-31",
+      "over_limit": 4,
+      "used": "43549000.00"
+     },
+     {
+      "approved": "87535000.00",
+      "limits": 207,
+      "month_end": "2024-06-30",
+      "over_limit": 6,
+      "used": "47442500.00"
+     },
+     {
+      "approved": "113295000.00",
+      "limits": 269,
+      "month_end": "2024-07-31",
+      "over_limit": 6,
+      "used": "60629500.00"
+     },
+     {
+      "approved": "122695000.00",
+      "limits": 287,
+      "month_end": "2024-08-31",
+      "over_limit": 4,
+      "used": "65631500.00"
+     },
+     {
+      "approved": "126535000.00",
+      "limits": 296,
+      "month_end": "2024-09-30",
+      "over_limit": 9,
+      "used": "67023000.00"
+     },
+     {
+      "approved": "147150000.00",
+      "limits": 340,
+      "month_end": "2024-10-31",
+      "over_limit": 5,
+      "used": "79102500.00"
+     },
+     {
+      "approved": "147895000.00",
+      "limits": 350,
+      "month_end": "2024-11-30",
+      "over_limit": 6,
+      "used": "79395000.00"
+     },
+     {
+      "approved": "147185000.00",
+      "limits": 351,
+      "month_end": "2024-12-31",
+      "over_limit": 8,
+      "used": "79849500.00"
+     }
+    ],
+    "watchlist": [
+     {
+      "approved_limit": "485000.00",
+      "buyer_id": "BY0452",
+      "country_code": "GB",
+      "industry": "timber",
+      "month_end": "2024-12-31",
+      "risk_grade": "CCC",
+      "utilization_pct": 1.2887,
+      "utilized_amount": "625000.00"
+     },
+     {
+      "approved_limit": "1360000.00",
+      "buyer_id": "BY0361",
+      "country_code": "US",
+      "industry": "timber",
+      "month_end": "2024-12-31",
+      "risk_grade": "CCC",
+      "utilization_pct": 1.0985,
+      "utilized_amount": "1494000.00"
+     },
+     {
+      "approved_limit": "795000.00",
+      "buyer_id": "BY0196",
+      "country_code": "US",
+      "industry": "machinery",
+      "month_end": "2024-12-31",
+      "risk_grade": "BB",
+      "utilization_pct": 1.0931,
+      "utilized_amount": "869000.00"
+     },
+     {
+      "approved_limit": "210000.00",
+      "buyer_id": "BY0200",
+      "country_code": "US",
+      "industry": "chemicals",
+      "month_end": "2024-12-31",
+      "risk_grade": "B",
+      "utilization_pct": 1.1167,
+      "utilized_amount": "234500.00"
+     },
+     {
+      "approved_limit": "580000.00",
+      "buyer_id": "BY0108",
+      "country_code": "GB",
+      "industry": "electronics",
+      "month_end": "2024-12-31",
+      "risk_grade": "CCC",
+      "utilization_pct": 1.0405,
+      "utilized_amount": "603500.00"
+     },
+     {
+      "approved_limit": "875000.00",
+      "buyer_id": "BY0509",
+      "country_code": "CA",
+      "industry": "chemicals",
+      "month_end": "2024-12-31",
+      "risk_grade": "CCC",
+      "utilization_pct": 1.0246,
+      "utilized_amount": "896500.00"
+     },
+     {
+      "approved_limit": "145000.00",
+      "buyer_id": "BY0220",
+      "country_code": "US",
+      "industry": "food",
+      "month_end": "2024-12-31",
+      "risk_grade": "BB",
+      "utilization_pct": 1.0655,
+      "utilized_amount": "154500.00"
+     },
+     {
+      "approved_limit": "545000.00",
+      "buyer_id": "BY0073",
+      "country_code": "FR",
+      "industry": "agriculture",
+      "month_end": "2024-12-31",
+      "risk_grade": "CCC",
+      "utilization_pct": 1.0018,
+      "utilized_amount": "546000.00"
+     }
+    ]
+   },
+   "kpi": {
+    "claims": 170,
+    "earned": "15196627.60",
+    "open_claims": 91,
+    "open_reserve": "2519900.00",
+    "paid": "5445830.00",
+    "policies": 363,
+    "unearned": "7887729.31",
+    "written": "23520805.00"
+   },
+   "lines": [
+    {
+     "claims": 39,
+     "earned": "4422150.43",
+     "line_of_business": "casualty",
+     "open_reserve": "870800.00",
+     "paid": "1606360.00",
+     "policies": 80,
+     "product_code": "CA",
+     "written": "7166465.00"
+    },
+    {
+     "claims": 38,
+     "earned": "2942485.56",
+     "line_of_business": "property",
+     "open_reserve": "367300.00",
+     "paid": "443200.00",
+     "policies": 118,
+     "product_code": "PR",
+     "written": "4644075.00"
+    },
+    {
+     "claims": 93,
+     "earned": "7831991.61",
+     "line_of_business": "trade_credit",
+     "open_reserve": "1281800.00",
+     "paid": "3396270.00",
+     "policies": 174,
+     "product_code": "TC",
+     "written": "11710265.00"
+    }
+   ],
+   "monthly": [
+    {
+     "earned": "616583.60",
+     "month_end": "2024-01-31",
+     "paid": "0.00",
+     "written": "7490650.00"
+    },
+    {
+     "earned": "615844.36",
+     "month_end": "2024-02-29",
+     "paid": "109220.00",
+     "written": "718360.00"
+    },
+    {
+     "earned": "752390.39",
+     "month_end": "2024-03-31",
+     "paid": "147850.00",
+     "written": "1009180.00"
+    },
+    {
+     "earned": "928352.34",
+     "month_end": "2024-04-30",
+     "paid": "102500.00",
+     "written": "2398240.00"
+    },
+    {
+     "earned": "1002657.51",
+     "month_end": "2024-05-31",
+     "paid": "206740.00",
+     "written": "473450.00"
+    },
+    {
+     "earned": "1020970.15",
+     "month_end": "2024-06-30",
+     "paid": "182760.00",
+     "written": "863900.00"
+    },
+    {
+     "earned": "1448027.84",
+     "month_end": "2024-07-31",
+     "paid": "585460.00",
+     "written": "4949610.00"
+    },
+    {
+     "earned": "1550488.01",
+     "month_end": "2024-08-31",
+     "paid": "336500.00",
+     "written": "1228380.00"
+    },
+    {
+     "earned": "1596106.31",
+     "month_end": "2024-09-30",
+     "paid": "1005880.00",
+     "written": "1029410.00"
+    },
+    {
+     "earned": "1857515.91",
+     "month_end": "2024-10-31",
+     "paid": "802300.00",
+     "written": "2347850.00"
+    },
+    {
+     "earned": "1845035.02",
+     "month_end": "2024-11-30",
+     "paid": "1033500.00",
+     "written": "943100.00"
+    },
+    {
+     "earned": "1962656.16",
+     "month_end": "2024-12-31",
+     "paid": "933120.00",
+     "written": "68675.00"
+    }
+   ],
+   "triangle": {
+    "cumulative": [
+     [
+      "0.00",
+      "0.00",
+      "25060.00",
+      "25060.00",
+      "25060.00",
+      "25060.00",
+      "25060.00",
+      "25060.00",
+      "25060.00",
+      "25060.00",
+      "25060.00",
+      "25060.00"
+     ],
+     [
+      "109220.00",
+      "228350.00",
+      "316200.00",
+      "394040.00",
+      "446020.00",
+      "487200.00",
+      "488720.00",
+      "522340.00",
+      "522340.00",
+      "522340.00",
+      "522340.00"
+     ],
+     [
+      "3660.00",
+      "18310.00",
+      "95480.00",
+      "95480.00",
+      "96900.00",
+      "160710.00",
+      "161760.00",
+      "161760.00",
+      "161760.00",
+      "161760.00"
+     ],
+     [
+      "0.00",
+      "5180.00",
+      "37930.00",
+      "37930.00",
+      "49650.00",
+      "56620.00",
+      "57210.00",
+      "64350.00",
+      "67230.00"
+     ],
+     [
+      "46550.00",
+      "144580.00",
+      "330380.00",
+      "343370.00",
+      "518820.00",
+      "522430.00",
+      "528560.00",
+      "537410.00"
+     ],
+     [
+      "0.00",
+      "149660.00",
+      "187800.00",
+      "223090.00",
+      "225440.00",
+      "240950.00",
+      "258050.00"
+     ],
+     [
+      "207400.00",
+      "394340.00",
+      "796630.00",
+      "837790.00",
+      "915030.00",
+      "958000.00"
+     ],
+     [
+      "21380.00",
+      "224690.00",
+      "354810.00",
+      "467460.00",
+      "526750.00"
+     ],
+     [
+      "147900.00",
+      "473430.00",
+      "1067410.00",
+      "1167790.00"
+     ],
+     [
+      "298940.00",
+      "466350.00",
+      "897590.00"
+     ],
+     [
+      "53440.00",
+      "297450.00"
+     ],
+     [
+      "26400.00"
+     ]
+    ],
+    "factors": [
+     {
+      "dev_month": 0,
+      "factor": "2.7038",
+      "origins": 11
+     },
+     {
+      "dev_month": 1,
+      "factor": "1.9523",
+      "origins": 10
+     },
+     {
+      "dev_month": 2,
+      "factor": "1.1184",
+      "origins": 9
+     },
+     {
+      "dev_month": 3,
+      "factor": "1.1565",
+      "origins": 8
+     },
+     {
+      "dev_month": 4,
+      "factor": "1.0764",
+      "origins": 7
+     },
+     {
+      "dev_month": 5,
+      "factor": "1.0177",
+      "origins": 6
+     },
+     {
+      "dev_month": 6,
+      "factor": "1.0393",
+      "origins": 5
+     },
+     {
+      "dev_month": 7,
+      "factor": "1.0037",
+      "origins": 4
+     },
+     {
+      "dev_month": 8,
+      "factor": "1.0000",
+      "origins": 3
+     },
+     {
+      "dev_month": 9,
+      "factor": "1.0000",
+      "origins": 2
+     },
+     {
+      "dev_month": 10,
+      "factor": "1.0000",
+      "origins": 1
+     }
+    ],
+    "origins": [
+     "2024-01-01",
+     "2024-02-01",
+     "2024-03-01",
+     "2024-04-01",
+     "2024-05-01",
+     "2024-06-01",
+     "2024-07-01",
+     "2024-08-01",
+     "2024-09-01",
+     "2024-10-01",
+     "2024-11-01",
+     "2024-12-01"
+    ],
+    "ultimate": [
+     {
+      "cdf": "1.0000",
+      "ibnr": "0.00",
+      "latest_dev": 11,
+      "origin_month": "2024-01-01",
+      "paid_to_date": "25060.00",
+      "ultimate": "25060.00"
+     },
+     {
+      "cdf": "1.0000",
+      "ibnr": "0.00",
+      "latest_dev": 10,
+      "origin_month": "2024-02-01",
+      "paid_to_date": "522340.00",
+      "ultimate": "522340.00"
+     },
+     {
+      "cdf": "1.0000",
+      "ibnr": "0.00",
+      "latest_dev": 9,
+      "origin_month": "2024-03-01",
+      "paid_to_date": "161760.00",
+      "ultimate": "161760.00"
+     },
+     {
+      "cdf": "1.0000",
+      "ibnr": "0.00",
+      "latest_dev": 8,
+      "origin_month": "2024-04-01",
+      "paid_to_date": "67230.00",
+      "ultimate": "67230.00"
+     },
+     {
+      "cdf": "1.0037",
+      "ibnr": "1988.42",
+      "latest_dev": 7,
+      "origin_month": "2024-05-01",
+      "paid_to_date": "537410.00",
+      "ultimate": "539398.42"
+     },
+     {
+      "cdf": "1.0431",
+      "ibnr": "11121.96",
+      "latest_dev": 6,
+      "origin_month": "2024-06-01",
+      "paid_to_date": "258050.00",
+      "ultimate": "269171.96"
+     },
+     {
+      "cdf": "1.0616",
+      "ibnr": "59012.80",
+      "latest_dev": 5,
+      "origin_month": "2024-07-01",
+      "paid_to_date": "958000.00",
+      "ultimate": "1017012.80"
+     },
+     {
+      "cdf": "1.1427",
+      "ibnr": "75167.23",
+      "latest_dev": 4,
+      "origin_month": "2024-08-01",
+      "paid_to_date": "526750.00",
+      "ultimate": "601917.23"
+     },
+     {
+      "cdf": "1.3216",
+      "ibnr": "375561.26",
+      "latest_dev": 3,
+      "origin_month": "2024-09-01",
+      "paid_to_date": "1167790.00",
+      "ultimate": "1543351.26"
+     },
+     {
+      "cdf": "1.4780",
+      "ibnr": "429048.02",
+      "latest_dev": 2,
+      "origin_month": "2024-10-01",
+      "paid_to_date": "897590.00",
+      "ultimate": "1326638.02"
+     },
+     {
+      "cdf": "2.8855",
+      "ibnr": "560841.98",
+      "latest_dev": 1,
+      "origin_month": "2024-11-01",
+      "paid_to_date": "297450.00",
+      "ultimate": "858291.98"
+     },
+     {
+      "cdf": "7.8019",
+      "ibnr": "179570.16",
+      "latest_dev": 0,
+      "origin_month": "2024-12-01",
+      "paid_to_date": "26400.00",
+      "ultimate": "205970.16"
+     }
+    ]
+   }
+  }
+ },
+ "controls": [
+  {
+   "left": 9119,
+   "name": "Premium rows delivered = loaded + rejected + parked",
+   "note": "9,112 loaded, 5 rejected, 2 parked until the policy starts.",
+   "right": 9119
+  },
+  {
+   "left": 2272,
+   "name": "Claim rows delivered = loaded + rejected",
+   "note": "2,265 loaded, 7 rejected for a bad type or an unknown policy.",
+   "right": 2272
+  },
+  {
+   "left": 0,
+   "name": "History tables: versions of one key never overlap",
+   "note": "Checked on policyholders, buyers, policies and credit limits.",
+   "right": 0
+  }
+ ],
+ "currencies": [
+  "EUR",
+  "GBP",
+  "USD"
+ ],
+ "delivered": {
+  "brokers": 8,
+  "buyers": 583,
+  "claims": 2272,
+  "countries": 9,
+  "credit_decisions": 1056,
+  "credit_limits": 1053,
+  "currencies": 3,
+  "exposure_month": 6991,
+  "policies": 1072,
+  "policyholders": 449,
+  "premium_txn": 1165,
+  "premiums": 9119,
+  "products": 3
+ },
+ "dq_warnings": [
+  {
+   "failed_rows": 118,
+   "rule_id": "exposure_over_limit_flagged",
+   "table_name": "fact_credit_exposure_month"
+  },
+  {
+   "failed_rows": 134,
+   "rule_id": "loss_ratio_sanity",
+   "table_name": "mart_loss_ratio"
+  }
+ ],
+ "held_back": [
+  {
+   "records": 3,
+   "rule_id": "claim_policy_fk",
+   "source": "claims"
+  },
+  {
+   "records": 4,
+   "rule_id": "claim_type_allowed",
+   "source": "claims"
+  },
+  {
+   "records": 3,
+   "rule_id": "decision_party_fk",
+   "source": "credit_decisions"
+  },
+  {
+   "records": 2,
+   "rule_id": "exposure_within_limit",
+   "source": "exposure_month"
+  },
+  {
+   "records": 1,
+   "rule_id": "earning_bad_type",
+   "source": "premium_txn"
+  },
+  {
+   "records": 1,
+   "rule_id": "earning_currency_mismatch",
+   "source": "premium_txn"
+  },
+  {
+   "records": 2,
+   "rule_id": "earning_duplicate_new",
+   "source": "premium_txn"
+  },
+  {
+   "records": 2,
+   "rule_id": "earning_no_policy",
+   "source": "premium_txn"
+  },
+  {
+   "records": 2,
+   "rule_id": "earning_outside_term",
+   "source": "premium_txn"
+  },
+  {
+   "records": 5,
+   "rule_id": "premium_amount_non_negative",
+   "source": "premiums"
+  },
+  {
+   "records": 2,
+   "rule_id": "policy_not_effective_yet",
+   "source": "premiums"
+  }
+ ],
+ "runs": [
+  {
+   "batch_id": "2024-12-23",
+   "cdc_applied": 87,
+   "cdc_duplicates": 2,
+   "cdc_stale": 3,
+   "dq_block_failures": 0,
+   "dq_rules": 30,
+   "dq_warn_failures": 2,
+   "drift_blocked": 0,
+   "drift_warned": 0,
+   "fact_premium_rows": 8169,
+   "files": 3,
+   "holder_versions": 4,
+   "premium_file": "accept",
+   "steps_failed": 0,
+   "steps_succeeded": 14
+  },
+  {
+   "batch_id": "2024-12-24",
+   "cdc_applied": 8,
+   "cdc_duplicates": 0,
+   "cdc_stale": 0,
+   "dq_block_failures": 0,
+   "dq_rules": 30,
+   "dq_warn_failures": 2,
+   "drift_blocked": 0,
+   "drift_warned": 1,
+   "fact_premium_rows": 8187,
+   "files": 3,
+   "holder_versions": 4,
+   "premium_file": "warn",
+   "steps_failed": 0,
+   "steps_succeeded": 14
+  },
+  {
+   "batch_id": "2024-12-27",
+   "cdc_applied": 40,
+   "cdc_duplicates": 3,
+   "cdc_stale": 2,
+   "dq_block_failures": 0,
+   "dq_rules": 30,
+   "dq_warn_failures": 2,
+   "drift_blocked": 1,
+   "drift_warned": 0,
+   "fact_premium_rows": 8188,
+   "files": 3,
+   "holder_versions": 6,
+   "premium_file": "block",
+   "steps_failed": 0,
+   "steps_succeeded": 7
+  },
+  {
+   "batch_id": "2024-12-30",
+   "cdc_applied": 30,
+   "cdc_duplicates": 1,
+   "cdc_stale": 0,
+   "dq_block_failures": 0,
+   "dq_rules": 30,
+   "dq_warn_failures": 2,
+   "drift_blocked": 0,
+   "drift_warned": 0,
+   "fact_premium_rows": 8220,
+   "files": 3,
+   "holder_versions": 5,
+   "premium_file": "accept",
+   "steps_failed": 0,
+   "steps_succeeded": 14
+  },
+  {
+   "batch_id": "2024-12-31",
+   "cdc_applied": 13,
+   "cdc_duplicates": 2,
+   "cdc_stale": 1,
+   "dq_block_failures": 0,
+   "dq_rules": 30,
+   "dq_warn_failures": 2,
+   "drift_blocked": 0,
+   "drift_warned": 0,
+   "fact_premium_rows": 9218,
+   "files": 3,
+   "holder_versions": 6,
+   "premium_file": "accept",
+   "steps_failed": 0,
+   "steps_succeeded": 14
+  }
+ ],
+ "seed": 20241231,
+ "tables": [
+  {
+   "label": "Policyholder versions",
+   "rows": 474,
+   "table": "dim_policyholder"
+  },
+  {
+   "label": "Buyer versions",
+   "rows": 583,
+   "table": "dim_buyer"
+  },
+  {
+   "label": "Policy versions",
+   "rows": 1071,
+   "table": "dim_policy"
+  },
+  {
+   "label": "Credit limit versions",
+   "rows": 1051,
+   "table": "dim_credit_limit"
+  },
+  {
+   "label": "Premium postings",
+   "rows": 9218,
+   "table": "fact_premium"
+  },
+  {
+   "label": "Premium layers",
+   "rows": 1128,
+   "table": "fact_premium_layer"
+  },
+  {
+   "label": "Earned premium, policy by month",
+   "rows": 12167,
+   "table": "fact_earned_premium_month"
+  },
+  {
+   "label": "Claim transactions",
+   "rows": 2265,
+   "table": "fact_claim"
+  },
+  {
+   "label": "Claims",
+   "rows": 421,
+   "table": "fact_claim_lifecycle"
+  },
+  {
+   "label": "Credit decisions",
+   "rows": 1053,
+   "table": "fact_credit_decision"
+  },
+  {
+   "label": "Buyer exposure, by month",
+   "rows": 6989,
+   "table": "fact_credit_exposure_month"
+  },
+  {
+   "label": "Policy exposure, by month",
+   "rows": 7989,
+   "table": "fact_policy_exposure_month"
+  }
+ ]
 }
