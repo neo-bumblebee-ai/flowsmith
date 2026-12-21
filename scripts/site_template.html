@@ -68,6 +68,11 @@ td.dim{font:13px var(--mono)}
 .links span{font-size:14px;color:var(--ink-2)}
 pre{margin:0;background:var(--mast);color:var(--mast-ink);border-radius:10px;padding:16px 18px;overflow-x:auto;font:13.5px/1.6 var(--mono)}
 pre .c{color:var(--mast-2)}
+table.grid{table-layout:fixed;width:100%;min-width:0}
+table.grid th.m,table.grid td.m{text-align:center;padding-left:2px;padding-right:2px;width:110px}
+table.grid td.id{white-space:normal}
+table.grid .chip{min-width:26px;justify-content:center;text-align:center}
+table.grid tfoot td{font:12px var(--mono);color:var(--ink-2);border-top:1px solid var(--rule-2)}
 @media (max-width:700px){
 .models{grid-template-columns:repeat(3,1fr);gap:8px}
 .model{padding:12px 10px 10px}
@@ -79,6 +84,8 @@ dl div{flex-direction:column;gap:0;padding:6px 0}
 dt{font-size:11.5px}dd{font-size:14.5px}
 .model .note{display:none}
 .wide{display:none}
+table.grid th.m,table.grid td.m{width:50px}
+table.grid tfoot td.m{font-size:11px}
 .ba .big{font-size:40px}
 }
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;align-items:start}
@@ -149,10 +156,15 @@ dt{font-size:11.5px}dd{font-size:14.5px}
 </section>
 
 <section class="sec">
-<p class="eyebrow">All {{SPECS}} specs · cheapest model</p>
-<h2>Haiku 5.5 passes {{ALL_PASSED}} with the tests hidden, for {{ALL_COST}} in total</h2>
-<p class="sub">This is a floor, not a verdict. The first twelve specs were written while the tests were visible, so some may still leave a tested detail unstated. Sonnet 5.5 and Opus 5.5 have not been run on those twelve with hidden tests yet.</p>
-<div class="card"><div class="scroll"><table><thead><tr><th class="n">#</th><th>Spec</th><th>Result</th><th class="n">Hidden tests</th><th class="n">Cost</th></tr></thead><tbody>{{ALL_ROWS}}</tbody></table></div></div>
+<p class="eyebrow">The first twelve specs · four models · tests hidden</p>
+<h2>{{GRID_HEADLINE}}</h2>
+<p class="sub">One round per model, every role on that model, at most three attempts. A number is the attempt that passed. Fable 5.2 costs twice Opus 5.5 at list price, so its cap was $5 a spec against $3.</p>
+<div class="card"><div class="scroll"><table class="grid"><thead><tr><th>Spec</th>{{GRID_HEAD}}</tr></thead><tbody>{{GRID_ROWS}}</tbody><tfoot>{{GRID_FOOT}}</tfoot></table></div>
+<p class="note"><span class="chip good">1</span> passed first try &nbsp; <span class="chip warn">2</span> <span class="chip warn">3</span> passed on that attempt &nbsp; <span class="chip crit">✕</span> failed</p></div>
+<div class="grid2" style="margin-top:18px">
+<div class="card"><h3>What the failures were</h3><p class="note" style="margin-top:6px"><code>streaming_serving</code> failed for Opus 5.5 and Sonnet 5.5, and took Fable 5.2 three attempts. In all three runs the coder published its own events, not the seven the spec lists. The coder is given the spec's interface section and the architect's design, and no design carried the event list over. That is a handoff loss in the harness, and it is recorded here unfixed.</p><p class="note"><code>schema_drift</code> on Sonnet 5.5: its own type check refused <code>DECIMAL(18,2)</code>, a type the spec names. It gave the same wrong answer twice and was stopped.</p></div>
+<div class="card"><h3>How to read the Haiku column</h3><p class="note" style="margin-top:6px">Haiku 5.5 ran earlier, on all {{SPECS}} specs: {{ALL_PASSED}} passed for {{ALL_COST}}. That run exposed sentences in three of these twelve specs that left a tested detail unstated. They were fixed before the other three models ran, so Haiku's column is a floor. One round per model is a small sample for every column.</p></div>
+</div>
 </section>
 
 <section class="sec">
