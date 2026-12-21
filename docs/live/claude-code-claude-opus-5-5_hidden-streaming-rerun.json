@@ -1,0 +1,39 @@
+{
+  "provider": "claude-code",
+  "model": "claude-opus-5-5",
+  "mode": "live",
+  "note": "streaming_serving again on 2026-12-21, tests hidden, after two changes: Dev's prompt now holds the rest of the spec verbatim, and the spec states its event keys and what the serving reads return. One run.",
+  "pass_rate": "1/1",
+  "total_cost_usd": 1.458332,
+  "specs": [
+    {
+      "id": "streaming_serving",
+      "passed": true,
+      "provider": "claude-code",
+      "model": "claude-opus-5-5",
+      "role_models": {
+        "riya": "claude-code/claude-opus-5-5",
+        "ava": "claude-code/claude-opus-5-5",
+        "dev": "claude-code/claude-opus-5-5",
+        "tess": "claude-code/claude-opus-5-5",
+        "dex": "claude-code/claude-opus-5-5",
+        "leo": "claude-code/claude-opus-5-5"
+      },
+      "iterations": 1,
+      "dev_attempts": 1,
+      "tests_visible": false,
+      "steps": 23,
+      "tokens": 196503,
+      "input_tokens": 165946,
+      "output_tokens": 31707,
+      "cached_input_tokens": 1150,
+      "cache_write_tokens": 164778,
+      "uncached_input_tokens": 18,
+      "cost_usd": 1.458332,
+      "wall_time_s": 256.705,
+      "stop_reason": "approved",
+      "stopped_role": "",
+      "grade": "1 passed, 0 failed"
+    }
+  ]
+}
