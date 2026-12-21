@@ -95,6 +95,7 @@
 <h2>The closing week, one load per business day</h2>
 <p class="sub">Each day brings full extracts and three inbox files: premium adjustments, claim change events and policyholder changes. A file with a broken layout is set aside and the load carries on.</p>
 <div class="card"><div class="scroll" id="runs"></div><p class="note" id="dq"></p></div>
+<div class="card" style="margin-top:18px"><h3>The first load: one row at a time, or in bulk</h3><p class="note" style="margin:4px 0 8px">A new warehouse takes on its history in one load. <code>initial_load --mode row</code> uses the reference loaders, which look up and check one row at a time. <code>--mode bulk</code> does the same work with one join per feed. Daily loads are the same after either.</p><div class="scroll" id="bulk"></div><p class="note" id="bulk-note"></p></div>
 <div class="grid2" style="margin-top:18px">
 <div class="card"><h3>Records held back</h3><p class="note" style="margin:4px 0 8px">A bad record never stops a load. It is set aside with its rule and reported back to the sender.</p><div class="scroll" id="held"></div></div>
 <div class="card"><h3>Rows in the warehouse</h3><div class="scroll" id="tables" style="margin-top:8px"></div></div>
@@ -237,6 +238,11 @@ const RULE={claim_policy_fk:'Claim for a policy that is not on file',claim_type_
 $('held').innerHTML=table([{h:'Why',c:'wrap',f:r=>RULE[r.rule_id]||r.rule_id},{h:'Records',n:1,f:r=>r.records},{h:'Feed',c:'id',f:r=>r.source}],D.held_back.filter(r=>N(r.records)>0));
 const WARN={exposure_over_limit_flagged:n=>`${int(n)} buyer-months over their limit with the flag set`,loss_ratio_sanity:n=>`${int(n)} policies with a loss ratio above 150%`};
 $('dq').textContent=D.dq_warnings.length?`The warnings are expected and are reported, not hidden: ${D.dq_warnings.map(w=>(WARN[w.rule_id]||(n=>`${w.rule_id} (${n})`))(w.failed_rows)).join(', and ')}.`:'';
+const IL=D.initial_load,secs=v=>v==null?'not run':(v<1?v.toFixed(2):v<10?v.toFixed(1):Math.round(v))+' s';
+$('bulk').innerHTML=table([{h:'Book',f:r=>r.factor===1?'This book':`${r.factor}× book`},{h:'Rows',n:1,f:r=>r.rows<1e6?Math.round(r.rows/1e3)+'k':(r.rows/1e6).toFixed(1)+'M'},
+  {h:'By row',n:1,f:r=>secs(r.row_seconds)},{h:'Bulk',n:1,f:r=>secs(r.bulk_seconds)},
+  {h:'Faster',n:1,f:r=>r.row_seconds==null?'':`${Math.round(r.row_seconds/r.bulk_seconds)}×`}],IL.runs);
+$('bulk-note').textContent=`Rows are the premium, claim, credit decision and exposure feeds together. Where both modes ran, all ${Math.max(...IL.runs.map(r=>r.tables_compared))} tables were compared and no row differed. This page is built with the bulk load and matches the row-built page byte for byte. Times are from one laptop (${IL.machine}, DuckDB ${IL.duckdb}); bulk is the median of ${IL.bulk_repeats} runs.`;
 $('tables').innerHTML=table([{h:'Table',f:r=>r.label},{h:'Rows',n:1,f:r=>int(r.rows)}],D.tables);
 $('foot').innerHTML=`Built from <code>dim_*</code>, <code>fact_*</code> and <code>mart_*</code> tables in DuckDB after ${D.runs.length} runs of <code>warehouse.daily</code>. The book comes from <code>scripts/northwind_book.py</code> with seed ${D.seed}, so anyone can rebuild this page byte for byte. Money is summed as decimals, never as floats. <a href="https://github.com/neo-bumblebee-ai/flowsmith">FlowSmith on GitHub</a>`;
 render();
