@@ -1,4 +1,4 @@
-"""The committed warehouse report must match what the reporting marts produce today."""
+"""The committed warehouse report must match what the warehouse produces from the generated book."""
 
 from __future__ import annotations
 
@@ -23,3 +23,26 @@ def test_report_page_is_self_contained() -> None:
     _, html = build_report.build()
     assert "__DATA__" not in html
     assert "<script src" not in html and "<link" not in html
+
+
+def test_every_reconciliation_ties() -> None:
+    """The controls on the page compare independent totals. None may break."""
+    import json
+    from decimal import Decimal
+
+    report = json.loads(build_report.build()[0])
+    controls = list(report["controls"])
+    for currency in report["currencies"]:
+        controls += report["by_currency"][currency]["controls"]
+    assert len(controls) >= 3 + 4 * len(report["currencies"])
+    for control in controls:
+        left, right = Decimal(str(control["left"])), Decimal(str(control["right"]))
+        allowed = abs(right) * Decimal(control.get("tolerance", "0"))
+        assert abs(left - right) <= allowed, control["name"]
+
+
+def test_book_is_the_size_the_page_claims() -> None:
+    import json
+
+    delivered = json.loads(build_report.build()[0])["delivered"]
+    assert delivered["policies"] >= 1000 and delivered["premiums"] >= 9000 and delivered["claims"] >= 2000

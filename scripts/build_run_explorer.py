@@ -10,9 +10,14 @@ guardrail reason, tool name); no prompts, replies or generated code.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import site_shared as shared  # noqa: E402
+
 OUT = ROOT / "docs" / "explorer" / "index.html"
 TEMPLATE = Path(__file__).with_name("run_explorer_template.html")
 
@@ -36,6 +41,20 @@ RUNS = [
         for i in range(1, 6)
     ],
 ]
+# The three-model comparison, graded with the tests hidden from Dev: (short name, label, model id).
+HARD = "docs/live/hard-tier"
+MODELS = (
+    ("opus", "Opus 5.5", "claude-opus-5-5"),
+    ("sonnet", "Sonnet 5.5", "claude-sonnet-5-5"),
+    ("haiku", "Haiku 5.5", "claude-haiku-5-5"),
+)
+HIDDEN_RUNS = [
+    (f"hidden-{short}-{n}", f"{label}, round {n}", f"cmp-{short}-r{n}", -1, f"{HARD}/{model}_r{n}.json")
+    for short, label, model in MODELS
+    for n in (1, 2, 3)
+]
+GROUP_HIDDEN = "Tests hidden from the coder (December 2026)"
+GROUP_VISIBLE = "Earlier runs, tests visible to the coder"
 # Run 1 predates the committed results files. Outcomes are from its console log and
 # docs/FAILURE_ANALYSIS.md: three specs passed the hidden tests; four stopped at the $1 cap.
 RUN1_PASSED = {"staging_ingest", "conformed_dimensions", "credit_and_snapshots"}
@@ -67,6 +86,9 @@ SPEC_ORDER = [
     "scd2_merge",
     "schema_drift",
     "cdc_dedupe",
+    "earned_premium",
+    "scd2_backdated",
+    "loss_triangle",
 ]
 
 
@@ -161,10 +183,26 @@ def build_run(key: str, label: str, trace_dir: str, seg: int, results: str | tup
                 "events": events,
             }
         )
+    note = RUN_META.get(key)
+    if note is None:
+        parts = [
+            f"{s['id']} "
+            + (
+                "passed first try"
+                if graded[s["id"]]["passed"] and graded[s["id"]]["dev_attempts"] == 1
+                else f"passed on attempt {graded[s['id']]['dev_attempts']}"
+                if graded[s["id"]]["passed"]
+                else f"failed after {graded[s['id']]['dev_attempts']} attempts"
+            )
+            for s in specs
+        ]
+        note = "All six agents on this model, tests hidden from the coder. " + "; ".join(parts) + "."
+        label = f"{label}: {sum(s['passed'] for s in specs)}/{len(specs)}"
     return {
         "key": key,
         "label": label,
-        "note": RUN_META[key],
+        "group": GROUP_VISIBLE if key in RUN_META else GROUP_HIDDEN,
+        "note": note,
         "specs": specs,
         "cost": round(sum(s["cost"] for s in specs), 2),
         "passed": sum(s["passed"] for s in specs),
@@ -230,15 +268,17 @@ def preview_svg(run: dict, spec_id: str) -> str:
 
 
 def main() -> None:
-    runs = [build_run(*r) for r in RUNS]
+    runs = [build_run(*r) for r in (*HIDDEN_RUNS, *RUNS)]
     for run in runs:
         print(run["key"], f"{run['passed']}/{run['total']}", f"${run['cost']}")
-    html = TEMPLATE.read_text().replace("__DATA__", json.dumps(runs, separators=(",", ":")))
+    html = shared.fill(TEMPLATE.read_text(encoding="utf-8"), "explorer")
+    html = html.replace("__DATA__", json.dumps(runs, separators=(",", ":")).replace("</", "<\\/"))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(html)
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size // 1024} KB)")
     img = ROOT / "docs" / "img" / "explorer-preview.svg"
-    img.write_text(preview_svg(runs[0], "streaming_serving"))
+    baseline = next(run for run in runs if run["key"] == "run4")
+    img.write_text(preview_svg(baseline, "streaming_serving"))
     print(f"wrote {img.relative_to(ROOT)}")
 
 

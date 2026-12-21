@@ -21,7 +21,11 @@ Six named agents share one bounded loop: **Riya** (requirements), **Ava** (archi
 - **Offline by default.** The mock provider replays reference files, so CI runs the whole loop with no API key and no spend.
 - **Everything is synthetic.** The domain is Northwind Assurance, a fictional property, casualty and trade-credit insurer. The specs build one star schema: SCD2 dimensions, premium and claim facts, credit snapshots, declarative data-quality rules, restartable batches, and a streaming serving path.
 
-**[Open the Run Explorer](https://neo-bumblebee-ai.github.io/flowsmith/explorer/)** to replay the real runs: per-spec timelines of every agent call, tool call and guardrail check, with cost by agent. It also loads the first 3/7 run, the reviewer ablations, the three harder specs and all five pass@5 runs of `streaming_serving`. All of those were recorded while Dev could read the tests.
+**[Open the site](https://neo-bumblebee-ai.github.io/flowsmith/)** for the results on one page. It has three more pages:
+
+- **[Run explorer](https://neo-bumblebee-ai.github.io/flowsmith/explorer/)**: replay real runs, with per-spec timelines of every agent call, tool call and guardrail check, and cost by agent. It loads the nine hidden-test runs of the three-model comparison, and the earlier runs recorded while Dev could read the tests (the first 3/7 run, the reviewer ablations, the three harder specs and all five pass@5 runs of `streaming_serving`).
+- **[Warehouse report](https://neo-bumblebee-ai.github.io/flowsmith/report/)**: what the specs build, run on a generated year of business. Premium, loss ratios, loss triangles, credit limits, the closing week's loads and the reconciliations.
+- **[Project graph](https://neo-bumblebee-ai.github.io/flowsmith/graph/)**: every spec, the modules it builds, the tests that grade it and its latest result.
 
 ## 60-second quickstart
 
@@ -334,10 +338,13 @@ make daily-load        # fresh warehouse plus a sample inbox, prints what each s
 
 ### Reporting
 
-`warehouse/reporting.py` (spec 12) is the layer a dashboard reads. It rebuilds four marts in one transaction: premium by month, claim status, a credit watchlist, and load health per batch. Amounts are never added across currencies. `scripts/build_report.py` runs the sample daily load, refreshes the marts and writes a self-contained page, **[the warehouse report](https://neo-bumblebee-ai.github.io/flowsmith/report/)**. A test fails if the committed page drifts from what the marts produce.
+`warehouse/reporting.py` (spec 12) is the layer a dashboard reads. It rebuilds four marts in one transaction: premium by month, claim status, a credit watchlist, and load health per batch. Amounts are never added across currencies. The sample files under `examples/northwind/data` are tiny on purpose: each row tests one rule. For a report worth reading, `scripts/northwind_book.py` generates a year of business from one seed (about 1,000 policies, 9,000 premium postings, 2,200 claim transactions and 7,000 monthly credit exposures, in three currencies). `scripts/build_report.py` loads the closing week through `warehouse.daily` one business day at a time, builds earned premium and the loss triangles, and writes a self-contained page, **[the warehouse report](https://neo-bumblebee-ai.github.io/flowsmith/report/)**. The page ends with reconciliations: rows delivered against rows loaded, rejected and parked, and money totals computed two independent ways. Tests fail if the committed page drifts or if any reconciliation breaks.
+
+The reference loaders are written for clarity and work a row at a time, so this is a correctness benchmark, not a performance one. The five loads take about 50 seconds.
 
 ```bash
-make report            # daily load, marts, then docs/report/index.html
+make report            # generated book, five daily loads, then docs/report/index.html
+make site              # the front page, from the committed results
 ```
 
 ## Docker demo
@@ -355,7 +362,7 @@ Offline checks stay `uv run pytest` and `uv run flowsmith eval`.
 
 ## Live evals
 
-`flowsmith eval` with the mock provider replays the reference files for every role. That is what CI runs. A non-mock provider calls each role. Riya, Ava, and Leo are single calls with small output caps. Dev writes the modules. Dev sees the full source of the seeded prior modules and this spec's tests. Tess does not call a model: the verdict comes from the contract check, pytest, and ruff, and Dev's feedback is built from the pytest output (failing test ids, the failing line, `E` lines, capped near 4k characters). Tess checks the contract names before pytest, so a missing `connect` comes back as an import error without spending a test run. `--review` adds an LLM review on a green build; its notes are advisory and cannot block.
+`flowsmith eval` with the mock provider replays the reference files for every role. That is what CI runs. A non-mock provider calls each role. Riya, Ava, and Leo are single calls with small output caps. Dev writes the modules. Dev sees the full source of the seeded prior modules, and this spec's tests only with `--show-tests`. Tess does not call a model: the verdict comes from the contract check, pytest, and ruff, and Dev's feedback is built from the pytest output (failing test ids, the failing line, `E` lines, capped near 4k characters). Tess checks the contract names before pytest, so a missing `connect` comes back as an import error without spending a test run. `--review` adds an LLM review on a green build; its notes are advisory and cannot block.
 
 Ava's user message is `requirements.md`. Dev's system prompt is the role skill plus `contract.yaml`, and that prefix stays the same across retries. The user message is the design plus Tess's feedback. Cached prompt tokens are stored when the API reports them. The USD figure is an estimate priced from `src/flowsmith/pricing.toml`, the only place prices live, including cache-read and cache-write rates. Ollama costs 0.
 

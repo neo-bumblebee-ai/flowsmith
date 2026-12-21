@@ -1,87 +1,70 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FlowSmith Run Explorer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlowSmith run explorer</title>
 <style>
-:root{color-scheme:light;--bg:#fafaf9;--surface:#fff;--ink:#191919;--ink2:#666;--line:#e4e4e0;--grid:#eeeeea;
---riya:#257de0;--ava:#f47230;--dev:#00b894;--tess:#f2a600;--dex:#ee7fac;--leo:#008a17;--bad:#c4262e;--good:#0a7a22;--accent:#257de0}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121212;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#2e2e2e;--grid:#242424;
---riya:#338ced;--ava:#e76624;--dev:#00a888;--tess:#d28e05;--dex:#e24d8b;--leo:#0aac23;--bad:#ff6b6b;--good:#4cc364;--accent:#338ced}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-main{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
-h1{font-size:22px;margin:0 0 4px}
-.sub{color:var(--ink2);margin:0 0 20px;max-width:760px}
-.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
-.seg button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
-.seg button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
-.note{color:var(--ink2);margin:0 0 18px;min-height:20px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
-.kpi span{color:var(--ink2);font-size:12px}
-.grid{display:grid;grid-template-columns:270px 1fr;gap:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+/*__SITE_CSS__*/
+:root{--riya:#257de0;--ava:#f47230;--dev:#00a58c;--tess:#d99400;--dex:#e2649a;--leo:#0b7a35}
+@media (prefers-color-scheme:dark){:root{--riya:#4b97f0;--ava:#f08447;--dev:#2cc0a6;--tess:#e3a82b;--dex:#ee7fac;--leo:#58cc7c}}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:22px 0 10px}
+.pick label{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+select{font:600 15px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;max-width:100%}
+#note{min-height:1.5em}
+.xgrid{display:grid;grid-template-columns:280px 1fr;gap:16px;margin-top:18px;align-items:start}
 .specs{padding:6px}
-.spec{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:8px;padding:9px 10px;cursor:pointer}
-.spec:hover{background:var(--grid)}
-.spec[aria-current=true]{background:var(--grid);box-shadow:inset 3px 0 0 var(--accent)}
-.spec .t{display:flex;justify-content:space-between;gap:6px;font-weight:600}
-.spec .m{color:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}
-.ok{color:var(--good)}.no{color:var(--bad)}
-.panel{padding:14px 16px}
-.panel h2{font-size:15px;margin:0 0 2px}
-.legend{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 10px;font-size:12px;color:var(--ink2)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-svg{width:100%;height:auto;display:block;overflow:visible}
-svg text{fill:var(--ink2);font-size:11px}
-.cost{margin-top:16px}
-.cost .row{display:grid;grid-template-columns:48px 1fr 64px;align-items:center;gap:8px;margin:4px 0;font-size:12px}
-.cost .bar{height:10px;background:var(--grid);border-radius:3px}
-.cost .bar i{display:block;height:100%;border-radius:0 4px 4px 0}
-.cost .row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-details{margin-top:14px}
-summary{cursor:pointer;color:var(--ink2)}
-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
-th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-td.n{text-align:right;font-variant-numeric:tabular-nums}
-#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:7px;font-size:12px;max-width:340px;opacity:0;transition:opacity .08s;z-index:9}
-footer{margin-top:26px;color:var(--ink2);font-size:12px}
-a{color:var(--accent)}
-@media (max-width:760px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+.spec{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:7px;padding:10px 11px;cursor:pointer}
+.spec:hover{background:var(--rule-2)}
+.spec[aria-current=true]{background:var(--rule-2);box-shadow:inset 3px 0 0 var(--accent)}
+.spec .t{display:flex;justify-content:space-between;gap:8px;font:600 13.5px var(--mono)}
+.spec .m{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums;margin-top:2px}
+.ok{color:var(--good)}.no{color:var(--crit)}
+.panel{min-width:0}
+.panel h2{font:650 16px var(--mono);letter-spacing:0;margin-bottom:4px}
+#status{color:var(--ink-2);font-size:14px;margin-bottom:12px}
+.cost{margin-top:18px}
+.cost .row{display:grid;grid-template-columns:44px 1fr 56px;align-items:center;gap:10px;margin:6px 0;font-size:13.5px}
+.cost .bar{height:12px;background:var(--rule-2);border-radius:3px;overflow:hidden}
+.cost .bar i{display:block;height:100%;border-radius:0 3px 3px 0}
+.cost .row span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+#tbl{font-size:12.5px;margin-top:8px}
+#tbl td{white-space:normal;vertical-align:top}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);padding:8px 11px;border-radius:7px;font-size:12.5px;line-height:1.45;max-width:min(340px,calc(100vw - 24px));opacity:0;transition:opacity .08s;z-index:9}
+@media (max-width:800px){.xgrid{grid-template-columns:1fr}.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
 </style>
 </head>
 <body>
+<!--__MASTHEAD__-->
 <main>
-<h1>FlowSmith Run Explorer</h1>
-<p class="sub">A replay of real runs of a six-agent data-engineering harness on Claude Opus 5.5. Pick a run, pick a spec, and see which agent was working, what it cost, and when a guardrail or a budget stopped it. Specs build a synthetic Northwind Assurance warehouse. These runs were recorded while the coding agent could read the reference tests; results with hidden tests are in the README.</p>
-<div class="seg" id="runs" role="group" aria-label="Run"></div>
-<p class="note" id="note"></p>
-<div class="kpis" id="kpis"></div>
-<div class="grid">
+<p class="eyebrow">Run explorer</p>
+<h1>Replay a real run, agent by agent</h1>
+<p class="lede">Pick a run and a spec to see which agent was working, what each call cost, and where a guardrail or a budget stopped it.</p>
+<div class="pick"><label for="runs">Run</label><select id="runs"></select></div>
+<p class="sub" id="note"></p>
+<div class="tiles" id="kpis"></div>
+<div class="xgrid">
   <div class="card specs" id="specs" role="group" aria-label="Spec"></div>
   <div class="card panel">
     <h2 id="title"></h2>
-    <div class="m" id="status" style="color:var(--ink2)"></div>
+    <div id="status"></div>
     <div class="legend" id="legend"></div>
-    <svg id="chart" role="img" aria-label="Timeline of agent calls, tool calls and guardrail checks"></svg>
+    <div id="chartbox"></div>
     <div class="cost" id="cost"></div>
-    <details><summary>Table view of every event</summary><table id="tbl"></table></details>
+    <details><summary>Table of every event</summary><div class="scroll"><table id="tbl"></table></div></details>
   </div>
 </div>
-<footer>Costs are list-price estimates; the runs went through a Claude plan. One run per spec, except five repeat runs of streaming_serving (4 of 5 passed). Only metadata is shown, never prompts or generated code. Source: <a href="https://github.com/neo-bumblebee-ai/flowsmith">neo-bumblebee-ai/flowsmith</a>.</footer>
+<p class="foot">Costs are at list price. The first group of runs was graded with the tests hidden from the coder. The earlier runs were recorded while the coder could read the tests, and are kept for the record. Only metadata is shown, never prompts or generated code. <a href="https://github.com/neo-bumblebee-ai/flowsmith">FlowSmith on GitHub</a></p>
 </main>
 <div id="tip"></div>
 <script>
 const RUNS=__DATA__;
 const AGENTS=[["riya","Riya"],["ava","Ava"],["dev","Dev"],["tess","Tess"],["dex","Dex"],["leo","Leo"]];
 const LANES=[...AGENTS.map(a=>a[0]),"tools","guardrails","stops"];
-const LABEL={tools:"Tools",guardrails:"Guardrails",stops:"Stops"};
+const LABEL={tools:"Tools",guardrails:"Guardrails",stops:"End"};
 const $=id=>document.getElementById(id);
 const tip=$("tip");
-let run=RUNS[0],spec=null;
+let run=RUNS.find(r=>r.key==="hidden-sonnet-2")||RUNS[0],spec=null;
 const usd=v=>"$"+v.toFixed(2);
 const fmtT=s=>s>=60?Math.floor(s/60)+"m "+Math.round(s%60)+"s":Math.round(s)+"s";
 const cssv=n=>"var(--"+n+")";
@@ -94,65 +77,66 @@ function lane(e){
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function showTip(ev,html){tip.innerHTML=html;tip.style.opacity=1;moveTip(ev)}
-function moveTip(ev){tip.style.left=Math.min(ev.clientX+14,innerWidth-350)+"px";tip.style.top=(ev.clientY+14)+"px"}
+function moveTip(ev){tip.style.left=Math.max(8,Math.min(ev.clientX+14,innerWidth-tip.offsetWidth-8))+"px";tip.style.top=Math.max(8,Math.min(ev.clientY+14,innerHeight-tip.offsetHeight-8))+"px"}
+document.addEventListener("click",ev=>{if(!ev.target.closest("[data-i]"))hideTip()});
 function hideTip(){tip.style.opacity=0}
 
 function drawRuns(){
-  $("runs").innerHTML=RUNS.map(r=>`<button aria-pressed="${r===run}" data-k="${r.key}">${esc(r.label)}</button>`).join("");
-  $("runs").querySelectorAll("button").forEach(b=>b.onclick=()=>{run=RUNS.find(r=>r.key===b.dataset.k);spec=run.specs[0];draw()});
+  const groups=[...new Set(RUNS.map(r=>r.group))];
+  $("runs").innerHTML=groups.map(g=>`<optgroup label="${esc(g)}">${RUNS.filter(r=>r.group===g).map(r=>`<option value="${r.key}"${r===run?" selected":""}>${esc(r.label)}</option>`).join("")}</optgroup>`).join("");
+  $("runs").onchange=()=>{run=RUNS.find(r=>r.key===$("runs").value);spec=run.specs[0];draw()};
   $("note").textContent=run.note;
   const steps=run.specs.reduce((a,s)=>a+s.events.filter(e=>e.k==="llm"||e.k==="tool").length,0);
   const wall=run.specs.reduce((a,s)=>a+s.wall,0);
   $("kpis").innerHTML=[[run.passed+"/"+run.total,"specs passed"],[usd(run.cost),"cost at list price"],[fmtT(wall),"total wall time"],[steps,"model and tool calls"]]
-    .map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
+    .map(k=>`<div class="tile"><div class="v">${k[0]}</div><div class="d">${k[1]}</div></div>`).join("");
 }
 function drawSpecs(){
   $("specs").innerHTML=run.specs.map(s=>`<button class="spec" data-id="${s.id}" aria-current="${s===spec}">
-    <div class="t"><span>${s.id.replace(/_/g," ")}</span><span class="${s.passed?"ok":"no"}">${s.passed?"✓ pass":"✕ fail"}</span></div>
+    <div class="t"><span>${s.id}</span><span class="${s.passed?"ok":"no"}">${s.passed?"✓":"✕"}</span></div>
     <div class="m">${usd(s.cost)} · ${fmtT(s.wall)}${s.passed?"":" · "+esc(s.stop.replace(/^cost budget.*/,"cost cap"))}</div></button>`).join("");
   $("specs").querySelectorAll(".spec").forEach(b=>b.onclick=()=>{spec=run.specs.find(s=>s.id===b.dataset.id);draw()});
 }
 function drawChart(){
-  const W=760,L=84,R=12,T=8,rowH=26,H=T+LANES.length*rowH+26;
+  const W=Math.max(300,$("chartbox").clientWidth),L=80,R=12,T=8,rowH=26,H=T+LANES.length*rowH+26,NT=W<520?3:5;
   const maxT=Math.max(1,...spec.events.map(e=>e.e));
   const x=t=>L+(t/maxT)*(W-L-R);
   let g="";
-  for(let i=0;i<=5;i++){const t=maxT*i/5,xx=x(t);g+=`<line x1="${xx}" x2="${xx}" y1="${T}" y2="${H-24}" stroke="var(--grid)"/><text x="${xx}" y="${H-8}" text-anchor="middle">${fmtT(t)}</text>`}
+  for(let i=0;i<=NT;i++){const t=maxT*i/NT,xx=x(t);g+=`<line x1="${xx}" x2="${xx}" y1="${T}" y2="${H-24}" stroke="var(--rule-2)"/><text x="${xx}" y="${H-8}" text-anchor="${i===NT?"end":i?"middle":"start"}">${fmtT(t)}</text>`}
   LANES.forEach((l,i)=>{
     const y=T+i*rowH;
     const name=LABEL[l]||AGENTS.find(a=>a[0]===l)[1];
-    g+=`<text x="${L-8}" y="${y+rowH/2+4}" text-anchor="end">${name}</text><line x1="${L}" x2="${W-R}" y1="${y+rowH}" y2="${y+rowH}" stroke="var(--grid)"/>`;
+    g+=`<text x="${L-8}" y="${y+rowH/2+4}" text-anchor="end">${name}</text><line x1="${L}" x2="${W-R}" y1="${y+rowH}" y2="${y+rowH}" stroke="var(--rule-2)"/>`;
   });
   spec.events.forEach((e,i)=>{
     const l=lane(e);if(!l)return;
     if(e.k==="role"||e.k==="plan_signoff")return;
     const y=T+LANES.indexOf(l)*rowH;
-    const col=l==="tools"?"var(--ink2)":l==="guardrails"?"var(--ink2)":l==="stops"?"var(--bad)":cssv(l);
+    const col=l==="tools"?"var(--ink-3)":l==="guardrails"?"var(--ink-3)":l==="stops"?"var(--crit)":cssv(l);
     const x0=x(e.s),w=Math.max(3,x(e.e)-x(e.s));
     if(e.k==="llm"){
       g+=`<rect data-i="${i}" x="${x0}" y="${y+5}" width="${w}" height="${rowH-10}" rx="3" fill="${col}" stroke="var(--surface)" stroke-width="2"/>`;
     }else if(e.k==="stop"){
-      g+=`<path data-i="${i}" d="M${x0-6} ${y+5}l12 ${rowH-10}m0 -${rowH-10}l-12 ${rowH-10}" stroke="${col}" stroke-width="2.5" stroke-linecap="round"/><circle data-i="${i}" cx="${x0}" cy="${y+rowH/2}" r="10" fill="transparent"/>`;
+      g+=(e.ok?`<circle data-i="${i}" cx="${x0}" cy="${y+rowH/2}" r="5" fill="var(--good)"/>`:`<path data-i="${i}" d="M${x0-6} ${y+5}l12 ${rowH-10}m0 -${rowH-10}l-12 ${rowH-10}" stroke="${col}" stroke-width="2.5" stroke-linecap="round"/>`)+`<circle data-i="${i}" cx="${x0}" cy="${y+rowH/2}" r="10" fill="transparent"/>`;
     }else{
       g+=`<rect data-i="${i}" x="${x0-1}" y="${y+9}" width="3" height="${rowH-18}" rx="1.5" fill="${col}" opacity="${e.ok?.55:1}"/><rect data-i="${i}" x="${x0-5}" y="${y+3}" width="11" height="${rowH-6}" fill="transparent"/>`;
     }
   });
-  $("chart").setAttribute("viewBox",`0 0 ${W} ${H}`);
-  $("chart").innerHTML=g;
-  $("chart").querySelectorAll("[data-i]").forEach(el=>{
+  $("chartbox").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Timeline of agent calls, tool calls and guardrail checks">${g}</svg>`;
+  $("chartbox").querySelectorAll("[data-i]").forEach(el=>{
     const e=spec.events[+el.dataset.i];
     const who=e.n.charAt(0).toUpperCase()+e.n.slice(1);
-    let h=`<b>${e.k==="llm"?who+" · model call":e.k==="stop"?"Stopped":e.k==="tool"?"Tool · "+esc(e.n):"Guardrail · "+esc(e.n)}</b>`;
+    let h=`<b>${e.k==="llm"?who+" · model call":e.k==="stop"?(e.ok?"Finished":"Stopped early"):e.k==="tool"?"Tool · "+esc(e.n):"Guardrail · "+esc(e.n)}</b>`;
     if(e.k==="llm")h+=`<br>${usd(e.c)} · ${e.ti.toLocaleString()} in / ${e.to.toLocaleString()} out · ${fmtT(e.e-e.s)}`;
     if(e.l)h+=`<br>${esc(e.l)}`;
     if(e.k==="guardrail")h+=`<br>${e.ok?"allowed":"blocked"}`;
-    el.addEventListener("mouseenter",ev=>showTip(ev,h));el.addEventListener("mousemove",moveTip);el.addEventListener("mouseleave",hideTip);
+    el.addEventListener("mouseenter",ev=>showTip(ev,h));el.addEventListener("mousemove",moveTip);el.addEventListener("mouseleave",hideTip);el.addEventListener("click",ev=>{ev.stopPropagation();showTip(ev,h)});
   });
 }
 function drawCost(){
   const by={};spec.events.filter(e=>e.k==="llm").forEach(e=>by[e.n]=(by[e.n]||0)+e.c);
   const max=Math.max(0.0001,...Object.values(by));
-  $("cost").innerHTML="<b style='font-size:12px'>Cost by agent</b>"+AGENTS.map(([k,n])=>{const v=by[k]||0;
+  $("cost").innerHTML="<h3>Cost by agent</h3>"+AGENTS.map(([k,n])=>{const v=by[k]||0;
     return `<div class="row"><span>${n}</span><div class="bar"><i style="width:${v/max*100}%;background:${cssv(k)}"></i></div><span>${usd(v)}</span></div>`}).join("");
 }
 function drawTable(){
@@ -161,12 +145,13 @@ function drawTable(){
 }
 function draw(){
   drawRuns();drawSpecs();
-  $("title").textContent=spec.id.replace(/_/g," ");
+  $("title").textContent=spec.id;
   $("status").innerHTML=spec.passed?`<span class="ok">✓ Passed</span> ${esc(spec.grade)} · ${usd(spec.cost)} · ${fmtT(spec.wall)}`:`<span class="no">✕ Stopped</span> ${esc(spec.stop)} · ${usd(spec.cost)} · ${fmtT(spec.wall)}`;
-  $("legend").innerHTML=AGENTS.map(([k,n])=>`<span><i style="background:${cssv(k)}"></i>${n}</span>`).join("")+`<span><i style="background:var(--ink2)"></i>Tool or guardrail check</span><span class="no">✕ stop</span>`;
+  $("legend").innerHTML=AGENTS.map(([k,n])=>`<span><i style="background:${cssv(k)}"></i>${n}</span>`).join("")+`<span><i style="background:var(--ink-3)"></i>Tool or guardrail check</span><span><i style="background:var(--good);border-radius:50%"></i>Finished</span><span class="no">✕ Stopped early</span>`;
   drawChart();drawCost();drawTable();
 }
 spec=run.specs[0];draw();
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(drawChart,150)});
 </script>
 </body>
 </html>
