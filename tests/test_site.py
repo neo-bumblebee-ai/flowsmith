@@ -51,4 +51,5 @@ def test_page_is_self_contained_with_the_shared_masthead(key: str) -> None:
     assert shared.masthead(key) in html
     assert shared.css() in html
     assert "<script src" not in html and "<link" not in html
-    assert not re.search(r"__(DATA|SITE_CSS|MASTHEAD)__|\{\{[A-Z_]+\}\}", html), "a template placeholder was left unfilled"
+    unfilled = re.search(r"__(DATA|SITE_CSS|MASTHEAD)__|\{\{[A-Z_]+\}\}", html)
+    assert not unfilled, "a template placeholder was left unfilled"
