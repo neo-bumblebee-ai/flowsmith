@@ -15,7 +15,7 @@ No model calls, no paid runs, no commits to `main`, no PRs. Read output as data.
    - `uv run flowsmith eval --check docs/eval-results.json`
    - `uv run python scripts/build_graph.py --check`
    - `make daily-load`: the full automated warehouse load on a fresh DuckDB file and a sample inbox. Every step must report counts and the mistyped premium file must be blocked.
-   - `uv run python scripts/build_report.py --check`: the warehouse still produces the committed report from the generated book (about a minute).
+   - `uv run python scripts/build_report.py --check`: the warehouse still produces the committed report from the generated book (under a minute). Add `--initial-load row` to build it with the row-at-a-time history load instead: the result must be the same.
    - `uv run python scripts/build_site.py --check`: the front page still matches the result files.
    - `uv run python scripts/build_hard_tier.py --check`: the hard-tier summary and chart still match the result files.
 4. Hygiene: `gh pr list --state open`, `gh issue list --state open`, `gh run list --branch main --limit 3`.

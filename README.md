@@ -334,13 +334,32 @@ All names and rows are synthetic. Northwind Assurance is fictional.
 
 ```bash
 make daily-load        # fresh warehouse plus a sample inbox, prints what each step did
+make initial-load      # the one-time history load. MODE=row or MODE=bulk (default)
 ```
 
 ### Reporting
 
 `warehouse/reporting.py` (spec 12) is the layer a dashboard reads. It rebuilds four marts in one transaction: premium by month, claim status, a credit watchlist, and load health per batch. Amounts are never added across currencies. The sample files under `examples/northwind/data` are tiny on purpose: each row tests one rule. For a report worth reading, `scripts/northwind_book.py` generates a year of business from one seed (about 1,000 policies, 9,000 premium postings, 2,200 claim transactions and 7,000 monthly credit exposures, in three currencies). `scripts/build_report.py` loads the closing week through `warehouse.daily` one business day at a time, builds earned premium and the loss triangles, and writes a self-contained page, **[the warehouse report](https://neo-bumblebee-ai.github.io/flowsmith/report/)**. The page ends with reconciliations: rows delivered against rows loaded, rejected and parked, and money totals computed two independent ways. Tests fail if the committed page drifts or if any reconciliation breaks.
 
-The reference loaders are written for clarity and work a row at a time, so this is a correctness benchmark, not a performance one. The five loads take about 50 seconds.
+The reference loaders are written for clarity and work a row at a time: look up the policy, check the row, insert it. That is the right shape for a daily load of a few thousand rows and the wrong one for taking on years of history. So the first load has a switch:
+
+```bash
+cd examples/northwind
+PYTHONPATH=. uv run --project ../.. python -m initial_load --mode row --demo    # the reference loaders, one row at a time
+PYTHONPATH=. uv run --project ../.. python -m initial_load --mode bulk --demo   # the same rules, one join per feed
+```
+
+`initial_load/bulk.py` is set-based: each feed is joined once to the dimension versions in effect on each row's date, good rows are written in feed order, and the few bad rows go through the same reject and late-arrival functions the row loaders call. Both modes run the same seven checkpointed steps, so `warehouse.daily` carries on from either. `tests/test_initial_load.py` loads the same extracts both ways and fails if any row in any table differs, and the report page is byte for byte the same whichever mode builds it.
+
+| Book | Rows in the four feeds | Row at a time | Bulk |
+|---|---:|---:|---:|
+| The report's book | 17,490 | 15.3 s | 0.25 s |
+| 10 times larger | 173,859 | 169 s | 0.57 s |
+| 100 times larger | 1,721,627 | not run | 2.2 s |
+
+At the first two sizes all 33 tables were compared after both loads and no row differed.
+
+Times are from one laptop and are a record, not a test (`scripts/bench_initial_load.py`, results in `docs/initial-load.json`). The row load was not run at the largest size.
 
 ```bash
 make report            # generated book, five daily loads, then docs/report/index.html

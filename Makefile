@@ -1,4 +1,4 @@
-.PHONY: install lint test eval graph daily-load report site mutation hard-tier fuzz-expected offline demo
+.PHONY: install lint test eval graph daily-load initial-load report site mutation hard-tier fuzz-expected offline demo
 
 install:
 	uv sync
@@ -18,6 +18,10 @@ graph:
 
 daily-load:
 	cd examples/northwind && PYTHONPATH=. uv run --project ../.. python -m warehouse.daily --demo
+
+MODE ?= bulk
+initial-load:
+	cd examples/northwind && PYTHONPATH=. uv run --project ../.. python -m initial_load --mode $(MODE) --demo
 
 report:
 	uv run python scripts/build_report.py

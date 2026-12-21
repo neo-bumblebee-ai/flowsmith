@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import northwind_book as nb  # noqa: E402
 import site_shared as shared  # noqa: E402
+from initial_load import MODES, initial_load  # noqa: E402
 from warehouse.daily import run_daily  # noqa: E402
 from warehouse.earning import build_earned_premium, build_unearned  # noqa: E402
 from warehouse.reporting import build_reports  # noqa: E402
@@ -34,6 +35,7 @@ from warehouse.triangle import build_triangle  # noqa: E402
 OUT_JSON = ROOT / "docs" / "report" / "data.json"
 OUT_HTML = ROOT / "docs" / "report" / "index.html"
 TEMPLATE = Path(__file__).resolve().parent / "report_template.html"
+BENCH = ROOT / "docs" / "initial-load.json"  # recorded by scripts/bench_initial_load.py
 AS_OF = nb.VALUATION.isoformat()
 MONEY = "DECIMAL(18,2)"
 # Policy attributes for a fact row: the current version of the policy.
@@ -65,8 +67,12 @@ def _one(con, sql: str, params: list | None = None):
     return row[0] if row else None
 
 
-def _load(work: Path) -> tuple[Path, list[dict], dict[str, int]]:
-    """Run the closing week one day at a time. Each day gets that day's extracts and inbox files."""
+def _load(work: Path, mode: str = "bulk") -> tuple[Path, list[dict], dict[str, int]]:
+    """Run the closing week one day at a time. Each day gets that day's extracts and inbox files.
+
+    The first day carries the whole year so far. ``mode`` picks how that history is loaded: in
+    bulk, or one row at a time. Both give the same report, byte for byte.
+    """
     book = nb.Book()
     db, data, inbox = work / "northwind.duckdb", work / "data", work / "inbox"
     runs: list[dict] = []
@@ -76,6 +82,16 @@ def _load(work: Path) -> tuple[Path, list[dict], dict[str, int]]:
             shutil.rmtree(data)
         staged = nb.write_extracts(book, data, day)
         files = nb.write_inbox(book, inbox, day)
+        if mode == "bulk" and day == nb.BATCH_DAYS[0]:
+            initial_load(
+                db,
+                data,
+                day.isoformat(),
+                mode="bulk",
+                rules_path=NORTHWIND / "dq" / "rules.yaml",
+                outbox=work / "outbox",
+                notifiers=[],
+            )
         result = run_daily(
             db,
             data,
@@ -367,9 +383,9 @@ def _controls(con, staged: dict[str, int]) -> list[dict]:
 
 
 @cache
-def _pack() -> dict:
+def _pack(mode: str = "bulk") -> dict:
     with tempfile.TemporaryDirectory(prefix="northwind-report-") as tmp:
-        db, runs, staged = _load(Path(tmp))
+        db, runs, staged = _load(Path(tmp), mode)
         con = connect(db)
         try:
             currencies = [row[0] for row in con.execute("SELECT currency_code FROM dim_currency ORDER BY 1").fetchall()]
@@ -413,14 +429,15 @@ def _pack() -> dict:
                     [AS_OF],
                 ),
                 "controls": _controls(con, staged),
+                "initial_load": json.loads(BENCH.read_text(encoding="utf-8")),
             }
         finally:
             con.close()
 
 
-def build() -> tuple[str, str]:
+def build(mode: str = "bulk") -> tuple[str, str]:
     """Return the report JSON text and the page HTML."""
-    report = _pack()
+    report = _pack(mode)
     data = json.dumps(report, indent=1, default=str, sort_keys=True) + "\n"
     inline = json.dumps(report, default=str, sort_keys=True, separators=(",", ":")).replace("</", "<\\/")
     html = shared.fill(TEMPLATE.read_text(encoding="utf-8"), "report")
@@ -430,8 +447,14 @@ def build() -> tuple[str, str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail if the committed report is stale")
+    parser.add_argument(
+        "--initial-load",
+        choices=MODES,
+        default="bulk",
+        help="how the first day's history is loaded. The report is the same either way.",
+    )
     args = parser.parse_args(argv)
-    data, html = build()
+    data, html = build(args.initial_load)
     if args.check:
         stale = [
             str(path.relative_to(ROOT))

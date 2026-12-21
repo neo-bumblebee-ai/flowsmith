@@ -2274,6 +2274,56 @@
    "source": "premiums"
   }
  ],
+ "initial_load": {
+  "bulk_repeats": 3,
+  "duckdb": "2.0.1",
+  "machine": "Darwin arm64",
+  "python": "3.14.3",
+  "runs": [
+   {
+    "bulk_seconds": 0.25,
+    "factor": 1,
+    "feed_rows": {
+     "claims": 2182,
+     "credit_decisions": 1054,
+     "exposure_month": 6110,
+     "premiums": 8144
+    },
+    "policies": 1071,
+    "row_seconds": 15.28,
+    "rows": 17490,
+    "tables_compared": 33
+   },
+   {
+    "bulk_seconds": 0.57,
+    "factor": 10,
+    "feed_rows": {
+     "claims": 21363,
+     "credit_decisions": 10353,
+     "exposure_month": 61529,
+     "premiums": 80614
+    },
+    "policies": 10753,
+    "row_seconds": 169.4,
+    "rows": 173859,
+    "tables_compared": 33
+   },
+   {
+    "bulk_seconds": 2.19,
+    "factor": 100,
+    "feed_rows": {
+     "claims": 212165,
+     "credit_decisions": 100055,
+     "exposure_month": 600566,
+     "premiums": 808841
+    },
+    "policies": 107278,
+    "row_seconds": null,
+    "rows": 1721627,
+    "tables_compared": 0
+   }
+  ]
+ },
  "runs": [
   {
    "batch_id": "2024-12-23",

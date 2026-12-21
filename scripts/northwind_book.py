@@ -172,8 +172,11 @@ def _month_ends(first: date, last: date, *, partial: bool = False) -> list[date]
 
 
 def _name(rng: Rng, kinds: list[str], used: set[str]) -> str:
+    crowded = len(used) >= len(_FIRST) * len(_SECOND) * len(kinds) // 2
     while True:
         name = f"{rng.pick(_FIRST)}{rng.pick(_SECOND)} {rng.pick(kinds)}"
+        if crowded:  # a larger book runs out of distinct names, so number them
+            name = f"{name} {len(used) + 1}"
         if name not in used:
             used.add(name)
             return name
@@ -182,8 +185,16 @@ def _name(rng: Rng, kinds: list[str], used: set[str]) -> str:
 class Book:
     """Every feed of the year as lists of rows, each with the day it became known."""
 
-    def __init__(self, seed: int = SEED) -> None:
+    def __init__(
+        self,
+        seed: int = SEED,
+        *,
+        policyholders: int = N_POLICYHOLDERS,
+        policies: int = N_POLICIES,
+        buyers: int = N_BUYERS,
+    ) -> None:
         self.rng = Rng(seed)
+        self.n_policyholders, self.n_policies, self.n_buyers = policyholders, policies, buyers
         self.policyholders: list[tuple[date, list]] = []
         self.buyers: list[tuple[date, list]] = []
         self.policies: list[tuple[date, list]] = []
@@ -211,7 +222,7 @@ class Book:
         self.holder_info: dict[str, tuple[str, str]] = {}
         codes = [row[0] for row in COUNTRIES]
         weights = [row[4] for row in COUNTRIES]
-        for number in range(1, N_POLICYHOLDERS + 1):
+        for number in range(1, self.n_policyholders + 1):
             holder_id = f"PH{number:04d}"
             name, country = _name(rng, _HOLDER_KIND, used), rng.weighted(codes, weights)
             self.holder_info[holder_id] = (name, country)
@@ -227,7 +238,7 @@ class Book:
         weights = [row[4] for row in COUNTRIES]
         grades = [row[0] for row in GRADES]
         grade_weights = [row[1] for row in GRADES]
-        for number in range(1, N_BUYERS + 1):
+        for number in range(1, self.n_buyers + 1):
             buyer_id = f"BY{number:04d}"
             name, country = _name(rng, _BUYER_KIND, used), rng.weighted(codes, weights)
             industry, grade = rng.pick(INDUSTRIES), rng.weighted(grades, grade_weights)
@@ -255,9 +266,9 @@ class Book:
         self.policy_info: dict[str, dict] = {}
         txn_no = premium_no = 0
         earned_by_month: dict[tuple[str, date], float] = {}
-        for number in range(1, N_POLICIES + 1):
+        for number in range(1, self.n_policies + 1):
             policy_id = f"POL{number:05d}"
-            holder_id = f"PH{rng.between(1, N_POLICYHOLDERS):04d}"
+            holder_id = f"PH{rng.between(1, self.n_policyholders):04d}"
             product = rng.weighted(codes, shares)
             currency = currency_of[self.holder_info[holder_id][1]]
             inception = rng.weighted(starts, [26, 10, 17, 7, 40]) or YEAR_START + timedelta(days=rng.between(1, 334))
@@ -430,7 +441,7 @@ class Book:
             if info["product"] != "TC":
                 continue
             for _ in range(rng.between(1, 3)):
-                buyer_id = f"BY{rng.between(1, N_BUYERS):04d}"
+                buyer_id = f"BY{rng.between(1, self.n_buyers):04d}"
                 pair = (buyer_id, info["holder"])
                 if pair in seen:
                     continue
@@ -569,7 +580,7 @@ class Book:
                     [
                         f"CD{self._decision_no:05d}",
                         f"BY9{index:03d}",
-                        f"PH{rng.between(1, N_POLICYHOLDERS):04d}",
+                        f"PH{rng.between(1, self.n_policyholders):04d}",
                         "50000",
                         "0",
                         "cancel",

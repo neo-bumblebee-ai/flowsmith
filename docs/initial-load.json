@@ -1,0 +1,50 @@
+{
+ "machine": "Darwin arm64",
+ "python": "3.14.3",
+ "duckdb": "2.0.1",
+ "bulk_repeats": 3,
+ "runs": [
+  {
+   "factor": 1,
+   "policies": 1071,
+   "feed_rows": {
+    "premiums": 8144,
+    "claims": 2182,
+    "credit_decisions": 1054,
+    "exposure_month": 6110
+   },
+   "rows": 17490,
+   "bulk_seconds": 0.25,
+   "row_seconds": 15.28,
+   "tables_compared": 33
+  },
+  {
+   "factor": 10,
+   "policies": 10753,
+   "feed_rows": {
+    "premiums": 80614,
+    "claims": 21363,
+    "credit_decisions": 10353,
+    "exposure_month": 61529
+   },
+   "rows": 173859,
+   "bulk_seconds": 0.57,
+   "row_seconds": 169.4,
+   "tables_compared": 33
+  },
+  {
+   "factor": 100,
+   "policies": 107278,
+   "feed_rows": {
+    "premiums": 808841,
+    "claims": 212165,
+    "credit_decisions": 100055,
+    "exposure_month": 600566
+   },
+   "rows": 1721627,
+   "bulk_seconds": 2.19,
+   "row_seconds": null,
+   "tables_compared": 0
+  }
+ ]
+}
