@@ -46,7 +46,7 @@ BOOTSTRAP = uv run --extra stream --env-file .env python deploy/superset/bootstr
 
 superset:
 	uv run python deploy/make_env.py
-	$(COMPOSE) up --build -d --wait postgres superset
+	$(COMPOSE) up --build -d --wait postgres superset gateway
 	$(BOOTSTRAP)
 
 superset-down:
@@ -55,6 +55,6 @@ superset-down:
 demo:
 	uv run python deploy/make_env.py
 	$(COMPOSE) up --build -d
-	$(COMPOSE) up -d --wait postgres superset
+	$(COMPOSE) up -d --wait postgres superset gateway
 	$(COMPOSE) wait consumer
 	$(BOOTSTRAP)

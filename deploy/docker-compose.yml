@@ -44,6 +44,9 @@ services:
       postgres:
         condition: service_healthy
     environment:
+      # One worker: the caches in superset_config.py live in its memory.
+      SERVER_WORKER_AMOUNT: "1"
+      SERVER_THREADS_AMOUNT: "16"
       SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Set SUPERSET_SECRET_KEY in .env}
       SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:?Set SUPERSET_ADMIN_PASSWORD in .env}
     ports:
@@ -55,12 +58,30 @@ services:
         superset db upgrade
         superset fab create-admin --username admin --firstname Ada --lastname Meridian --email admin@northwind.example --password "$$SUPERSET_ADMIN_PASSWORD" || true
         superset init
-        superset run -h 0.0.0.0 -p 8088 --with-threads
+        exec /usr/bin/run-server.sh
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8088/health"]
       interval: 5s
       start_period: 180s
       retries: 20
+
+  # What a tunnel may point at. See gateway/default.conf.template and docs/PUBLIC_DASHBOARD.md.
+  gateway:
+    image: nginx:1.30.9-alpine
+    depends_on:
+      superset:
+        condition: service_healthy
+        restart: true
+    environment:
+      PUBLIC_DASHBOARD: ${PUBLIC_DASHBOARD:-northwind-warehouse}
+    volumes:
+      - ./gateway/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    ports:
+      - "127.0.0.1:8090:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/gateway-health"]
+      interval: 5s
+      retries: 10
 
   producer:
     build:

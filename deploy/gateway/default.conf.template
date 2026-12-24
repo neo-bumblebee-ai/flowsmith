@@ -1,0 +1,94 @@
+# The only door from the internet to Superset. It passes what the public dashboard needs and
+# answers 404 to everything else, so the login page, the admin screens and the security API are
+# never reachable from outside. Admin work stays on http://127.0.0.1:8088.
+#
+# ${PUBLIC_DASHBOARD} is filled in from the environment when the container starts.
+
+upstream superset {
+    server superset:8088;
+    keepalive 16;
+}
+
+# Matched on the decoded, normalised path. Each rule is anchored at both ends and allows plain
+# characters only. The same path is what goes to Superset.
+map "$request_method $uri" $allowed {
+    default 0;
+    "~^(GET|HEAD) /static/[A-Za-z0-9_./@~+-]+\z" 1;
+    "~^(GET|HEAD) /superset/dashboard/${PUBLIC_DASHBOARD}/\z" 1;
+    "~^GET /superset/language_pack/[A-Za-z_]+/\z" 1;
+    "~^GET /api/v1/dashboard/(${PUBLIC_DASHBOARD}|[0-9]+)(/charts|/datasets|/tabs)?\z" 1;
+    "~^POST /api/v1/chart/data\z" 1;
+    "~^POST /api/v1/dashboard/[0-9]+/filter_state\z" 1;
+    "~^(GET|PUT) /api/v1/dashboard/[0-9]+/filter_state/[A-Za-z0-9_-]+\z" 1;
+    "~^GET /api/v1/me/roles/\z" 1;
+}
+
+# Visitors get the page without Superset's menu and login link. Phones start with the filters folded.
+map $http_user_agent $view {
+    default "?standalone=1";
+    "~*Mobile" "?standalone=1&expand_filters=0";
+}
+
+# Tailscale adds the visitor's address as the last X-Forwarded-For entry. This port listens on
+# loopback only, so nothing but the tunnel can set it.
+set_real_ip_from 0.0.0.0/0;
+real_ip_header X-Forwarded-For;
+
+limit_req_zone $binary_remote_addr zone=pages:10m rate=30r/s;
+limit_req_zone $binary_remote_addr zone=queries:10m rate=10r/s;
+limit_conn_zone $binary_remote_addr zone=visitors:10m;
+limit_req_status 429;
+limit_conn_status 429;
+
+server {
+    listen 8080;
+    server_name _;
+    server_tokens off;
+    absolute_redirect off;
+    client_max_body_size 256k;
+    client_body_timeout 10s;
+    client_header_timeout 10s;
+    limit_conn visitors 40;
+
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Host "";
+    proxy_set_header X-Forwarded-Port "";
+    proxy_set_header X-Forwarded-Prefix "";
+    # Visitors have no account, so no credentials go through.
+    proxy_set_header Authorization "";
+    proxy_set_header X-GuestToken "";
+    proxy_read_timeout 60s;
+
+    add_header X-Robots-Tag "noindex" always;
+
+    location = / {
+        return 302 /superset/dashboard/${PUBLIC_DASHBOARD}/$view;
+    }
+    location = /superset/dashboard/${PUBLIC_DASHBOARD}/ {
+        if ($allowed = 0) { return 404; }
+        if ($arg_standalone = "") { return 302 $uri$view; }
+        limit_req zone=pages burst=300 nodelay;
+        proxy_pass http://superset$uri$is_args$args;
+    }
+    location = /gateway-health {
+        access_log off;
+        return 204;
+    }
+    # Usage beacons from the page. Superset would write a row for each.
+    location = /superset/log/ {
+        return 204;
+    }
+    location = /api/v1/chart/data {
+        if ($allowed = 0) { return 404; }
+        limit_req zone=queries burst=80;
+        proxy_pass http://superset$uri$is_args$args;
+    }
+    location / {
+        if ($allowed = 0) { return 404; }
+        limit_req zone=pages burst=300 nodelay;
+        proxy_pass http://superset$uri$is_args$args;
+    }
+}

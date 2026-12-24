@@ -412,7 +412,9 @@ Open http://127.0.0.1:8088 and sign in as `admin` with `SUPERSET_ADMIN_PASSWORD`
 
 `make demo` adds the stream: Redpanda, a producer and a consumer, and a second dashboard, Credit Risk Live. The demo stream is seven events, so that dashboard shows the path working and little more.
 
-Every port binds to `127.0.0.1`. CI tests the tables and the bundle but does not start the containers.
+**Sharing it.** `http://127.0.0.1:8090` serves the warehouse dashboard read only, without a login, and nothing else. That is the address to put behind a tunnel: see [docs/PUBLIC_DASHBOARD.md](docs/PUBLIC_DASHBOARD.md).
+
+Every port binds to `127.0.0.1`. CI tests the tables, the bundle and the gateway's rules but does not start the containers.
 
 Offline checks stay `uv run pytest` and `uv run flowsmith eval`.
 

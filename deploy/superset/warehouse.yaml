@@ -4,6 +4,7 @@
 
 title: Northwind Warehouse
 slug: northwind-warehouse
+public: true  # opens without a login
 schema: bi
 
 filters:
