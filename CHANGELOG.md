@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Click to filter in Superset. A click on a month, bar, heatmap cell or bubble now filters the whole dashboard. Superset 6.1 ignores those clicks, so the image takes its web files from a fork of the same version, pinned by checksum.
 - Superset on the warehouse. `make superset` publishes nine tables to Postgres and creates the Northwind Warehouse dashboard: five tabs, 41 charts and 13 filters, with light and dark themes, defined in `deploy/superset/warehouse.yaml`. `tests/test_superset.py` checks the published totals and the loss triangle against the warehouse report.
 - **Fix: the Docker demo never produced a dashboard.** The bootstrap only registered a database, at an address Superset could not reach, and the image had no Postgres driver. The stream consumer could also start before Postgres, or read nothing because the producer held the topic's only partition. `make demo` now runs end to end and builds the Credit Risk Live dashboard. The placeholder `credit_risk_live.zip` is gone.
 - **Fix: Dev now reads the spec.** Dev's prompt held the spec's interface section and Ava's design, so fixed data in another section of the spec reached Dev only if the design copied it. Dev's system prompt now carries the rest of the spec verbatim. Spec 7 (`streaming_serving`) now states each event's keys and what `approval_rate`, `utilization` and `over_limit_alerts` return. After both changes Opus 5.5 and Sonnet 5.5 each passed that spec on the first attempt with hidden tests (one run each, $2.10 together at list price).

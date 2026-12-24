@@ -32,6 +32,11 @@ def _title(column: str) -> str:
     return f"upper({column}[1]) || replace({column}[2:], '_', ' ')"
 
 
+def _grade_rank(column: str) -> str:
+    grades = " ".join(f"WHEN '{grade}' THEN '{n}. {grade}'" for n, grade in enumerate(("A", "BBB", "BB", "B"), start=1))
+    return f"CASE {column} {grades} ELSE '5. CCC' END"
+
+
 # One row per policy with everything a reader may filter by. Every policy-level table joins it,
 # so a dashboard filter on any of these names reaches every chart.
 _POLICY_VIEW = f"""
@@ -107,7 +112,7 @@ QUERIES = {
     """,
     "claim": f"""
         SELECT s.claim_id, s.policy_id, {_ATTRS}, {_title("s.status")} AS claim_status,
-               CAST(l.reported_at AS DATE) AS reported_on,
+               CAST(l.reported_at AS DATE) AS reported_on, strftime(l.reported_at, '%Y-%m') AS origin_month,
                date_diff('day', CAST(l.reported_at AS DATE), DATE '{AS_OF}') AS age_days,
                s.days_to_first_payment, s.total_paid AS paid_amount,
                CASE WHEN s.status = 'closed' THEN 0 ELSE s.latest_reserve END AS open_reserve
@@ -139,8 +144,7 @@ QUERIES = {
     "credit_exposure": f"""
         SELECT f.month_end, b.legal_name AS buyer_name, {_title("f.industry")} AS buyer_industry,
                bc.name AS buyer_country, f.risk_grade,
-               CASE f.risk_grade WHEN 'A' THEN '1. A' WHEN 'BBB' THEN '2. BBB' WHEN 'BB' THEN '3. BB'
-                    WHEN 'B' THEN '4. B' ELSE '5. CCC' END AS grade_rank,
+               {_grade_rank("f.risk_grade")} AS grade_rank,
                h.name AS client_name, hc.name AS client_country,
                hc.region AS client_region, v.broker_name, f.currency_code,
                CAST(f.approved_limit AS {MONEY}) AS approved_limit,
@@ -159,7 +163,8 @@ QUERIES = {
     "credit_decision": f"""
         SELECT f.decision_id, f.decision_date, {_title("f.decision_type")} AS decision_type,
                {_title("f.reason")} AS reason, b.legal_name AS buyer_name, {_title("b.industry")} AS buyer_industry,
-               b.risk_grade, h.name AS client_name, hc.name AS client_country, hc.region AS client_region,
+               b.risk_grade, {_grade_rank("b.risk_grade")} AS grade_rank,
+               h.name AS client_name, hc.name AS client_country, hc.region AS client_region,
                l.currency_code, CAST(f.requested_amount AS {MONEY}) AS requested_amount,
                CAST(f.approved_amount AS {MONEY}) AS approved_amount
         FROM fact_credit_decision f
