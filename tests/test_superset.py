@@ -97,6 +97,18 @@ def test_triangle_and_credit_match_the_warehouse_report(tables) -> None:
         assert sum(row["over_limit_flag"] for row in latest) == sum(item["over_limit"] for item in grades)
 
 
+def _values(table: dict, column: str) -> set:
+    at = list(table["columns"]).index(column)
+    return {row[at] for row in table["rows"]}
+
+
+def test_clicks_reach_the_charts_beside_them(tables) -> None:
+    """A click filters by column name, so neighbouring tables must share the name and its values."""
+    assert _values(tables["claim_development"], "origin_month") == _values(tables["claim"], "origin_month")
+    assert _values(tables["credit_decision"], "grade_rank") <= _values(tables["credit_exposure"], "grade_rank")
+    assert _values(tables["credit_exposure"], "grade_rank") == {"1. A", "2. BBB", "3. BB", "4. B", "5. CCC"}
+
+
 def test_charts_use_real_columns_and_metrics(specs) -> None:
     for spec in specs:
         rows = [row for tab in spec["tabs"].values() for row in tab]
