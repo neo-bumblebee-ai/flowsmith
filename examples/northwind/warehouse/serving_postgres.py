@@ -174,6 +174,11 @@ class PostgresServing:
         )
 
     def record_error(self, event: dict[str, Any], rule_id: str, reason: str) -> None:
+        # A restarted consumer replays the stream, so a reject replaces its earlier copy.
+        self._upsert(
+            "DELETE FROM error_reject WHERE batch_id = 'stream' AND record_key = %s AND rule_id = %s",
+            [event.get("event_id"), rule_id],
+        )
         self._upsert(
             """
             INSERT INTO error_reject VALUES ('stream', %s, %s, %s, %s, %s, 'open', NULL)

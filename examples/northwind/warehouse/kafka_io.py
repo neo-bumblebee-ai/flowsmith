@@ -7,11 +7,15 @@ from typing import Any
 
 
 class KafkaBroker:
-    """Publish and read JSON events. Offsets come from the broker, not a list index."""
+    """Publish and read JSON events. Offsets come from the broker, not a list index.
+
+    The checkpoint holds the offset, so reads assign partition 0 directly. Joining a consumer
+    group would make a new reader wait for the last one's session to time out.
+    """
 
     def __init__(self, bootstrap: str) -> None:
         try:
-            from confluent_kafka import Consumer, Producer
+            from confluent_kafka import Consumer, Producer, TopicPartition
         except ImportError as exc:
             raise RuntimeError(
                 "confluent-kafka is not installed. Install the stream extra: uv sync --extra stream"
@@ -25,7 +29,7 @@ class KafkaBroker:
                 "enable.auto.commit": False,
             }
         )
-        self._consumer.subscribe(["northwind.events"])
+        self._partition = TopicPartition
         self._bootstrap = bootstrap
 
     def publish(self, topic: str, event: dict[str, Any]) -> int:
@@ -34,6 +38,7 @@ class KafkaBroker:
         return 0
 
     def read_from(self, topic: str, offset: int) -> list[tuple[int, dict[str, Any]]]:
+        self._consumer.assign([self._partition(topic, 0, offset)])
         found: list[tuple[int, dict[str, Any]]] = []
         while True:
             message = self._consumer.poll(1.0)

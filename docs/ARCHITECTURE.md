@@ -45,7 +45,7 @@ Selecting any provider other than `mock` runs live mode: each role calls the mod
 
 `flowsmith eval` copies `examples/northwind` without the generated modules, then applies the specs in filename order. Each successful spec is a commit on `flowsmith/northwind`. The branch and `pr.md` stay in the run directory.
 
-The modules are ordinary Python: staging, SCD2 dimensions, facts, snapshots, quality rules, batch control, quarantine, corrections, and a stream consumer. DuckDB is the batch engine. The stream's default serving store is also DuckDB. Postgres is used when `SERVING_DSN` is set, which is how the Docker demo feeds Superset.
+The modules are ordinary Python: staging, SCD2 dimensions, facts, snapshots, quality rules, batch control, quarantine, corrections, and a stream consumer. DuckDB is the batch engine. The stream's default serving store is also DuckDB. Postgres is used when `SERVING_DSN` is set, which is how the Docker demo feeds Superset's Credit Risk Live dashboard. The Northwind Warehouse dashboard reads tables that `deploy/superset/marts.py` copies from DuckDB to the `bi` schema.
 
 ## What v0.1 does not do
 

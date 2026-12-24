@@ -347,7 +347,7 @@ The warehouse in `examples/northwind` is the reference build.
 - **Dimensions.** Date, country, currency, product, broker. SCD2 for policyholder, buyer (country, industry, risk grade), policy, and credit limit.
 - **Facts.** Premium transactions and claim movements with surrogate lookups. Credit-limit decisions (new, increase, reduce, cancel). Monthly credit exposure (approved limit, utilized exposure, utilization, over-limit flag). Periodic policy exposure. Accumulating claim lifecycle. A loss-ratio mart.
 - **Quality.** Declarative YAML rules, block versus warn, a `dq_result` table, quarantine, an outbox feedback file, and email/webhook notifiers that record a payload and do not send. Corrections re-validate, load, and write an audit row. See [docs/DATA_QUALITY.md](docs/DATA_QUALITY.md).
-- **Streaming.** An in-memory broker in tests. Optional Redpanda, Postgres, and Superset via `make demo`.
+- **Streaming.** An in-memory broker in tests. Optional Redpanda, Postgres, and Superset via `make demo`; Superset on the warehouse alone via `make superset`.
 
 All names and rows are synthetic. Northwind Assurance is fictional.
 
@@ -389,16 +389,30 @@ make report            # generated book, five daily loads, then docs/report/inde
 make site              # the front page, from the committed results
 ```
 
-## Docker demo
+## Superset dashboards
+
+The [warehouse report](https://neo-bumblebee-ai.github.io/flowsmith/report/) is a fixed page. Superset serves the same numbers from the same warehouse, for filtering, SQL and building new charts. It needs Docker and makes no model calls.
 
 ```bash
-cp .env.example .env
-# edit .env; the placeholders are local-demo values, not credentials
-make demo
-uv run python deploy/superset/bootstrap.py
+make superset          # Postgres and Superset, then both are filled in
+make superset-down     # stop and remove the containers
 ```
 
-`make demo` binds Redpanda, Postgres, and Superset to `127.0.0.1` and starts a producer and a consumer. Superset's secret key comes from `SUPERSET_SECRET_KEY`. This path is not part of CI.
+Open http://127.0.0.1:8088 and sign in as `admin` with `SUPERSET_ADMIN_PASSWORD` from `.env` (written with random passwords on the first run).
+
+![Overview tab: premium, claims and loss ratio, USD selected](docs/img/superset-warehouse.png)
+
+![Credit risk tab in dark mode](docs/img/superset-credit.png)
+
+- **Five tabs, 41 charts.** Overview, clients and brokers, claims, credit risk, and a data trust tab that shows the reconciliations and the records held back.
+- **Thirteen filters.** Currency, period, client, region, country, broker, line of business, premium size, policy status, claim status, risk grade, buyer industry and buyer. Each one applies to every chart whose table has that column.
+- **Same definitions.** `deploy/superset/marts.py` publishes nine tables to Postgres at policy, claim and buyer level. Tests check their totals against `docs/report/data.json`, per currency, along with every cell of the loss triangle.
+- **Dashboards as code.** `deploy/superset/*.yaml` holds the metrics, filters, charts and layout. `bootstrap.py` imports them, updates them in place when run again, and fails if a chart's query errors or returns nothing.
+- **One currency at a time.** The currency filter is required and takes a single value, so the dashboard's charts never add amounts across currencies.
+
+`make demo` adds the stream: Redpanda, a producer and a consumer, and a second dashboard, Credit Risk Live. The demo stream is seven events, so that dashboard shows the path working and little more.
+
+Every port binds to `127.0.0.1`. CI tests the tables and the bundle but does not start the containers.
 
 Offline checks stay `uv run pytest` and `uv run flowsmith eval`.
 
@@ -504,7 +518,7 @@ Set `ANTHROPIC_MODEL` or pass `--model` to change the Claude model. Set `OLLAMA_
 2. Let Dev emit tool calls instead of the fixed role sequence.
 3. Switch warehouse edits from full-file writes to reviewed diffs.
 4. Add a testcontainers job for Redpanda and Postgres so the stream path is not only the in-memory broker.
-5. Execute the Superset bootstrap in that job and fail if the Credit Risk Live dashboard does not load.
+5. Run `make demo` in that job. The Superset bootstrap already fails if a chart has no data.
 6. Schedule independent specs together when the dependency graph allows it.
 7. Cluster repeated `lessons.md` notes and turn the stable ones into skill packs by hand, then by a reviewed change.
 8. Publish the harness, the warehouse, and the demo stack as separate milestones once each one stays green on its own.
