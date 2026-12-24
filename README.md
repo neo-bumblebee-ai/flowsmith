@@ -317,8 +317,8 @@ The batch warehouse is what `flowsmith eval` builds and tests. The Docker stack 
 ## What the loop does
 
 1. **Riya** writes `requirements.md`: business rules, entities, grain, SCD, data quality, SLAs, acceptance, assumptions, and open questions.
-2. **Ava** reads only `requirements.md` plus its skill, then writes `design.md` and `contract.yaml`. The contract names the modules, public functions, tables, layer flow, restart behavior, and quarantine.
-3. **Dev** reads only that design and contract, plus Tess's last feedback, and the write allowlist. Of the spec it sees only the interface contract section. It does not see the requirements or the test files (unless you pass `--show-tests`). A denied write is feedback for the next iteration, not a crash.
+2. **Ava** reads `requirements.md`, its skill, the spec's interface contract section, the public signatures of earlier specs, which files are read-only and which it creates, and any plan feedback. It does not see the rest of the spec. It then writes `design.md` and `contract.yaml`. The contract names the modules, public functions, tables, layer flow, restart behavior, and quarantine.
+3. **Dev** reads the contract and the write allowlist. Its first attempt also gets the design; a retry gets the current files and Tess's last feedback instead. Its system prompt holds the spec's interface contract section, locked, and then the rest of the spec verbatim. It does not see `requirements.md` or the test files (unless you pass `--show-tests`). From the second attempt on it sends search/replace edits to the files it already wrote. A denied write is feedback for the next iteration, not a crash.
 4. **Tess** copies the hidden reference tests, checks that each contract name exists, runs pytest, and runs ruff. Dex does not start until Tess approves. A missing name or a failed test goes back to Dev, with a short summary of pytest's output for the failing tests. A contract that drops a name the spec required goes back to Ava. Both loops stay inside the iteration cap. If the cap is hit, the run stops at Tess.
 5. **Dex** writes `sql/<spec>.sql` and `VERSION` for the local branch. It does not push. `pr.md` is rendered after the sequence. GitHub stays behind `--approve` and `--open-pr`.
 6. **Leo** runs only after that approval. It opens a local DuckDB file under `prod/`, re-reads the synthetic source extract, and writes `launch_report.md` with go or no-go.
@@ -503,7 +503,7 @@ Policies in `flowsmith.toml` under `[autopilot]`: max iterations per stage, max 
 
 When a live run finishes, it overwrites `docs/eval-results-<provider>-<model>.json` with pass/fail, review iterations, steps, tokens in and out, cached tokens, cost, wall time, and the role it stopped at. A crash does not replace that file and exits non-zero with `Live eval failed:`. The file is gitignored. Measured runs worth keeping are copied to `docs/live/`; `python scripts/plot_live_results.py <file> <svg>` draws the chart.
 
-Set `ANTHROPIC_MODEL` or pass `--model` to change the Claude model. Set `OLLAMA_HOST` (default `http://localhost:11434`) or `--ollama-host`, and `OLLAMA_MODEL` or `--model`, for Ollama. `FLOWSITH_LIVE=1` is the opt-in for an optional test that would call a live model; CI does not set it.
+Set `ANTHROPIC_MODEL` or pass `--model` to change the Claude model. Set `OLLAMA_HOST` (default `http://localhost:11434`) or `--ollama-host`, and `OLLAMA_MODEL` or `--model`, for Ollama. `FLOWSMITH_LIVE=1` is the opt-in for an optional test that would call a live model; CI does not set it.
 
 ## Design decisions
 
@@ -519,7 +519,7 @@ Set `ANTHROPIC_MODEL` or pass `--model` to change the Claude model. Set `OLLAMA_
 
 1. Repeat the live eval to report pass@k and cost variance, then more ablations, such as Dev on Sonnet. The mock eval stays the regression.
 2. Let Dev emit tool calls instead of the fixed role sequence.
-3. Switch warehouse edits from full-file writes to reviewed diffs.
+3. Switch warehouse edits to reviewed diffs. Retries already send search/replace edits; the first attempt still writes whole files.
 4. Add a testcontainers job for Redpanda and Postgres so the stream path is not only the in-memory broker.
 5. Run `make demo` in that job. The Superset bootstrap already fails if a chart has no data.
 6. Schedule independent specs together when the dependency graph allows it.
@@ -541,7 +541,7 @@ No secrets belong in this repo. `.env` is gitignored. `.env.example` has placeho
 
 ## Scope
 
-This is a research harness, not a product. The live results are single runs, not pass@k. The warehouse is a DuckDB reference project on synthetic data. The Docker demo is a separate stack that CI does not start. The email and webhook notifiers are stubs.
+This is a research harness, not a product. Most live results are one run per spec. The exceptions are the hard tier (three rounds per model) and pass@5 on `streaming_serving`; neither is a benchmark-sized sample. The warehouse is a DuckDB reference project on synthetic data. The Docker demo is a separate stack that CI does not start. The email and webhook notifiers are stubs.
 
 ## License
 

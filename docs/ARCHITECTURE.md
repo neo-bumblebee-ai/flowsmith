@@ -14,7 +14,7 @@ Riya -> Ava -> Dev -> Tess -> Dex -> Leo
 
 - **Riya** (Requirements Analyst) writes `requirements.md`.
 - **Ava** (Architect) writes `design.md` and `contract.yaml`.
-- **Dev** (Developer) writes the modules named in the contract.
+- **Dev** (Developer) writes the modules named in the contract. Its system prompt holds the locked interface section and the rest of the spec; retries send search/replace edits.
 - **Tess** (Code Reviewer and Tester) runs the hidden oracle tests, the contract check, and ruff.
 - **Dex** (Deploy/CI-CD) writes the local SQL note and version file. Dex does not push.
 - **Leo** (Production Launch Lead) opens a local DuckDB prod file and writes `launch_report.md`.
@@ -35,11 +35,11 @@ The server process does not inherit API keys. Pytest is started with a filtered 
 
 ## Providers
 
-`MockProvider` is the default. For the ten bundled specs it returns the reference files in `examples/northwind`. One spec, `facts_and_late_arrivals`, rewrites `WATERMARK_OP` to `>=` on iteration 1 so the exclusive-watermark test fails. Iteration 2 restores `>`.
+`MockProvider` is the default. For the fifteen bundled specs it returns the reference files in `examples/northwind`. One spec, `facts_and_late_arrivals`, rewrites `WATERMARK_OP` to `>=` on iteration 1 so the exclusive-watermark test fails. Iteration 2 restores `>`.
 
 `ClaudeCodeProvider` (`claude-code`) is the default live provider. It runs the signed-in `claude` CLI in print mode with no tools, no MCP servers, no settings, and a replaced system prompt, so it needs no API key. Every role uses `claude-opus-5-5` unless `--model` or flowsmith.toml says otherwise. `AnthropicProvider` (`anthropic`) calls the Messages API directly with `ANTHROPIC_API_KEY`, streams each call, and puts a `cache_control` breakpoint on the stable system prefix. `OpenAIProvider` posts to its own API. `OllamaProvider` uses `http://localhost:11434/v1` and sends no API key.
 
-Selecting any provider other than `mock` runs live mode: each role calls the model. Dev is the only role that writes warehouse code. The reference pytest files grade the result and are not part of any prompt. Tess checks contract names before pytest. CI stays on `mock`. Measured live runs are kept in `docs/live/`; see the README and [FAILURE_ANALYSIS.md](FAILURE_ANALYSIS.md).
+Selecting any provider other than `mock` runs live mode: each role calls the model. Dev is the only role that writes warehouse code. The reference pytest files grade the result and are not part of any prompt unless `--show-tests` is passed. Tess checks contract names before pytest. CI stays on `mock`. Measured live runs are kept in `docs/live/`; see the README and [FAILURE_ANALYSIS.md](FAILURE_ANALYSIS.md).
 
 ## Warehouse
 
@@ -51,5 +51,5 @@ The modules are ordinary Python: staging, SCD2 dimensions, facts, snapshots, qua
 
 - The model does not choose arbitrary tools. The harness does.
 - Lessons are appended text, not updated skill packs.
-- Live results are single runs, not pass@k. CI regresses on the mock run only.
+- Most live results are one run per spec. The hard tier has three rounds per model and `streaming_serving` has a pass@5 run; both are small samples. CI regresses on the mock run only.
 - CI does not start Redpanda, Postgres, or Superset.
