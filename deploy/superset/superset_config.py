@@ -1,10 +1,22 @@
-"""Branding and features for the local Superset. Secrets come from the environment."""
+"""Branding, features and visitor access for Superset. Secrets come from the environment."""
 
 import os
 
 FAVICONS = [{"href": "/static/assets/images/northwind.svg"}]
 SECRET_KEY = os.environ["SUPERSET_SECRET_KEY"]
 APP_NAME = "Northwind Analytics"
+
+# A visitor without a login gets Superset's built-in read-only Public role. With DASHBOARD_RBAC that
+# role opens only the dashboards bootstrap.py gives it, and data only through their charts.
+PUBLIC_ROLE_LIKE = "Public"
+FEATURE_FLAGS = {"DASHBOARD_RBAC": True}
+ENABLE_PROXY_FIX = True
+SQL_MAX_ROW = ROW_LIMIT = 10_000
+
+# In memory, so visitors never write to Superset's own database and repeat views skip Postgres.
+_CACHE = {"CACHE_TYPE": "SimpleCache", "CACHE_THRESHOLD": 1000}
+DATA_CACHE_CONFIG = {**_CACHE, "CACHE_DEFAULT_TIMEOUT": 300, "CACHE_KEY_PREFIX": "data_"}
+FILTER_STATE_CACHE_CONFIG = {**_CACHE, "CACHE_DEFAULT_TIMEOUT": 86_400, "CACHE_KEY_PREFIX": "filter_"}
 
 _TOKENS = {
     "brandAppName": APP_NAME,

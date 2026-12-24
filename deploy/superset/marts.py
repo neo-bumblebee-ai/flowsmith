@@ -20,6 +20,7 @@ import build_report as report  # noqa: E402
 from warehouse.sqlutil import connect  # noqa: E402
 
 SCHEMA = "bi"
+READER = "bi_reader"
 MONEY = report.MONEY
 AS_OF = report.AS_OF
 
@@ -231,3 +232,33 @@ def publish(tables: dict[str, dict[str, Any]], dsn: str) -> dict[str, int]:
                 for row in table["rows"]:
                     copy.write_row(row)
     return {name: len(table["rows"]) for name, table in tables.items()}
+
+
+def grant_reader(dsn: str, password: str) -> None:
+    """Create the login Superset uses: it can read the dashboard tables and nothing else.
+
+    A visitor's browser asks for chart data, so the database account behind it must not be the owner.
+    """
+    import psycopg
+    from psycopg import sql
+
+    role = sql.Identifier(READER)
+    with psycopg.connect(dsn) as con, con.cursor() as cur:
+        if cur.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (READER,)).fetchone() is None:
+            cur.execute(sql.SQL("CREATE ROLE {}").format(role))
+        cur.execute(
+            sql.SQL("ALTER ROLE {} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE CONNECTION LIMIT 30 PASSWORD {}").format(
+                role, sql.Literal(password)
+            )
+        )
+        cur.execute(sql.SQL("ALTER ROLE {} SET statement_timeout = '15s'").format(role))
+        cur.execute(sql.SQL("ALTER ROLE {} SET default_transaction_read_only = on").format(role))
+        cur.execute(sql.SQL("CREATE SCHEMA IF NOT EXISTS {}").format(sql.Identifier(SCHEMA)))
+        # publish() drops and creates its tables, and the stream consumer creates its own in public.
+        for name in (SCHEMA, "public"):
+            for grant in (
+                "GRANT USAGE ON SCHEMA {} TO {}",
+                "GRANT SELECT ON ALL TABLES IN SCHEMA {} TO {}",
+                "ALTER DEFAULT PRIVILEGES IN SCHEMA {} GRANT SELECT ON TABLES TO {}",
+            ):
+                cur.execute(sql.SQL(grant).format(sql.Identifier(name), role))

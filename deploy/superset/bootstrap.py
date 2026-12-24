@@ -4,7 +4,8 @@
     make demo          the same plus the live stream; run this script again once it has events
 
 Reads POSTGRES_* and SUPERSET_* from the environment. Safe to run again: it replaces the ``bi``
-tables and updates the same dashboards. It then runs every chart's query and exits 1 if one
+tables and updates the same dashboards. A dashboard with ``public: true`` in its YAML can be opened
+without a login; the others need one. It then runs every chart's query and exits 1 if one
 fails or comes back empty. Not used by CI.
 """
 
@@ -16,6 +17,7 @@ import os
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from pathlib import Path
@@ -46,12 +48,20 @@ class Superset:
             "/api/v1/security/login", {"username": "admin", "password": password, "provider": "db", "refresh": False}
         )
         self.headers["Authorization"] = f"Bearer {login['access_token']}"
+        token = self.call("/api/v1/security/csrf_token/")["result"]
+        # Superset skips the bearer token on any endpoint the Public role may read, and would treat
+        # this script as a visitor there. A session cookie is honoured everywhere.
+        form = urllib.parse.urlencode({"username": "admin", "password": password, "csrf_token": token}).encode()
+        login_page = urllib.request.Request(f"{self.base}/login/", data=form, headers={"Referer": self.base})
+        self.opener.open(login_page, timeout=120).close()
         self.headers["X-CSRFToken"] = self.call("/api/v1/security/csrf_token/")["result"]
 
-    def call(self, path: str, payload: Any = None, content_type: str = "application/json") -> dict[str, Any]:
+    def call(
+        self, path: str, payload: Any = None, content_type: str = "application/json", method: str | None = None
+    ) -> dict[str, Any]:
         data = payload if isinstance(payload, bytes) or payload is None else json.dumps(payload).encode("utf-8")
         request = urllib.request.Request(
-            self.base + path, data=data, headers={**self.headers, "Content-Type": content_type}
+            self.base + path, data=data, headers={**self.headers, "Content-Type": content_type}, method=method
         )
         try:
             with self.opener.open(request, timeout=120) as response:
@@ -73,6 +83,15 @@ class Superset:
     def dataset_ids(self) -> dict[tuple[str, str], int]:
         found = self.call("/api/v1/dataset/?q=(page_size:100)")["result"]
         return {(item["schema"], item["table_name"]): item["id"] for item in found}
+
+    def set_visibility(self, slug: str, public: bool) -> None:
+        """A dashboard with no role falls back to dataset access, which visitors have none of."""
+        roles = self.call("/api/v1/security/roles/?q=(page_size:100)")["result"]
+        wanted = [role["id"] for role in roles if role["name"] == ("Public" if public else "Admin")]
+        if len(wanted) != 1:
+            raise RuntimeError("Superset has no Public or Admin role; run `superset init`")
+        found = self.call(f"/api/v1/dashboard/{slug}")["result"]["id"]
+        self.call(f"/api/v1/dashboard/{found}", {"roles": wanted}, method="PUT")
 
     def rows(self, dataset_id: int, query: dict[str, Any]) -> int:
         payload = {
@@ -102,6 +121,7 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory(prefix="northwind-superset-") as tmp:
         tables = marts.extract(Path(tmp))
+    marts.grant_reader(dsn, env["BI_READER_PASSWORD"])
     counts = marts.publish(tables, dsn)
     print(f"published {sum(counts.values()):,} rows in {len(counts)} tables to the {marts.SCHEMA} schema")
 
@@ -116,11 +136,13 @@ def main() -> int:
 
     base = env.get("SUPERSET_URL", "http://127.0.0.1:8088").rstrip("/")
     superset = Superset(base, env["SUPERSET_ADMIN_PASSWORD"])
-    # Superset reaches Postgres by its compose service name. The password is sent beside the bundle.
-    uri = f"postgresql+psycopg2://{quote(user)}:XXXXXXXXXX@postgres:5432/{quote(name)}"
+    # Superset reaches Postgres by its compose service name, as the read-only login. The password is
+    # sent beside the bundle.
+    uri = f"postgresql+psycopg2://{marts.READER}:XXXXXXXXXX@postgres:5432/{quote(name)}"
     failed = 0
     for spec in specs:
-        superset.import_assets(bundle.build(spec, uri), password)
+        superset.import_assets(bundle.build(spec, uri), env["BI_READER_PASSWORD"])
+        superset.set_visibility(spec["slug"], spec.get("public", False))
         ids = superset.dataset_ids()
         for title, chart in spec["charts"].items():
             query = bundle.chart_query(chart, spec["tables"][chart["table"]])
