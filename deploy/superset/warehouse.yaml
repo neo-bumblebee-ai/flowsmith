@@ -1,91 +1,223 @@
 # Northwind Warehouse. bootstrap.py turns this file into Superset assets.
 # The bi tables are built by marts.py from the same warehouse as docs/report.
+# `options` holds raw Superset chart settings for anything bundle.py does not set.
 
 title: Northwind Warehouse
 slug: northwind-warehouse
 schema: bi
-filter: {name: Currency, table: line_performance, column: currency_code, default: USD}
+
+filters:
+  - {name: Currency, table: policy, column: currency_code, default: USD}
+  - {name: Period, type: time}
+  - {divider: Clients and policies}
+  - {name: Client, table: policy, column: client_name, multi: true, parent: Currency}
+  - {name: Client region, table: policy, column: client_region, multi: true}
+  - {name: Client country, table: policy, column: client_country, multi: true, parent: Client region}
+  - {name: Broker, table: policy, column: broker_name, multi: true}
+  - {name: Line of business, table: policy, column: line_of_business, multi: true}
+  - {name: Premium size, table: policy, column: premium_band, multi: true}
+  - {name: Policy status, table: policy, column: policy_status, multi: true}
+  - {divider: Claims and credit}
+  - {name: Claim status, table: claim, column: claim_status, multi: true}
+  - {name: Risk grade, table: credit_exposure, column: risk_grade, multi: true}
+  - {name: Buyer industry, table: credit_exposure, column: buyer_industry, multi: true}
+  - {name: Buyer, table: credit_exposure, column: buyer_name, multi: true}
+
+colors:
+  Earned premium: "#4F6BED"
+  Written premium: "#4F6BED"
+  Incurred claims: "#9BB0C9"
+  Loss ratio: "#F5A524"
+  Trade credit: "#4F6BED"
+  Property: "#17A673"
+  Casualty: "#9B6DFF"
+  Open: "#F5A524"
+  Closed: "#9BB0C9"
+  A: "#17A673"
+  BBB: "#7CC576"
+  BB: "#F5C542"
+  B: "#F2994A"
+  CCC: "#E5484D"
+  New: "#4F6BED"
+  Increase: "#17A673"
+  Reduce: "#F2994A"
 
 tables:
-  line_performance:
+  policy:
     metrics:
       written: {label: Written premium, sql: SUM(written_amount), format: ",.3s"}
       earned: {label: Earned premium, sql: SUM(earned_amount), format: ",.3s"}
-      paid: {label: Claims paid, sql: SUM(paid_amount), format: ",.3s"}
-      reserve: {label: Open reserves, sql: SUM(open_reserve), format: ",.3s"}
+      unearned: {label: Unearned premium, sql: SUM(unearned_amount), format: ",.3s"}
+      incurred: {label: Incurred, sql: SUM(paid_amount + open_reserve), format: ",.3s"}
       loss_ratio:
         label: Loss ratio
-        sql: (SUM(paid_amount) + SUM(open_reserve)) / NULLIF(SUM(earned_amount), 0)
+        sql: SUM(paid_amount + open_reserve) / NULLIF(SUM(earned_amount), 0)
         format: ".1%"
-  month_performance:
+      reserves: {label: Open reserves, sql: SUM(open_reserve), format: ",.3s"}
+      policies: {label: Policies, sql: COUNT(*), format: ",d"}
+      clients: {label: Clients, sql: COUNT(DISTINCT client_name), format: ",d"}
+      claims_made: {label: Claims, sql: SUM(claims), format: ",d"}
+      average_premium: {label: Average premium, sql: AVG(written_amount), format: ",.3s"}
+      result: {label: Earned less incurred, sql: SUM(earned_amount - paid_amount - open_reserve), format: ",.3s"}
+  policy_month:
     time: month_end
     metrics:
       written: {label: Written premium, sql: SUM(written_amount), format: ",.3s"}
       earned: {label: Earned premium, sql: SUM(earned_amount), format: ",.3s"}
       paid: {label: Claims paid, sql: SUM(paid_amount), format: ",.3s"}
-  claim_status:
+      incurred: {label: Incurred claims, sql: SUM(paid_amount + reserve_change), format: ",.3s"}
+      loss_ratio:
+        label: Loss ratio
+        sql: SUM(paid_amount + reserve_change) / NULLIF(SUM(earned_amount), 0)
+        format: ".1%"
+      result: {label: Earned less incurred, sql: SUM(earned_amount - paid_amount - reserve_change), format: ",.3s"}
+      active_clients: {label: Clients earning premium, sql: COUNT(DISTINCT CASE WHEN earned_amount > 0 THEN client_name END), format: ",d"}
+  claim:
     time: reported_on
     metrics:
       claims: {label: Claims, sql: COUNT(*), format: ",d"}
-      days_to_pay: {label: Days to first payment, sql: AVG(days_to_first_payment), format: ".1f"}
-  credit_month:
-    time: month_end
-    metrics:
-      utilization: {label: Limit used, sql: "SUM(utilized_amount) / NULLIF(SUM(approved_limit), 0)", format: ".1%"}
-      over_limit_count: {label: Buyers over limit, sql: SUM(over_limit), format: ",d"}
-  credit_watchlist:
-    time: month_end
-    metrics:
-      buyers_over: {label: Buyers over limit, sql: SUM(CASE WHEN over_limit_flag THEN 1 ELSE 0 END), format: ",d"}
-  loss_triangle:
+      open_claims: {label: Open claims, sql: SUM(CASE WHEN claim_status = 'Open' THEN 1 ELSE 0 END), format: ",d"}
+      incurred: {label: Incurred, sql: SUM(paid_amount + open_reserve), format: ",.3s"}
+      reserves: {label: Open reserves, sql: SUM(open_reserve), format: ",.3s"}
+      average_claim: {label: Average claim, sql: AVG(paid_amount + open_reserve), format: ",.3s"}
+      days_to_pay: {label: Days to first payment, sql: AVG(days_to_first_payment), format: ".0f"}
+  claim_development:
     metrics:
       cumulative: {label: Cumulative paid, sql: SUM(cumulative_paid), format: ",.3s"}
+  credit_exposure:
+    time: month_end
+    metrics:
+      approved: {label: Approved limits, sql: SUM(approved_limit), format: ",.3s"}
+      used: {label: Limit used, sql: SUM(utilized_amount), format: ",.3s"}
+      utilization:
+        label: Utilization
+        sql: SUM(utilized_amount) / NULLIF(SUM(approved_limit), 0)
+        format: ".1%"
+      buyers: {label: Buyers, sql: COUNT(DISTINCT buyer_name), format: ",d"}
+      over_limit_count: {label: Over limit, sql: SUM(CASE WHEN over_limit_flag THEN 1 ELSE 0 END), format: ",d"}
+  credit_decision:
+    time: decision_date
+    metrics:
+      decisions: {label: Decisions, sql: COUNT(*), format: ",d"}
+      granted:
+        label: Share of request granted
+        sql: SUM(approved_amount) / NULLIF(SUM(requested_amount), 0)
+        format: ".1%"
   load_health:
     metrics:
       batches: {label: Batches, sql: COUNT(*), format: ",d"}
+      failed_steps: {label: Failed steps, sql: SUM(steps_failed), format: ",d"}
+      rules_run: {label: Rules run, sql: SUM(dq_rules), format: ",d"}
+  rejected_record:
+    metrics:
+      records: {label: Records held back, sql: COUNT(*), format: ",d"}
+  reconciliation:
+    metrics:
+      ties: {label: Controls that tie, sql: AVG(CASE WHEN result = 'Ties' THEN 1.0 ELSE 0.0 END), format: ".0%"}
 
 charts:
-  Written: {type: number, table: line_performance, metric: written, note: premium}
-  Earned: {type: number, table: line_performance, metric: earned, note: premium}
-  Paid: {type: number, table: line_performance, metric: paid, note: claims}
-  Open: {type: number, table: line_performance, metric: reserve, note: claim reserves}
-  Loss ratio: {type: number, table: line_performance, metric: loss_ratio, note: incurred over earned}
-  Over limit: {type: number, table: credit_watchlist, metric: buyers_over, note: buyers}
-  Earned premium and claims paid by month: {type: line, table: month_performance, metrics: [earned, paid]}
-  Loss ratio by line: {type: bar, table: line_performance, by: line_of_business, metric: loss_ratio}
-  Claims by status: {type: pie, table: claim_status, by: status, metric: claims}
-  Credit limit used by risk grade: {type: line, table: credit_month, metrics: [utilization], series: risk_grade}
-  Paid loss triangle: {type: heatmap, table: loss_triangle, x: development, y: origin_month, metric: cumulative}
+  # Overview
+  Written: {type: trend, table: policy_month, metric: written, note: premium}
+  Earned: {type: trend, table: policy_month, metric: earned, note: premium}
+  Loss ratio: {type: trend, table: policy_month, metric: loss_ratio, note: incurred over earned}
+  Incurred: {type: trend, table: policy_month, metric: incurred, note: claims paid plus reserves}
+  Margin: {type: trend, table: policy_month, metric: result, note: earned less incurred}
+  Clients: {type: trend, table: policy_month, metric: active_clients, note: earning in the last month, last: true}
+  Premium, claims and loss ratio by month: {type: combo, table: policy_month, metrics: [earned, incurred], line: loss_ratio}
+  Premium by line and broker: {type: treemap, table: policy_month, by: [line_of_business, broker_name], metric: written}
+  Premium by client country: {type: bar, table: policy_month, by: client_country, metric: written, horizontal: true, limit: 12}
+  Largest clients:
+    {type: bar, table: policy_month, by: client_name, metric: written, horizontal: true, limit: 12}
+  Loss ratio by broker and line: {type: heatmap, table: policy_month, x: line_of_business, y: broker_name, metric: loss_ratio, scheme: northwind_risk}
+  # Clients and brokers
+  Broker scorecard:
+    type: score
+    table: policy
+    by: [broker_name]
+    metrics: [written, earned, incurred, loss_ratio, result, clients, policies, average_premium]
+    sort: written
+    limit: 20
+  Earned premium against loss ratio by client:
+    {type: bubble, table: policy, entity: client_name, series: line_of_business, x: earned, y: loss_ratio, size: written, where: claims > 0, limit: 200}
+  Premium by size of policy: {type: bar, table: policy, by: premium_band, metric: written, series: line_of_business, by_name: true}
+  Client scorecard:
+    type: score
+    table: policy
+    by: [client_name, client_country, broker_name]
+    metrics: [written, earned, unearned, incurred, reserves, loss_ratio, result, policies, claims_made]
+    sort: written
+    limit: 500
+  # Claims
+  Claims reported: {type: trend, table: claim, metric: claims, note: reported}
+  Open claims: {type: number, table: claim, metric: open_claims, note: not yet closed}
+  Open reserves: {type: number, table: claim, metric: reserves, note: on open claims}
+  Average claim: {type: number, table: claim, metric: average_claim, note: paid plus reserve}
+  Days to pay: {type: number, table: claim, metric: days_to_pay, note: average to first payment}
+  Paid loss triangle: {type: heatmap, table: claim_development, x: development, y: origin_month, metric: cumulative, down: true, scheme: northwind_blue}
+  Claims reported by month and line: {type: bar, table: claim, metric: claims, series: line_of_business}
+  Incurred by line and status: {type: sunburst, table: claim, by: [line_of_business, claim_status], metric: incurred}
   Largest open claims:
     type: table
-    table: claim_status
-    columns: [claim_id, line_of_business, reported_on, status, latest_reserve, total_paid]
-    where: status <> 'closed'
-    sort: latest_reserve
-    limit: 10
-  Buyers furthest over limit:
+    table: claim
+    columns: [claim_id, client_name, broker_name, line_of_business, client_country, reported_on, age_days, paid_amount, open_reserve]
+    where: claim_status = 'Open'
+    sort: open_reserve
+    limit: 100
+  # Credit risk
+  Approved limits: {type: number, table: credit_exposure, metric: approved, where: is_latest, note: latest month}
+  Limit used: {type: number, table: credit_exposure, metric: used, where: is_latest, note: latest month}
+  Utilization: {type: number, table: credit_exposure, metric: utilization, where: is_latest, note: used over approved}
+  Over limit: {type: number, table: credit_exposure, metric: over_limit_count, where: is_latest, note: buyer limits}
+  Request granted: {type: number, table: credit_decision, metric: granted, note: approved over requested}
+  Utilization by risk grade: {type: line, table: credit_exposure, metrics: [utilization], series: risk_grade}
+  Limit used by industry and grade: {type: treemap, table: credit_exposure, by: [buyer_industry, risk_grade], metric: used, where: is_latest, note: latest month}
+  Utilization by industry and grade: {type: heatmap, table: credit_exposure, x: grade_rank, y: buyer_industry, metric: utilization, where: is_latest, scheme: northwind_risk}
+  Credit decisions by month: {type: bar, table: credit_decision, metric: decisions, series: decision_type}
+  Buyers closest to their limit:
     type: table
-    table: credit_watchlist
-    columns: [buyer_id, industry, country_code, risk_grade, approved_limit, utilized_amount, utilization_pct]
-    where: over_limit_flag
+    table: credit_exposure
+    columns: [buyer_name, buyer_industry, buyer_country, risk_grade, client_name, approved_limit, utilized_amount, headroom, utilization_pct]
+    where: is_latest
     sort: utilization_pct
-    limit: 10
+    limit: 100
+  # Data trust
+  Controls that tie: {type: number, table: reconciliation, metric: ties, note: independent totals compared}
+  Quality rules run: {type: number, table: load_health, metric: rules_run, note: across the closing week}
+  Failed load steps: {type: number, table: load_health, metric: failed_steps, note: across the closing week}
+  Records held back: {type: number, table: rejected_record, metric: records, note: waiting for a correction}
+  Reconciliations:
+    type: table
+    table: reconciliation
+    columns: [control, scope, left_total, right_total, difference, result]
+    sort: scope
+    limit: 50
+  Records held back by rule: {type: bar, table: rejected_record, by: rule, metric: records, horizontal: true, limit: 20}
   Daily loads:
     type: table
     table: load_health
-    columns: [batch_id, steps_succeeded, steps_failed, dq_rules, dq_warn_failures, dq_block_failures, open_rejects]
+    columns: [batch_id, steps_succeeded, steps_failed, dq_rules, dq_warn_failures, dq_block_failures, open_rejects, open_late, drift_warned, drift_blocked]
     sort: batch_id
     limit: 50
-    unfiltered: true
 
-layout:
-  - height: 20
-    charts: {Written: 2, Earned: 2, Paid: 2, Open: 2, Loss ratio: 2, Over limit: 2}
-  - height: 46
-    charts: {Earned premium and claims paid by month: 8, Loss ratio by line: 4}
-  - height: 50
-    charts: {Paid loss triangle: 8, Claims by status: 4}
-  - height: 46
-    charts: {Credit limit used by risk grade: 5, Buyers furthest over limit: 7}
-  - height: 46
-    charts: {Largest open claims: 5, Daily loads: 7}
+tabs:
+  Overview:
+    - {height: 24, charts: {Written: 2, Earned: 2, Loss ratio: 2, Incurred: 2, Margin: 2, Clients: 2}}
+    - {height: 54, charts: {"Premium, claims and loss ratio by month": 8, Premium by line and broker: 4}}
+    - {height: 54, charts: {Premium by client country: 4, Largest clients: 4, Loss ratio by broker and line: 4}}
+  Clients and brokers:
+    - {height: 50, charts: {Broker scorecard: 12}}
+    - {height: 54, charts: {Earned premium against loss ratio by client: 7, Premium by size of policy: 5}}
+    - {height: 70, charts: {Client scorecard: 12}}
+  Claims:
+    - {height: 24, charts: {Claims reported: 4, Open claims: 2, Open reserves: 2, Average claim: 2, Days to pay: 2}}
+    - {height: 54, charts: {Paid loss triangle: 8, Incurred by line and status: 4}}
+    - {height: 60, charts: {Claims reported by month and line: 4, Largest open claims: 8}}
+  Credit risk:
+    - {height: 24, charts: {Approved limits: 3, Limit used: 2, Utilization: 2, Over limit: 2, Request granted: 3}}
+    - {height: 54, charts: {Utilization by risk grade: 6, Limit used by industry and grade: 6}}
+    - {height: 60, charts: {Utilization by industry and grade: 5, Credit decisions by month: 7}}
+    - {height: 60, charts: {Buyers closest to their limit: 12}}
+  Data trust:
+    - {height: 24, charts: {Controls that tie: 3, Quality rules run: 3, Failed load steps: 3, Records held back: 3}}
+    - {height: 64, charts: {Reconciliations: 8, Records held back by rule: 4}}
+    - {height: 54, charts: {Daily loads: 12}}

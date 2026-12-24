@@ -21,6 +21,11 @@ import marts  # noqa: E402
 URI = "postgresql+psycopg2://northwind:XXXXXXXXXX@postgres:5432/northwind"
 
 
+def _dicts(table: dict, currency: str) -> list[dict]:
+    rows = [dict(zip(table["columns"], row, strict=True)) for row in table["rows"]]
+    return [row for row in rows if row["currency_code"] == currency]
+
+
 @pytest.fixture(scope="module")
 def tables(tmp_path_factory) -> dict:
     return marts.extract(tmp_path_factory.mktemp("superset"))
@@ -39,29 +44,64 @@ def specs(tables) -> list[dict]:
 
 
 def _total(table: dict, column: str, currency: str) -> Decimal:
-    names = list(table["columns"])
-    value, key = names.index(column), names.index("currency_code")
-    return sum((Decimal(row[value]) for row in table["rows"] if row[key] == currency), Decimal(0))
+    return sum((Decimal(row[column]) for row in _dicts(table, currency)), Decimal(0))
 
 
 def test_totals_match_the_warehouse_report(tables) -> None:
+    """Joining clients, brokers and buyers on must not drop or double a single row."""
     report = json.loads((ROOT / "docs" / "report" / "data.json").read_text(encoding="utf-8"))
+    checks = {
+        "policy": {
+            "written_amount": "written",
+            "earned_amount": "earned",
+            "unearned_amount": "unearned",
+            "paid_amount": "paid",
+            "open_reserve": "open_reserve",
+            "claims": "claims",
+        },
+        "policy_month": {
+            "written_amount": "written",
+            "earned_amount": "earned",
+            "paid_amount": "paid",
+            "reserve_change": "open_reserve",
+        },
+        "claim": {"paid_amount": "paid", "open_reserve": "open_reserve"},
+    }
     for currency in report["currencies"]:
         kpi = report["by_currency"][currency]["kpi"]
-        for name in ("line_performance", "month_performance"):
-            for column, key in (("written_amount", "written"), ("earned_amount", "earned"), ("paid_amount", "paid")):
+        for name, columns in checks.items():
+            for column, key in columns.items():
                 assert _total(tables[name], column, currency) == Decimal(kpi[key]), (name, column, currency)
-        line = tables["line_performance"]
-        assert _total(line, "open_reserve", currency) == Decimal(kpi["open_reserve"])
-        assert _total(line, "open_claims", currency) == kpi["open_claims"]
-        assert _total(line, "claims", currency) == kpi["claims"]
+
+
+def test_triangle_and_credit_match_the_warehouse_report(tables) -> None:
+    report = json.loads((ROOT / "docs" / "report" / "data.json").read_text(encoding="utf-8"))
+    for currency in report["currencies"]:
+        page = report["by_currency"][currency]
+        cells: dict[tuple[str, int], Decimal] = {}
+        for row in _dicts(tables["claim_development"], currency):
+            key = (row["origin_month"], row["dev_month"])
+            cells[key] = cells.get(key, Decimal(0)) + row["cumulative_paid"]
+        expected = {
+            (origin[:7], dev): Decimal(paid)
+            for origin, line in zip(page["triangle"]["origins"], page["triangle"]["cumulative"], strict=True)
+            for dev, paid in enumerate(line)
+        }
+        # An origin month with no claims has a row of zeros on the page and no rows here.
+        assert {key: value for key, value in cells.items() if value} == {k: v for k, v in expected.items() if v}
+        latest = [row for row in _dicts(tables["credit_exposure"], currency) if row["is_latest"]]
+        grades = page["credit"]["by_grade"]
+        assert len(latest) == sum(item["limits"] for item in grades)
+        assert sum(row["utilized_amount"] for row in latest) == sum(Decimal(item["used"]) for item in grades)
+        assert sum(row["over_limit_flag"] for row in latest) == sum(item["over_limit"] for item in grades)
 
 
 def test_charts_use_real_columns_and_metrics(specs) -> None:
     for spec in specs:
-        placed = [name for row in spec["layout"] for name in row["charts"]]
+        rows = [row for tab in spec["tabs"].values() for row in tab]
+        placed = [name for row in rows for name in row["charts"]]
         assert sorted(placed) == sorted(spec["charts"])
-        assert all(sum(row["charts"].values()) == 12 for row in spec["layout"])
+        assert all(sum(row["charts"].values()) == 12 for row in rows)
         for name, chart in spec["charts"].items():
             table = spec["tables"][chart["table"]]
             query = bundle.chart_query(chart, table)
@@ -80,11 +120,27 @@ def test_metric_formulas_are_whole(specs) -> None:
 
 def test_money_charts_sit_behind_one_required_currency(specs) -> None:
     spec = specs[0]
-    for name, chart in spec["charts"].items():
-        if not chart.get("unfiltered"):
-            assert "currency_code" in spec["tables"][chart["table"]]["columns"], name
-    control = bundle._dashboard(spec)["metadata"]["native_filter_configuration"][0]["controlValues"]
-    assert control["enableEmptyFilter"] is True and control["multiSelect"] is False
+    filters = {item.get("name"): item for item in bundle._dashboard(spec)["metadata"]["native_filter_configuration"]}
+    currency = filters["Currency"]
+    assert currency["controlValues"]["enableEmptyFilter"] is True
+    assert currency["controlValues"]["multiSelect"] is False
+    without = {
+        chart["table"]
+        for number, chart in enumerate(spec["charts"].values(), start=1)
+        if number in currency["scope"]["excluded"]
+    }
+    # Row counts and control totals only. No money chart escapes the currency filter.
+    assert without == {"load_health", "rejected_record", "reconciliation"}
+
+
+def test_filters_reach_the_charts_that_have_the_column(specs) -> None:
+    spec = specs[0]
+    for item in bundle._dashboard(spec)["metadata"]["native_filter_configuration"]:
+        if item["type"] == "DIVIDER":
+            continue
+        assert len(item["scope"]["excluded"]) < len(spec["charts"]), item["name"]
+        for parent in item["cascadeParentIds"]:
+            assert parent in {bundle.filter_id(spec, other["name"]) for other in spec["filters"] if "name" in other}
 
 
 def test_bundle_is_stable_and_references_resolve(specs) -> None:

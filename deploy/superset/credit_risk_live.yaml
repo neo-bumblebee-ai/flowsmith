@@ -37,8 +37,7 @@ charts:
     sort: record_key
     limit: 50
 
-layout:
-  - height: 20
-    charts: {Approval rate: 4, Claims notified: 4, Rejected events: 4}
-  - height: 46
-    charts: {Limit used by buyer: 6, Events held back by a rule: 6}
+tabs:
+  Live:
+    - {height: 24, charts: {Approval rate: 4, Claims notified: 4, Rejected events: 4}}
+    - {height: 46, charts: {Limit used by buyer: 5, Events held back by a rule: 7}}

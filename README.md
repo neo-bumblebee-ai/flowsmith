@@ -400,10 +400,14 @@ make superset-down     # stop and remove the containers
 
 Open http://127.0.0.1:8088 and sign in as `admin` with `SUPERSET_ADMIN_PASSWORD` from `.env` (written with random passwords on the first run).
 
-![The Northwind Warehouse dashboard in Superset, USD selected](docs/img/superset-warehouse.png)
+![Overview tab: premium, claims and loss ratio, USD selected](docs/img/superset-warehouse.png)
 
-- **Same definitions.** `deploy/superset/marts.py` publishes seven tables to Postgres. A test checks their totals against `docs/report/data.json`, per currency.
-- **Dashboards as code.** `deploy/superset/*.yaml` holds the metrics, charts and layout. `bootstrap.py` imports them, updates them in place when run again, and fails if a chart's query errors or returns nothing.
+![Credit risk tab in dark mode](docs/img/superset-credit.png)
+
+- **Five tabs, 41 charts.** Overview, clients and brokers, claims, credit risk, and a data trust tab that shows the reconciliations and the records held back.
+- **Thirteen filters.** Currency, period, client, region, country, broker, line of business, premium size, policy status, claim status, risk grade, buyer industry and buyer. Each one applies to every chart whose table has that column.
+- **Same definitions.** `deploy/superset/marts.py` publishes nine tables to Postgres at policy, claim and buyer level. Tests check their totals against `docs/report/data.json`, per currency, along with every cell of the loss triangle.
+- **Dashboards as code.** `deploy/superset/*.yaml` holds the metrics, filters, charts and layout. `bootstrap.py` imports them, updates them in place when run again, and fails if a chart's query errors or returns nothing.
 - **One currency at a time.** The currency filter is required and takes a single value, so the dashboard's charts never add amounts across currencies.
 
 `make demo` adds the stream: Redpanda, a producer and a consumer, and a second dashboard, Credit Risk Live. The demo stream is seven events, so that dashboard shows the path working and little more.

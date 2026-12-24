@@ -7,7 +7,9 @@ Postgres in one transaction, so a reader never sees half a refresh. Every money 
 
 from __future__ import annotations
 
+import json
 import sys
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -20,86 +22,155 @@ from warehouse.sqlutil import connect  # noqa: E402
 SCHEMA = "bi"
 MONEY = report.MONEY
 AS_OF = report.AS_OF
-_F, _C = report.POLICY.format("f"), report.POLICY.format("c")
-_LINE = "upper(p.line_of_business[1]) || replace(p.line_of_business[2:], '_', ' ') AS line_of_business"
+
+
+def _title(column: str) -> str:
+    return f"upper({column}[1]) || replace({column}[2:], '_', ' ')"
+
+
+# One row per policy with everything a reader may filter by. Every policy-level table joins it,
+# so a dashboard filter on any of these names reaches every chart.
+_POLICY_VIEW = f"""
+CREATE OR REPLACE TABLE bi_policy AS
+WITH size AS (SELECT policy_id, SUM(written_amount) AS written FROM fact_premium GROUP BY 1)
+SELECT d.policy_id, h.name AS client_name, hc.name AS client_country, h.country_code AS client_country_code,
+       hc.region AS client_region, b.name AS broker_name, {_title("p.line_of_business")} AS line_of_business,
+       {_title("d.status")} AS policy_status, d.currency_code, CAST(d.inception_date AS DATE) AS inception_on,
+       CASE WHEN size.written < 15000 THEN '1. Under 15k' WHEN size.written < 40000 THEN '2. 15k to 40k'
+            WHEN size.written < 80000 THEN '3. 40k to 80k' WHEN size.written < 150000 THEN '4. 80k to 150k'
+            ELSE '5. Over 150k' END AS premium_band
+FROM dim_policy d
+JOIN dim_policyholder h ON h.policyholder_id = d.policyholder_id AND h.is_current
+JOIN dim_country hc ON hc.country_code = h.country_code
+JOIN dim_broker b ON b.broker_id = d.broker_id
+JOIN dim_product p ON p.product_code = d.product_code
+LEFT JOIN size ON size.policy_id = d.policy_id
+WHERE d.is_current
+"""
+_ATTRS = (
+    "v.client_name, v.client_country, v.client_country_code, v.client_region, v.broker_name, v.line_of_business, "
+    "v.policy_status, v.premium_band, v.currency_code"
+)
+# The reserve a claim holds after each transaction. A closed claim holds none.
+_RESERVES = f"""
+    SELECT claim_id, policy_id, txn_at, claim_txn_id,
+           CASE WHEN txn_type = 'closed' THEN 0 ELSE CAST(amount AS {MONEY}) END AS held
+    FROM fact_claim WHERE txn_type IN ('reserve', 'closed')
+"""
 
 QUERIES = {
-    "line_performance": f"""
-        WITH w AS (
-            SELECT d.product_code, f.currency_code, SUM(CAST(f.written_amount AS {MONEY})) AS written
-            FROM fact_premium f JOIN {_F} GROUP BY ALL
-        ),
-        e AS (
-            SELECT d.product_code, f.currency_code, SUM(f.earned_amount) AS earned
-            FROM fact_earned_premium_month f JOIN {_F} WHERE f.month_end <= DATE '{AS_OF}' GROUP BY ALL
-        ),
-        c AS (
-            SELECT product_code, currency_code, SUM(total_paid) AS paid,
-                   SUM(latest_reserve) FILTER (WHERE status <> 'closed') AS open_reserve,
-                   COUNT(*) AS claims, COUNT(*) FILTER (WHERE status <> 'closed') AS open_claims
-            FROM mart_claim_status GROUP BY ALL
-        )
-        SELECT {_LINE}, p.product_code, k.currency_code,
+    "policy": f"""
+        WITH w AS (SELECT policy_id, SUM(CAST(written_amount AS {MONEY})) AS written FROM fact_premium GROUP BY 1),
+        e AS (SELECT policy_id, SUM(earned_amount) AS earned FROM fact_earned_premium_month
+              WHERE month_end <= DATE '{AS_OF}' GROUP BY 1),
+        c AS (SELECT policy_id, SUM(total_paid) AS paid, COUNT(*) AS claims,
+                     SUM(latest_reserve) FILTER (WHERE status <> 'closed') AS reserve
+              FROM mart_claim_status GROUP BY 1)
+        SELECT v.policy_id, {_ATTRS}, v.inception_on,
                CAST(COALESCE(w.written, 0) AS {MONEY}) AS written_amount,
                CAST(COALESCE(e.earned, 0) AS {MONEY}) AS earned_amount,
+               CAST(COALESCE(u.unearned_amount, 0) AS {MONEY}) AS unearned_amount,
                CAST(COALESCE(c.paid, 0) AS {MONEY}) AS paid_amount,
-               CAST(COALESCE(c.open_reserve, 0) AS {MONEY}) AS open_reserve,
-               COALESCE(c.claims, 0) AS claims, COALESCE(c.open_claims, 0) AS open_claims
-        FROM dim_product p CROSS JOIN dim_currency k
-        LEFT JOIN w USING (product_code, currency_code)
-        LEFT JOIN e USING (product_code, currency_code)
-        LEFT JOIN c USING (product_code, currency_code)
-        ORDER BY ALL
+               CAST(COALESCE(c.reserve, 0) AS {MONEY}) AS open_reserve, COALESCE(c.claims, 0) AS claims
+        FROM bi_policy v LEFT JOIN w USING (policy_id) LEFT JOIN e USING (policy_id) LEFT JOIN c USING (policy_id)
+        LEFT JOIN mart_unearned_premium u ON u.policy_id = v.policy_id
+        ORDER BY v.policy_id
     """,
-    "month_performance": f"""
-        WITH amounts AS (
-            SELECT last_day(CAST(f.posted_at AS DATE)) AS month_end, d.product_code, f.currency_code,
-                   CAST(f.written_amount AS {MONEY}) AS written, 0 AS earned, 0 AS paid
-            FROM fact_premium f JOIN {_F}
+    "policy_month": f"""
+        WITH moves AS (
+            SELECT policy_id, txn_at, held - COALESCE(LAG(held) OVER (
+                       PARTITION BY claim_id ORDER BY txn_at, claim_txn_id), 0) AS change
+            FROM ({_RESERVES})
+        ),
+        amounts AS (
+            SELECT policy_id, last_day(CAST(posted_at AS DATE)) AS month_end,
+                   CAST(written_amount AS {MONEY}) AS written, 0 AS earned, 0 AS paid, 0 AS reserve
+            FROM fact_premium
             UNION ALL
-            SELECT f.month_end, d.product_code, f.currency_code, 0, f.earned_amount, 0
-            FROM fact_earned_premium_month f JOIN {_F} WHERE f.month_end <= DATE '{AS_OF}'
+            SELECT policy_id, month_end, 0, earned_amount, 0, 0
+            FROM fact_earned_premium_month WHERE month_end <= DATE '{AS_OF}'
             UNION ALL
-            SELECT last_day(CAST(c.txn_at AS DATE)), d.product_code, d.currency_code, 0, 0,
-                   CAST(c.amount AS {MONEY})
-            FROM fact_claim c JOIN {_C} WHERE c.txn_type = 'paid'
+            SELECT policy_id, last_day(CAST(txn_at AS DATE)), 0, 0, CAST(amount AS {MONEY}), 0
+            FROM fact_claim WHERE txn_type = 'paid'
+            UNION ALL
+            SELECT policy_id, last_day(CAST(txn_at AS DATE)), 0, 0, 0, change FROM moves
         )
-        SELECT a.month_end, {_LINE}, a.product_code, a.currency_code,
-               CAST(SUM(a.written) AS {MONEY}) AS written_amount,
-               CAST(SUM(a.earned) AS {MONEY}) AS earned_amount,
-               CAST(SUM(a.paid) AS {MONEY}) AS paid_amount
-        FROM amounts a LEFT JOIN dim_product p USING (product_code)
-        GROUP BY ALL ORDER BY ALL
+        SELECT a.month_end, a.policy_id, {_ATTRS},
+               CAST(SUM(a.written) AS {MONEY}) AS written_amount, CAST(SUM(a.earned) AS {MONEY}) AS earned_amount,
+               CAST(SUM(a.paid) AS {MONEY}) AS paid_amount, CAST(SUM(a.reserve) AS {MONEY}) AS reserve_change
+        FROM amounts a JOIN bi_policy v USING (policy_id)
+        GROUP BY ALL ORDER BY a.month_end, a.policy_id
     """,
-    "claim_status": f"""
-        SELECT s.claim_id, s.policy_id, {_LINE}, s.product_code, s.currency_code, s.status,
-               CAST(l.reported_at AS DATE) AS reported_on, s.latest_reserve, s.total_paid, s.days_to_first_payment
-        FROM mart_claim_status s
-        JOIN fact_claim_lifecycle l USING (claim_id)
-        LEFT JOIN dim_product p ON p.product_code = s.product_code
+    "claim": f"""
+        SELECT s.claim_id, s.policy_id, {_ATTRS}, {_title("s.status")} AS claim_status,
+               CAST(l.reported_at AS DATE) AS reported_on,
+               date_diff('day', CAST(l.reported_at AS DATE), DATE '{AS_OF}') AS age_days,
+               s.days_to_first_payment, s.total_paid AS paid_amount,
+               CASE WHEN s.status = 'closed' THEN 0 ELSE s.latest_reserve END AS open_reserve
+        FROM mart_claim_status s JOIN fact_claim_lifecycle l USING (claim_id)
+        JOIN bi_policy v ON v.policy_id = s.policy_id
         ORDER BY s.claim_id
     """,
-    "credit_month": f"""
-        SELECT month_end, currency_code, risk_grade, COUNT(*) AS limits,
-               CAST(SUM(CAST(approved_limit AS {MONEY})) AS {MONEY}) AS approved_limit,
-               CAST(SUM(CAST(utilized_amount AS {MONEY})) AS {MONEY}) AS utilized_amount,
-               COUNT(*) FILTER (WHERE over_limit_flag) AS over_limit
-        FROM fact_credit_exposure_month GROUP BY ALL ORDER BY ALL
+    # Cumulative paid per claim and development month, so the triangle still adds up under any filter.
+    "claim_development": f"""
+        WITH origin AS (
+            SELECT claim_id, policy_id, date_trunc('month', MIN(txn_at)) AS month
+            FROM fact_claim WHERE txn_type = 'reported' GROUP BY ALL
+        ),
+        grid AS (
+            SELECT o.*, dev FROM origin o,
+            LATERAL (SELECT unnest(range(0, date_diff('month', o.month, DATE '{AS_OF}') + 1)) AS dev)
+        ),
+        paid AS (
+            SELECT claim_id, date_trunc('month', txn_at) AS month, SUM(CAST(amount AS {MONEY})) AS amount
+            FROM fact_claim WHERE txn_type = 'paid' GROUP BY ALL
+        )
+        SELECT g.claim_id, {_ATTRS}, strftime(g.month, '%Y-%m') AS origin_month, g.dev AS dev_month,
+               'M' || lpad(CAST(g.dev AS VARCHAR), 2, '0') AS development,
+               CAST(COALESCE(SUM(p.amount), 0) AS {MONEY}) AS cumulative_paid
+        FROM grid g JOIN bi_policy v ON v.policy_id = g.policy_id
+        LEFT JOIN paid p ON p.claim_id = g.claim_id AND date_diff('month', g.month, p.month) <= g.dev
+        GROUP BY ALL ORDER BY g.claim_id, g.dev
     """,
-    "credit_watchlist": """
-        SELECT w.buyer_id, w.policyholder_id, b.industry, b.country_code, w.risk_grade, w.currency_code,
-               w.month_end, w.approved_limit, w.utilized_amount,
-               CAST(w.utilization_pct AS DOUBLE) AS utilization_pct, w.over_limit_flag
-        FROM mart_credit_watchlist w
-        LEFT JOIN dim_buyer b ON b.buyer_id = w.buyer_id AND b.is_current
-        ORDER BY w.policyholder_id, w.buyer_id
+    "credit_exposure": f"""
+        SELECT f.month_end, b.legal_name AS buyer_name, {_title("f.industry")} AS buyer_industry,
+               bc.name AS buyer_country, f.risk_grade,
+               CASE f.risk_grade WHEN 'A' THEN '1. A' WHEN 'BBB' THEN '2. BBB' WHEN 'BB' THEN '3. BB'
+                    WHEN 'B' THEN '4. B' ELSE '5. CCC' END AS grade_rank,
+               h.name AS client_name, hc.name AS client_country,
+               hc.region AS client_region, v.broker_name, f.currency_code,
+               CAST(f.approved_limit AS {MONEY}) AS approved_limit,
+               CAST(f.utilized_amount AS {MONEY}) AS utilized_amount,
+               CAST(f.approved_limit - f.utilized_amount AS {MONEY}) AS headroom,
+               CAST(f.utilization_pct AS DOUBLE) AS utilization_pct, f.over_limit_flag,
+               ROW_NUMBER() OVER (PARTITION BY f.policyholder_id, f.buyer_id ORDER BY f.month_end DESC) = 1 AS is_latest
+        FROM fact_credit_exposure_month f
+        JOIN dim_buyer b ON b.buyer_id = f.buyer_id AND b.is_current
+        JOIN dim_country bc ON bc.country_code = f.country_code
+        JOIN dim_policyholder h ON h.policyholder_id = f.policyholder_id AND h.is_current
+        JOIN dim_country hc ON hc.country_code = h.country_code
+        LEFT JOIN bi_policy v ON v.policy_id = f.policy_id
+        ORDER BY f.month_end, f.policyholder_id, f.buyer_id
     """,
-    "loss_triangle": """
-        SELECT currency_code, origin_month, dev_month, 'M' || lpad(CAST(dev_month AS VARCHAR), 2, '0') AS development,
-               cumulative_paid
-        FROM bi_loss_triangle ORDER BY ALL
+    "credit_decision": f"""
+        SELECT f.decision_id, f.decision_date, {_title("f.decision_type")} AS decision_type,
+               {_title("f.reason")} AS reason, b.legal_name AS buyer_name, {_title("b.industry")} AS buyer_industry,
+               b.risk_grade, h.name AS client_name, hc.name AS client_country, hc.region AS client_region,
+               l.currency_code, CAST(f.requested_amount AS {MONEY}) AS requested_amount,
+               CAST(f.approved_amount AS {MONEY}) AS approved_amount
+        FROM fact_credit_decision f
+        JOIN dim_buyer b ON b.buyer_id = f.buyer_id AND b.is_current
+        JOIN dim_policyholder h ON h.policyholder_id = f.policyholder_id AND h.is_current
+        JOIN dim_country hc ON hc.country_code = h.country_code
+        JOIN (SELECT DISTINCT policyholder_id, buyer_id, currency_code FROM dim_credit_limit WHERE is_current) l
+          ON l.policyholder_id = f.policyholder_id AND l.buyer_id = f.buyer_id
+        ORDER BY f.decision_id
     """,
     "load_health": "SELECT * FROM mart_load_health ORDER BY batch_id",
+    "rejected_record": f"""
+        SELECT source, {_title("rule_id")} AS rule, reason, record_key, batch_id FROM error_reject
+        WHERE status = 'open' ORDER BY ALL
+    """,
 }
 
 _PG_TYPES = {"BIGINT": "bigint", "INTEGER": "bigint", "HUGEINT": "bigint", "DOUBLE": "double precision"}
@@ -111,28 +182,33 @@ def _pg_type(duck: str) -> str:
     return _PG_TYPES.get(duck, {"VARCHAR": "text", "DATE": "date", "BOOLEAN": "boolean"}.get(duck, "text"))
 
 
+def _reconciliations() -> dict[str, Any]:
+    """The control totals docs/report proves, as rows. tests/test_report.py keeps that file current."""
+    data = json.loads(report.OUT_JSON.read_text(encoding="utf-8"))
+    groups = [("All", data["controls"])] + [(c, data["by_currency"][c]["controls"]) for c in data["currencies"]]
+    rows = []
+    for scope, controls in groups:
+        for item in controls:
+            left, right = Decimal(str(item["left"])), Decimal(str(item["right"]))
+            ties = abs(left - right) <= abs(right) * Decimal(item.get("tolerance", "0"))
+            rows.append((item["name"], scope, left, right, left - right, "Ties" if ties else "Breaks"))
+    kinds = ("text", "text", "numeric(18,2)", "numeric(18,2)", "numeric(18,2)", "text")
+    names = ("control", "scope", "left_total", "right_total", "difference", "result")
+    return {"columns": dict(zip(names, kinds, strict=True)), "rows": rows}
+
+
 def extract(work: Path) -> dict[str, dict[str, Any]]:
     """Build the warehouse in ``work`` and return each table's columns, Postgres types and rows."""
     db, _, _ = report._load(work)
     con = connect(db)
     try:
-        con.execute(
-            "CREATE TABLE bi_loss_triangle "
-            f"(currency_code VARCHAR, origin_month VARCHAR, dev_month BIGINT, cumulative_paid {MONEY})"
-        )
-        for (currency,) in con.execute("SELECT currency_code FROM dim_currency ORDER BY 1").fetchall():
-            report._triangle(con, currency)
-            con.execute(
-                "INSERT INTO bi_loss_triangle SELECT ?, strftime(CAST(origin_month AS DATE), '%Y-%m'), dev_month, "
-                "cumulative_paid FROM mart_loss_triangle WHERE cumulative_paid IS NOT NULL",
-                [currency],
-            )
+        con.execute(_POLICY_VIEW)
         tables = {}
         for name, sql in QUERIES.items():
             cur = con.execute(sql)
             columns = {col[0]: _pg_type(str(col[1])) for col in cur.description}
             tables[name] = {"columns": columns, "rows": cur.fetchall()}
-        return tables
+        return tables | {"reconciliation": _reconciliations()}
     finally:
         con.close()
 
