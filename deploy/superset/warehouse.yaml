@@ -1,0 +1,91 @@
+# Northwind Warehouse. bootstrap.py turns this file into Superset assets.
+# The bi tables are built by marts.py from the same warehouse as docs/report.
+
+title: Northwind Warehouse
+slug: northwind-warehouse
+schema: bi
+filter: {name: Currency, table: line_performance, column: currency_code, default: USD}
+
+tables:
+  line_performance:
+    metrics:
+      written: {label: Written premium, sql: SUM(written_amount), format: ",.3s"}
+      earned: {label: Earned premium, sql: SUM(earned_amount), format: ",.3s"}
+      paid: {label: Claims paid, sql: SUM(paid_amount), format: ",.3s"}
+      reserve: {label: Open reserves, sql: SUM(open_reserve), format: ",.3s"}
+      loss_ratio:
+        label: Loss ratio
+        sql: (SUM(paid_amount) + SUM(open_reserve)) / NULLIF(SUM(earned_amount), 0)
+        format: ".1%"
+  month_performance:
+    time: month_end
+    metrics:
+      written: {label: Written premium, sql: SUM(written_amount), format: ",.3s"}
+      earned: {label: Earned premium, sql: SUM(earned_amount), format: ",.3s"}
+      paid: {label: Claims paid, sql: SUM(paid_amount), format: ",.3s"}
+  claim_status:
+    time: reported_on
+    metrics:
+      claims: {label: Claims, sql: COUNT(*), format: ",d"}
+      days_to_pay: {label: Days to first payment, sql: AVG(days_to_first_payment), format: ".1f"}
+  credit_month:
+    time: month_end
+    metrics:
+      utilization: {label: Limit used, sql: "SUM(utilized_amount) / NULLIF(SUM(approved_limit), 0)", format: ".1%"}
+      over_limit_count: {label: Buyers over limit, sql: SUM(over_limit), format: ",d"}
+  credit_watchlist:
+    time: month_end
+    metrics:
+      buyers_over: {label: Buyers over limit, sql: SUM(CASE WHEN over_limit_flag THEN 1 ELSE 0 END), format: ",d"}
+  loss_triangle:
+    metrics:
+      cumulative: {label: Cumulative paid, sql: SUM(cumulative_paid), format: ",.3s"}
+  load_health:
+    metrics:
+      batches: {label: Batches, sql: COUNT(*), format: ",d"}
+
+charts:
+  Written: {type: number, table: line_performance, metric: written, note: premium}
+  Earned: {type: number, table: line_performance, metric: earned, note: premium}
+  Paid: {type: number, table: line_performance, metric: paid, note: claims}
+  Open: {type: number, table: line_performance, metric: reserve, note: claim reserves}
+  Loss ratio: {type: number, table: line_performance, metric: loss_ratio, note: incurred over earned}
+  Over limit: {type: number, table: credit_watchlist, metric: buyers_over, note: buyers}
+  Earned premium and claims paid by month: {type: line, table: month_performance, metrics: [earned, paid]}
+  Loss ratio by line: {type: bar, table: line_performance, by: line_of_business, metric: loss_ratio}
+  Claims by status: {type: pie, table: claim_status, by: status, metric: claims}
+  Credit limit used by risk grade: {type: line, table: credit_month, metrics: [utilization], series: risk_grade}
+  Paid loss triangle: {type: heatmap, table: loss_triangle, x: development, y: origin_month, metric: cumulative}
+  Largest open claims:
+    type: table
+    table: claim_status
+    columns: [claim_id, line_of_business, reported_on, status, latest_reserve, total_paid]
+    where: status <> 'closed'
+    sort: latest_reserve
+    limit: 10
+  Buyers furthest over limit:
+    type: table
+    table: credit_watchlist
+    columns: [buyer_id, industry, country_code, risk_grade, approved_limit, utilized_amount, utilization_pct]
+    where: over_limit_flag
+    sort: utilization_pct
+    limit: 10
+  Daily loads:
+    type: table
+    table: load_health
+    columns: [batch_id, steps_succeeded, steps_failed, dq_rules, dq_warn_failures, dq_block_failures, open_rejects]
+    sort: batch_id
+    limit: 50
+    unfiltered: true
+
+layout:
+  - height: 20
+    charts: {Written: 2, Earned: 2, Paid: 2, Open: 2, Loss ratio: 2, Over limit: 2}
+  - height: 46
+    charts: {Earned premium and claims paid by month: 8, Loss ratio by line: 4}
+  - height: 50
+    charts: {Paid loss triangle: 8, Claims by status: 4}
+  - height: 46
+    charts: {Credit limit used by risk grade: 5, Buyers furthest over limit: 7}
+  - height: 46
+    charts: {Largest open claims: 5, Daily loads: 7}

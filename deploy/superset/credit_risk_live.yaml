@@ -1,0 +1,44 @@
+# Credit Risk Live. Reads the tables the stream consumer writes (`make demo`).
+
+title: Credit Risk Live
+slug: credit-risk-live
+schema: public
+refresh_seconds: 30
+
+tables:
+  serve_exposure:
+    columns: {buyer_id: text, country_code: text, industry: text, approved_limit: double precision, utilized_amount: double precision}
+    metrics:
+      utilization: {label: Limit used, sql: "SUM(utilized_amount) / NULLIF(SUM(approved_limit), 0)", format: ".1%"}
+  serve_decision:
+    columns: {decision_id: text, buyer_id: text, country_code: text, industry: text, decision_type: text, requested_amount: double precision, approved_amount: double precision, approved: boolean}
+    metrics:
+      approval_rate: {label: Approval rate, sql: AVG(CASE WHEN approved THEN 1.0 ELSE 0.0 END), format: ".1%"}
+  serve_claim:
+    columns: {claim_id: text, notified_on: date}
+    metrics:
+      claims: {label: Claims notified, sql: COUNT(*), format: ",d"}
+  error_reject:
+    columns: {batch_id: text, source: text, rule_id: text, reason: text, record_key: text, payload: text, status: text, resolution_batch_id: text}
+    metrics:
+      rejects: {label: Rejected events, sql: COUNT(*), format: ",d"}
+
+charts:
+  Approval rate: {type: number, table: serve_decision, metric: approval_rate}
+  Claims notified: {type: number, table: serve_claim, metric: claims}
+  Rejected events: {type: number, table: error_reject, metric: rejects}
+  Limit used by buyer: {type: bar, table: serve_exposure, by: buyer_id, metric: utilization}
+  # The demo's over-limit exposure lands here: the quality rules reject it before serve_exposure.
+  Events held back by a rule:
+    type: table
+    table: error_reject
+    columns: [record_key, source, rule_id, reason]
+    where: status = 'open'
+    sort: record_key
+    limit: 50
+
+layout:
+  - height: 20
+    charts: {Approval rate: 4, Claims notified: 4, Rejected events: 4}
+  - height: 46
+    charts: {Limit used by buyer: 6, Events held back by a rule: 6}

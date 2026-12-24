@@ -1,4 +1,4 @@
-.PHONY: install lint test eval graph daily-load initial-load report site mutation hard-tier fuzz-expected offline demo
+.PHONY: install lint test eval graph daily-load initial-load report site mutation hard-tier fuzz-expected offline demo superset superset-down
 
 install:
 	uv sync
@@ -40,8 +40,21 @@ fuzz-expected:
 
 offline: eval
 
+DOCKER_COMPOSE ?= $(shell docker compose version >/dev/null 2>&1 && echo docker compose || echo docker-compose)
+COMPOSE = $(DOCKER_COMPOSE) --env-file .env -f deploy/docker-compose.yml
+BOOTSTRAP = uv run --extra stream --env-file .env python deploy/superset/bootstrap.py
+
+superset:
+	uv run python deploy/make_env.py
+	$(COMPOSE) up --build -d --wait postgres superset
+	$(BOOTSTRAP)
+
+superset-down:
+	$(COMPOSE) down
+
 demo:
-	test -f .env || (echo "Copy .env.example to .env and set the local placeholders." && exit 1)
-	docker compose --env-file .env -f deploy/docker-compose.yml up --build -d
-	@echo "Superset: http://127.0.0.1:8088"
-	@echo "Bootstrap: uv run python deploy/superset/bootstrap.py"
+	uv run python deploy/make_env.py
+	$(COMPOSE) up --build -d
+	$(COMPOSE) up -d --wait postgres superset
+	$(COMPOSE) wait consumer
+	$(BOOTSTRAP)
