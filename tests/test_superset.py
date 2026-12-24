@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import sys
 import zipfile
 from decimal import Decimal
@@ -156,3 +157,22 @@ def test_bundle_is_stable_and_references_resolve(specs) -> None:
         dashboard = files[f"bundle/dashboards/{spec['slug']}.yaml"]
         placed = {item["meta"]["uuid"] for item in dashboard["position"].values() if str(item).find("chartId") > 0}
         assert placed == set(charts)
+
+
+@pytest.mark.parametrize(
+    ("name", "blocked"),
+    [
+        ("query_to_xml", True),
+        ("query_to_xml_and_xmlschema", True),
+        ("cursor_to_xml", True),
+        ("database_to_xmlschema", True),
+        ("pg_sleep_for", True),
+        ("pg_try_advisory_lock", True),
+        ("ts_stat", True),
+        ("count", False),
+        ("to_char", False),
+        ("date_trunc", False),
+    ],
+)
+def test_visitors_cannot_call_functions_that_run_sql(name: str, blocked: bool) -> None:
+    assert bool(re.search(marts.BLOCKED_FUNCTIONS, name)) is blocked

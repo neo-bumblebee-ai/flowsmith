@@ -21,6 +21,9 @@ from warehouse.sqlutil import connect  # noqa: E402
 
 SCHEMA = "bi"
 READER = "bi_reader"
+# Superset refuses sub-queries in a visitor's chart expression, but these run SQL handed to them as
+# text, wait, or hold locks. Postgres lets every login call them unless told otherwise.
+BLOCKED_FUNCTIONS = r"^((query|table|schema|database|cursor)_to_xml|pg_sleep|pg_(try_)?advisory_|ts_stat$)"
 MONEY = report.MONEY
 AS_OF = report.AS_OF
 
@@ -262,3 +265,11 @@ def grant_reader(dsn: str, password: str) -> None:
                 "ALTER DEFAULT PRIVILEGES IN SCHEMA {} GRANT SELECT ON TABLES TO {}",
             ):
                 cur.execute(sql.SQL(grant).format(sql.Identifier(name), role))
+        found = cur.execute(
+            "SELECT oid::regprocedure::text FROM pg_proc "
+            "WHERE pronamespace = 'pg_catalog'::regnamespace AND proname ~ %s",
+            (BLOCKED_FUNCTIONS,),
+        ).fetchall()
+        for (signature,) in found:
+            # The signature comes from Postgres itself, already quoted.
+            cur.execute(sql.SQL("REVOKE EXECUTE ON FUNCTION {} FROM PUBLIC").format(sql.SQL(signature)))

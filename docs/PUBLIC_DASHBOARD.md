@@ -11,7 +11,7 @@
 
 1. **Gateway** (`deploy/gateway/default.conf.template`). A list of allowed paths, a request limit per visitor, and no credentials passed through. The login page and the admin API are not on the list.
 2. **Superset role.** Visitors get the built-in read-only Public role. It opens only dashboards with `public: true` in their YAML.
-3. **Database login.** Superset connects as `bi_reader`, which can read the dashboard tables, cannot write, and is cut off after 15 seconds per query.
+3. **Database login.** Superset connects as `bi_reader`, which can read the dashboard tables, cannot write, and is cut off after 15 seconds per query. It also cannot call the Postgres functions that run SQL passed as text (`query_to_xml` and its family), sleep, or take locks.
 
 Data is synthetic. Do not put real data behind this gateway without a fresh review.
 
