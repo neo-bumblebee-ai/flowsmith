@@ -39,6 +39,11 @@ colors:
   BB: "#F5C542"
   B: "#F2994A"
   CCC: "#E5484D"
+  1. A: "#17A673"
+  2. BBB: "#7CC576"
+  3. BB: "#F5C542"
+  4. B: "#F2994A"
+  5. CCC: "#E5484D"
   New: "#4F6BED"
   Increase: "#17A673"
   Reduce: "#F2994A"
@@ -125,7 +130,7 @@ charts:
   Margin: {type: trend, table: policy_month, metric: result, note: earned less incurred}
   Clients: {type: trend, table: policy_month, metric: active_clients, note: earning in the last month, last: true}
   Premium, claims and loss ratio by month: {type: combo, table: policy_month, metrics: [earned, incurred], line: loss_ratio}
-  Premium by line and broker: {type: treemap, table: policy_month, by: [line_of_business, broker_name], metric: written}
+  Premium by broker and line: {type: bar, table: policy_month, by: broker_name, series: line_of_business, metric: written, horizontal: true}
   Premium by client country: {type: bar, table: policy_month, by: client_country, metric: written, horizontal: true, limit: 12}
   Largest clients:
     {type: bar, table: policy_month, by: client_name, metric: written, horizontal: true, limit: 12}
@@ -171,7 +176,7 @@ charts:
   Over limit: {type: number, table: credit_exposure, metric: over_limit_count, where: is_latest, note: buyer limits}
   Request granted: {type: number, table: credit_decision, metric: granted, note: approved over requested}
   Utilization by risk grade: {type: line, table: credit_exposure, metrics: [utilization], series: risk_grade}
-  Limit used by industry and grade: {type: treemap, table: credit_exposure, by: [buyer_industry, risk_grade], metric: used, where: is_latest, note: latest month}
+  Limit used by industry and grade: {type: bar, table: credit_exposure, by: buyer_industry, series: grade_rank, metric: used, horizontal: true, where: is_latest}
   Utilization by industry and grade: {type: heatmap, table: credit_exposure, x: grade_rank, y: buyer_industry, metric: utilization, where: is_latest, scheme: northwind_risk}
   Credit decisions by month: {type: bar, table: credit_decision, metric: decisions, series: decision_type}
   Buyers closest to their limit:
@@ -203,7 +208,7 @@ charts:
 tabs:
   Overview:
     - {height: 24, charts: {Written: 2, Earned: 2, Loss ratio: 2, Incurred: 2, Margin: 2, Clients: 2}}
-    - {height: 54, charts: {"Premium, claims and loss ratio by month": 8, Premium by line and broker: 4}}
+    - {height: 54, charts: {"Premium, claims and loss ratio by month": 8, Premium by broker and line: 4}}
     - {height: 54, charts: {Premium by client country: 4, Largest clients: 4, Loss ratio by broker and line: 4}}
   Clients and brokers:
     - {height: 50, charts: {Broker scorecard: 12}}

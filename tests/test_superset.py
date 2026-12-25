@@ -188,3 +188,19 @@ def test_bundle_is_stable_and_references_resolve(specs) -> None:
 )
 def test_visitors_cannot_call_functions_that_run_sql(name: str, blocked: bool) -> None:
     assert bool(re.search(marts.BLOCKED_FUNCTIONS, name)) is blocked
+
+
+def test_split_bars_are_sorted_and_grades_run_best_to_worst(specs) -> None:
+    """Superset ignores a metric name as the sort of a split bar, and then keeps the query's order."""
+    spec = specs[0]
+
+    def params(name: str) -> dict:
+        chart = spec["charts"][name]
+        return bundle.chart_params(chart, spec["tables"][chart["table"]])
+
+    brokers = params("Premium by broker and line")
+    assert (brokers["x_axis_sort"], brokers["x_axis_sort_asc"]) == ("sum", True)  # largest on top
+    assert params("Premium by size of policy")["x_axis_sort"] == "name"
+    grades = params("Limit used by industry and grade")
+    assert (grades["sort_series_type"], grades["sort_series_ascending"]) == ("name", True)
+    assert {"1. A", "2. BBB", "3. BB", "4. B", "5. CCC"} <= set(spec["colors"])

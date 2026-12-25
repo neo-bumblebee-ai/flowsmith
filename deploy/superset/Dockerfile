@@ -3,8 +3,8 @@
 # same version that adds both:
 # https://github.com/neo-bumblebee-ai/superset/blob/click-to-filter/CLICK_TO_FILTER.md
 FROM apache/superset:6.1.0
-ARG ASSETS_URL=https://github.com/neo-bumblebee-ai/superset/releases/download/6.1.0-click.2/superset-6.1.0-click.2-assets.tar.gz
-ARG ASSETS_SHA256=6073c9c55236407ac3f98c90c3adc2db18f539eb1a579267517d14b363c9decb
+ARG ASSETS_URL=https://github.com/neo-bumblebee-ai/superset/releases/download/6.1.0-click.3/superset-6.1.0-click.3-assets.tar.gz
+ARG ASSETS_SHA256=c78617ce9f3d6b9899ee8243738849c59b05ac0dd6367e76db5ac37ff1844355
 USER root
 RUN uv pip install --python /app/.venv/bin/python --no-cache psycopg2-binary==2.9.10
 RUN curl -fsSL --retry 3 -o /tmp/assets.tar.gz "$ASSETS_URL" \
