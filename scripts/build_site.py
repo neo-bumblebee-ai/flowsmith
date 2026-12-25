@@ -247,6 +247,7 @@ def build() -> str:
         "BOOK_CLAIMS": f"{report['delivered']['claims']:,}",
         "BOOK_LOADS": str(len(report["runs"])),
         "REPO": REPO,
+        "DASHBOARD": shared.DASHBOARD,
     }
     html = shared.fill(TEMPLATE.read_text(encoding="utf-8"), "home")
     for key, value in values.items():

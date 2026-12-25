@@ -1,5 +1,7 @@
 # Putting the dashboard online
 
+Mine is at [northwind.tail6ad8f5.ts.net](https://northwind.tail6ad8f5.ts.net), set up as described here. It is offline when the machine it runs on is.
+
 `make superset` starts a gateway on `http://127.0.0.1:8090`. It is the only address a tunnel should point at. It serves the Northwind Warehouse dashboard without a login and answers 404 to everything else.
 
 | Address | For | Reaches |

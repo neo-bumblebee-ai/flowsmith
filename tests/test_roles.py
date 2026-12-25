@@ -1,3 +1,5 @@
+"""The six roles, their contracts, and who gets which feedback."""
+
 from __future__ import annotations
 
 from pathlib import Path

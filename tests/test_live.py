@@ -1,3 +1,5 @@
+"""Live-model prompts, prices, keys and dry runs, without calling a model."""
+
 from __future__ import annotations
 
 import os

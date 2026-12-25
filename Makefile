@@ -1,4 +1,4 @@
-.PHONY: install lint test eval graph daily-load initial-load report site mutation hard-tier fuzz-expected offline demo superset superset-down
+.PHONY: install lint test eval graph maps daily-load initial-load report site mutation hard-tier fuzz-expected offline demo superset superset-down
 
 install:
 	uv sync
@@ -28,6 +28,9 @@ report:
 
 site:
 	uv run python scripts/build_site.py
+
+maps:
+	uv run python scripts/build_maps.py
 
 mutation:
 	uv run python scripts/mutation_check.py

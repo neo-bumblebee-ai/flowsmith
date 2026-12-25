@@ -1,3 +1,5 @@
+"""Provider and model settings per role, from flags and TOML."""
+
 from __future__ import annotations
 
 import json

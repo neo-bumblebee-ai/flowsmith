@@ -1,3 +1,5 @@
+"""Which playbook is loaded for a spec or a failure."""
+
 from __future__ import annotations
 
 from flowsmith.policy import find_repo_root

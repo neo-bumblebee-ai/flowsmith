@@ -1,3 +1,5 @@
+"""The command line starts and explains itself."""
+
 from __future__ import annotations
 
 from typer.testing import CliRunner

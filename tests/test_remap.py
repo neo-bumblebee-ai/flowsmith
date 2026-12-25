@@ -1,3 +1,5 @@
+"""A file Dev writes under the wrong path is moved or dropped."""
+
 from pathlib import Path
 
 from flowsmith.plan_gate import code_findings

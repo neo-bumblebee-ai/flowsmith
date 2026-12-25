@@ -1,3 +1,5 @@
+"""Paths, commands, secrets, SQL and approval: what the guardrails block."""
+
 from __future__ import annotations
 
 from pathlib import Path

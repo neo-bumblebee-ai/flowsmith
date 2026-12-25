@@ -1,3 +1,5 @@
+"""Reading a file list out of messy model output."""
+
 from __future__ import annotations
 
 import json
