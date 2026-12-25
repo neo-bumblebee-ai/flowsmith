@@ -31,7 +31,7 @@ ORDER = ("claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5")
 ROLES = (
     ("Riya", "Requirements", "Reads the spec and writes the business rules, grain and open questions."),
     ("Ava", "Architecture", "Reads only the requirements. Writes the design and a contract of modules and tables."),
-    ("Dev", "Code", "Reads only the design and the contract. Writes the modules. Never sees the tests."),
+    ("Dev", "Code", "Reads the design, the contract and the spec. Writes the modules. Never sees the tests."),
     ("Tess", "Tests", "Runs the hidden tests and sends Dev a short summary of what failed. No model call."),
     ("Dex", "Deploy", "Starts only after Tess approves. Prepares the branch and the pull request text."),
     ("Leo", "Launch", "Loads the result into a local database and writes a go or no-go report."),

@@ -31,7 +31,7 @@ Six named agents share one bounded loop: **Riya** (requirements), **Ava** (archi
 | The fifteen specs, with their code and tests | [Spec table](docs/CODE_MAP.md#the-specs), or the files in [`specs/`](specs) |
 | The agents and the loop that runs them | [`src/flowsmith/`](src/flowsmith), explained in [Architecture](docs/ARCHITECTURE.md) |
 | The warehouse they are graded against | [`examples/northwind/`](examples/northwind) |
-| The raw record of every live run | [`docs/live/`](docs/live) |
+| The recorded live runs, with pass rates and costs | [`docs/live/`](docs/live) |
 | The dashboards, as code | [`deploy/superset/`](deploy/superset) |
 | What changed, and when | [Changelog](CHANGELOG.md) |
 
@@ -509,8 +509,8 @@ uv run flowsmith grade --spec staging_ingest --artifacts runs/eval/staging_inges
 `flowsmith autopilot` runs the queue with no person between stages. The default queue is all fifteen specs and the default provider is mock. `--resume` continues from the last checkpointed stage and does not repeat that stage's model call. A hard stop writes `runs/autopilot/status.json` and `runs/autopilot/ALERT.md` and exits non-zero. It does not send mail or chat, and it does not push, open a pull request, or merge. `--open-pr` stays on `flowsmith run`.
 
 ```bash
-uv run flowsmith autopilot
 uv run flowsmith autopilot --spec staging_ingest
+uv run flowsmith autopilot                # all specs; pauses at the token ceiling, see below
 uv run flowsmith autopilot --resume
 ```
 
@@ -531,6 +531,8 @@ flowchart TD
 ```
 
 Policies in `flowsmith.toml` under `[autopilot]`: max iterations per stage, max iterations per spec, cost ceiling per run, cost ceiling per spec, token ceiling, wall-clock timeout, and max consecutive identical failures.
+
+The token ceiling is low on purpose: 40,000 for the whole run, mock provider included. The full queue reaches it on the fourth spec, pauses and says so. To run all fifteen, set `max_tokens = 200000` under `[autopilot]` and add `--resume`.
 
 When a live run finishes, it overwrites `docs/eval-results-<provider>-<model>.json` with pass/fail, review iterations, steps, tokens in and out, cached tokens, cost, wall time, and the role it stopped at. A crash does not replace that file and exits non-zero with `Live eval failed:`. The file is gitignored. Measured runs worth keeping are copied to `docs/live/`; `python scripts/plot_live_results.py <file> <svg>` draws the chart.
 
