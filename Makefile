@@ -50,6 +50,7 @@ BOOTSTRAP = uv run --extra stream --env-file .env python deploy/superset/bootstr
 superset:
 	uv run python deploy/make_env.py
 	$(COMPOSE) up --build -d --wait postgres superset gateway
+	$(COMPOSE) restart gateway  # it reads its template only when it starts
 	$(BOOTSTRAP)
 
 superset-down:
