@@ -27,7 +27,7 @@ def test_policy_loads_from_toml() -> None:
     assert policy.max_iterations_per_spec == 12
     assert policy.max_cost_usd_per_run == 2.0
     assert policy.max_cost_usd_per_spec == 1.0
-    assert policy.max_tokens == 40000
+    assert policy.max_tokens == 200000
     assert policy.timeout_s == 3600
     assert policy.max_identical_failures == 2
     assert policy.plan_max_rounds == 3

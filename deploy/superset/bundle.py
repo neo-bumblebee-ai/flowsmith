@@ -205,7 +205,7 @@ def chart_params(chart: dict[str, Any], table: dict[str, Any]) -> dict[str, Any]
             "show_percentage": False,
             "xscale_interval": 1,
             "yscale_interval": 1,
-            "left_margin": "auto",
+            "left_margin": 8,  # "auto" cuts off the row labels
             "bottom_margin": "auto",
         }
     elif kind == "score":

@@ -68,7 +68,7 @@ class AutopilotPolicy:
     max_iterations_per_spec: int = 12
     max_cost_usd_per_run: float = 2.0
     max_cost_usd_per_spec: float = 1.0
-    max_tokens: int = 40000
+    max_tokens: int = 200000
     timeout_s: float = 3600.0
     max_identical_failures: int = 2
     plan_max_rounds: int = 3

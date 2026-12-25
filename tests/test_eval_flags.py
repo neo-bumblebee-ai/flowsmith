@@ -1,3 +1,5 @@
+"""Choosing which specs an eval runs: `--only`, `--failed` and the latest results file."""
+
 from __future__ import annotations
 
 import json

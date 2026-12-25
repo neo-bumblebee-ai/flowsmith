@@ -1,3 +1,5 @@
+"""Provider choice, keys, caching and pricing, with fake transports."""
+
 from __future__ import annotations
 
 import json

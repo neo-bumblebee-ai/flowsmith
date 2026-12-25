@@ -10,6 +10,40 @@ Six named agents share one bounded loop: **Riya** (requirements), **Ava** (archi
 
 ![FlowSmith Run Explorer: a timeline of one live run](docs/img/explorer-preview.svg)
 
+## Find your way around
+
+**Look at it in the browser.** Nothing to install:
+
+| Page | What you see |
+| --- | --- |
+| **[Results](https://neo-bumblebee-ai.github.io/flowsmith/)** | The benchmark on one page. Start here. |
+| **[Run explorer](https://neo-bumblebee-ai.github.io/flowsmith/explorer/)** | Real runs replayed: every agent call, tool call and guardrail check, and the cost by agent. |
+| **[Warehouse report](https://neo-bumblebee-ai.github.io/flowsmith/report/)** | What the specs build, run on a generated year of business: premium, loss ratios, loss triangles, credit limits, daily loads and reconciliations. |
+| **[Live dashboard](https://northwind.tail6ad8f5.ts.net)** | The same warehouse in Superset, on a computer or a phone. Click any chart to filter the rest. It runs on my own machine, so it can be offline; [screenshots](#superset-dashboards) are below. |
+| **[Project graph](https://neo-bumblebee-ai.github.io/flowsmith/graph/)** | Every spec, the modules it builds, the tests that grade it and its latest result. |
+
+**Find something in the repo:**
+
+| Looking for | Go to |
+| --- | --- |
+| Any source file, and what it is for | [Code map](docs/CODE_MAP.md) |
+| Any report, write-up or result file | [Docs index](docs/README.md) |
+| The fifteen specs, with their code and tests | [Spec table](docs/CODE_MAP.md#the-specs), or the files in [`specs/`](specs) |
+| The agents and the loop that runs them | [`src/flowsmith/`](src/flowsmith), explained in [Architecture](docs/ARCHITECTURE.md) |
+| The warehouse they are graded against | [`examples/northwind/`](examples/northwind) |
+| The recorded live runs, with pass rates and costs | [`docs/live/`](docs/live) |
+| The dashboards, as code | [`deploy/superset/`](deploy/superset) |
+| What changed, and when | [Changelog](CHANGELOG.md) |
+
+**On this page:**
+
+- **Start:** [At a glance](#at-a-glance) · [Quickstart](#60-second-quickstart)
+- **Results:** [Hidden tests](#live-results-with-hidden-tests) · [Earlier runs](#earlier-live-runs-dev-could-read-the-tests) · [Do the tests catch bugs?](#do-the-hidden-tests-catch-bugs) · [Offline eval](#offline-eval-mock-provider)
+- **How it works:** [Architecture](#architecture) · [The loop](#what-the-loop-does) · [Guardrails](#guardrails) · [Project graph](#project-graph) · [Design decisions](#design-decisions)
+- **The warehouse:** [Northwind Assurance](#northwind-assurance) · [Daily load](#daily-load) · [Reporting](#reporting) · [Superset dashboards](#superset-dashboards)
+- **Run it:** [Live evals](#live-evals) · [Autopilot](#autopilot)
+- **The rest:** [Roadmap](#roadmap) · [Security](#security) · [Docs](#docs) · [Scope](#scope) · [License](#license)
+
 ## At a glance
 
 - **Three models, three hard specs, tests hidden from the coder.** Opus 5.5 passed 9 of 9 runs on its first attempt at $1.64 a spec. Sonnet 5.5 passed 9 of 9 but needed retries on one spec, at $0.61. Haiku 5.5 passed 7 of 9 at $0.07. [Results](#live-results-with-hidden-tests).
@@ -20,12 +54,6 @@ Six named agents share one bounded loop: **Riya** (requirements), **Ava** (archi
 - **I tested the tests.** Planting small bugs in the reference code showed the hidden tests caught 71% of them. After strengthening them it is 92% (389 of 424). [What that means](#do-the-hidden-tests-catch-bugs).
 - **Offline by default.** The mock provider replays reference files, so CI runs the whole loop with no API key and no spend.
 - **Everything is synthetic.** The domain is Northwind Assurance, a fictional property, casualty and trade-credit insurer. The specs build one star schema: SCD2 dimensions, premium and claim facts, credit snapshots, declarative data-quality rules, restartable batches, and a streaming serving path.
-
-**[Open the site](https://neo-bumblebee-ai.github.io/flowsmith/)** for the results on one page. It has three more pages:
-
-- **[Run explorer](https://neo-bumblebee-ai.github.io/flowsmith/explorer/)**: replay real runs, with per-spec timelines of every agent call, tool call and guardrail check, and cost by agent. It loads the nine hidden-test runs of the three-model comparison, and the earlier runs recorded while Dev could read the tests (the first 3/7 run, the reviewer ablations, the three harder specs and all five pass@5 runs of `streaming_serving`).
-- **[Warehouse report](https://neo-bumblebee-ai.github.io/flowsmith/report/)**: what the specs build, run on a generated year of business. Premium, loss ratios, loss triangles, credit limits, the closing week's loads and the reconciliations.
-- **[Project graph](https://neo-bumblebee-ai.github.io/flowsmith/graph/)**: every spec, the modules it builds, the tests that grade it and its latest result.
 
 ## 60-second quickstart
 
@@ -131,7 +159,7 @@ Everything in this section was recorded before the fix above. In these runs Dev'
 
 ![Live eval: 7/7 passed, $7.33](docs/img/live-results.svg)
 
-The Run Explorer above replays these runs. Rebuild it from local traces with `uv run python scripts/build_run_explorer.py`.
+The [run explorer](https://neo-bumblebee-ai.github.io/flowsmith/explorer/) replays these runs. Rebuild it from local traces with `uv run python scripts/build_run_explorer.py`.
 
 All seven original specs, every role on `claude-opus-5-5`, run in parallel (`flowsmith eval --all --live --jobs 7 --grade --force`) on a development-branch commit (`ce36af8`, since squash-merged). Each spec passed on its first Dev attempt, and the reference tests (15 in total) graded every one. The record is [`docs/live/claude-code-claude-opus-5-5.json`](docs/live/claude-code-claude-opus-5-5.json). Cost is an estimate at list prices.
 
@@ -264,7 +292,7 @@ Pass rate **15/15**. Review iterations **16** (mean 1.07). Steps **272**. Cost *
 
 `facts_and_late_arrivals` takes two iterations. The first attempt's `WATERMARK_OP` does not match the locked constant, so the interface check sends it back to Dev before pytest. Tess never calls a model unless `--review` is set. The second iteration uses the exclusive watermark and passes.
 
-`flowsmith trace show` prints one line per role. A Ava line looks like `Ava (Architect): contract written, 3 functions, 2 tables, 812 tokens, $0.0011`.
+`flowsmith trace show` prints one line per role. Ava's line looks like `Ava (Architect): contract written, 3 functions, 2 tables, 812 tokens, $0.0011`.
 
 ## Architecture
 
@@ -391,7 +419,9 @@ make site              # the front page, from the committed results
 
 ## Superset dashboards
 
-The [warehouse report](https://neo-bumblebee-ai.github.io/flowsmith/report/) is a fixed page. Superset serves the same numbers from the same warehouse, for filtering, SQL and building new charts. It needs Docker and makes no model calls.
+**[Open the live dashboard](https://northwind.tail6ad8f5.ts.net)**: read only, no login, synthetic data. It runs on my own machine, so it is offline when that machine is.
+
+The [warehouse report](https://neo-bumblebee-ai.github.io/flowsmith/report/) is a fixed page. Superset serves the same numbers from the same warehouse, for filtering, SQL and building new charts. To run your own copy you need Docker. It makes no model calls.
 
 ```bash
 make superset          # Postgres and Superset, then both are filled in
@@ -406,8 +436,8 @@ Open http://127.0.0.1:8088 and sign in as `admin` with `SUPERSET_ADMIN_PASSWORD`
 
 - **Five tabs, 41 charts.** Overview, clients and brokers, claims, credit risk, and a data trust tab that shows the reconciliations and the records held back.
 - **Thirteen filters.** Currency, period, client, region, country, broker, line of business, premium size, policy status, claim status, risk grade, buyer industry and buyer. Each one applies to every chart whose table has that column.
-- **Click to filter.** Click a month, bar, cell or bubble and the rest of the dashboard follows; click it again to clear. Superset 6.1 ignores clicks on combined charts, monthly bars, heatmaps and bubbles, so the image uses the web files of [a small fork](https://github.com/neo-bumblebee-ai/superset/blob/click-to-filter/CLICK_TO_FILTER.md) that handles them.
-- **On a phone.** The same page rearranges itself: charts take the full width, number tiles stand two in a row, and a Filters button opens the filters full screen. The layout comes from the same fork.
+- **Click to filter.** Click a month, bar, cell or bubble and the rest of the dashboard follows; click it again to clear. One part of a split bar filters by both the bar and the part. Superset 6.1 ignores clicks on combined charts, monthly bars, heatmaps and bubbles, so the image uses the web files of [a small fork](https://github.com/neo-bumblebee-ai/superset/blob/click-to-filter/CLICK_TO_FILTER.md) that handles them.
+- **On a phone.** The same page rearranges itself: charts take the full width, number tiles stand two in a row, and a Filters button opens the filters full screen. The layout comes from the same fork ([screenshot](docs/img/superset-phone.png)).
 - **Same definitions.** `deploy/superset/marts.py` publishes nine tables to Postgres at policy, claim and buyer level. Tests check their totals against `docs/report/data.json`, per currency, along with every cell of the loss triangle.
 - **Dashboards as code.** `deploy/superset/*.yaml` holds the metrics, filters, charts and layout. `bootstrap.py` imports them, updates them in place when run again, and fails if a chart's query errors or returns nothing.
 - **One currency at a time.** The currency filter is required and takes a single value, so the dashboard's charts never add amounts across currencies.
@@ -453,7 +483,7 @@ uv run flowsmith eval --spec staging_ingest --live
 uv run flowsmith eval --all --live --jobs 7 --grade --dev-model claude-sonnet-5-5
 
 # compare two results files: pass rate and cost per spec, side by side
-uv run flowsmith compare docs/eval-results-claude-code-claude-opus-5-5.json docs/eval-results-<other>.json
+uv run flowsmith compare docs/live/claude-code-claude-opus-5-5_hidden-first12.json docs/live/claude-code-claude-sonnet-5-5_hidden-first12.json
 
 # a passing live spec is cached by spec, tests, harness, and models; --force reruns it
 uv run flowsmith eval --all --live --jobs 7 --grade --force
@@ -479,8 +509,8 @@ uv run flowsmith grade --spec staging_ingest --artifacts runs/eval/staging_inges
 `flowsmith autopilot` runs the queue with no person between stages. The default queue is all fifteen specs and the default provider is mock. `--resume` continues from the last checkpointed stage and does not repeat that stage's model call. A hard stop writes `runs/autopilot/status.json` and `runs/autopilot/ALERT.md` and exits non-zero. It does not send mail or chat, and it does not push, open a pull request, or merge. `--open-pr` stays on `flowsmith run`.
 
 ```bash
-uv run flowsmith autopilot
 uv run flowsmith autopilot --spec staging_ingest
+uv run flowsmith autopilot                # all specs
 uv run flowsmith autopilot --resume
 ```
 
@@ -501,6 +531,8 @@ flowchart TD
 ```
 
 Policies in `flowsmith.toml` under `[autopilot]`: max iterations per stage, max iterations per spec, cost ceiling per run, cost ceiling per spec, token ceiling, wall-clock timeout, and max consecutive identical failures.
+
+The token ceiling is 200,000 for the whole run, mock provider included. The full queue on the mock provider uses about 188,000. A live run also stops at $2, or $1 on one spec, whichever limit comes first.
 
 When a live run finishes, it overwrites `docs/eval-results-<provider>-<model>.json` with pass/fail, review iterations, steps, tokens in and out, cached tokens, cost, wall time, and the role it stopped at. A crash does not replace that file and exits non-zero with `Live eval failed:`. The file is gitignored. Measured runs worth keeping are copied to `docs/live/`; `python scripts/plot_live_results.py <file> <svg>` draws the chart.
 
@@ -533,11 +565,14 @@ No secrets belong in this repo. `.env` is gitignored. `.env.example` has placeho
 
 ## Docs
 
+- [Docs index](docs/README.md): every report, write-up and result file.
+- [Code map](docs/CODE_MAP.md): every source file, with one line on what it is for.
 - [Architecture](docs/ARCHITECTURE.md): the loop, providers, budgets, and trace format.
 - [Failure analysis](docs/FAILURE_ANALYSIS.md): how 3/7 became 7/7, and where the money goes.
 - [Ablations](docs/ABLATIONS.md): who should review the plan, measured.
 - [Guardrails](docs/GUARDRAILS.md): what the harness allows and blocks, and why.
 - [Data quality](docs/DATA_QUALITY.md): the declarative rules and the quarantine path.
+- [Public dashboard](docs/PUBLIC_DASHBOARD.md): how the live dashboard is shared, and what a visitor can reach.
 - [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
 
 ## Scope

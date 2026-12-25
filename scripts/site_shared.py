@@ -9,6 +9,7 @@ from pathlib import Path
 
 CSS = Path(__file__).with_name("site.css")
 REPO = "https://github.com/neo-bumblebee-ai/flowsmith"
+DASHBOARD = "https://northwind.tail6ad8f5.ts.net"
 PAGES = (
     ("home", "", "Benchmark"),
     ("explorer", "explorer/", "Runs"),

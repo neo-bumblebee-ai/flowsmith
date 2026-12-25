@@ -1,3 +1,5 @@
+"""The README's offline eval table must match the recorded run."""
+
 from __future__ import annotations
 
 import json

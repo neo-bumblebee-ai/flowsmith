@@ -255,7 +255,7 @@ table.grid tfoot td.m{font-size:11px}
 <p class="eyebrow">The harness</p>
 <h2>Six agents, one bounded loop</h2>
 <p class="sub">Each agent reads what the step before it wrote. The coder also reads the spec itself, so fixed data cannot be lost on the way. Guardrails sit on every file write and every command. Spending is capped per spec, in tokens and in dollars.</p>
-<ol class="steps"><li><span class="step">1</span><div><b>Riya</b> <span class="dim">Requirements</span><p>Reads the spec and writes the business rules, grain and open questions.</p></div></li><li><span class="step">2</span><div><b>Ava</b> <span class="dim">Architecture</span><p>Reads only the requirements. Writes the design and a contract of modules and tables.</p></div></li><li><span class="step">3</span><div><b>Dev</b> <span class="dim">Code</span><p>Reads only the design and the contract. Writes the modules. Never sees the tests.</p></div></li><li><span class="step">4</span><div><b>Tess</b> <span class="dim">Tests</span><p>Runs the hidden tests and sends Dev a short summary of what failed. No model call.</p></div></li><li><span class="step">5</span><div><b>Dex</b> <span class="dim">Deploy</span><p>Starts only after Tess approves. Prepares the branch and the pull request text.</p></div></li><li><span class="step">6</span><div><b>Leo</b> <span class="dim">Launch</span><p>Loads the result into a local database and writes a go or no-go report.</p></div></li></ol>
+<ol class="steps"><li><span class="step">1</span><div><b>Riya</b> <span class="dim">Requirements</span><p>Reads the spec and writes the business rules, grain and open questions.</p></div></li><li><span class="step">2</span><div><b>Ava</b> <span class="dim">Architecture</span><p>Reads only the requirements. Writes the design and a contract of modules and tables.</p></div></li><li><span class="step">3</span><div><b>Dev</b> <span class="dim">Code</span><p>Reads the design, the contract and the spec. Writes the modules. Never sees the tests.</p></div></li><li><span class="step">4</span><div><b>Tess</b> <span class="dim">Tests</span><p>Runs the hidden tests and sends Dev a short summary of what failed. No model call.</p></div></li><li><span class="step">5</span><div><b>Dex</b> <span class="dim">Deploy</span><p>Starts only after Tess approves. Prepares the branch and the pull request text.</p></div></li><li><span class="step">6</span><div><b>Leo</b> <span class="dim">Launch</span><p>Loads the result into a local database and writes a go or no-go report.</p></div></li></ol>
 </section>
 
 <section class="sec">
@@ -263,9 +263,11 @@ table.grid tfoot td.m{font-size:11px}
 <h2>Everything is published, including the failures</h2>
 <div class="links">
 <a href="report/"><b>The warehouse report</b><span>What the specs build, run on a synthetic insurer's year: 1,072 policy versions, 9,119 premium postings, 2,272 claim transactions, 5 daily loads.</span></a>
+<a href="https://northwind.tail6ad8f5.ts.net"><b>The live dashboard</b><span>The same warehouse in Superset, on a computer or a phone. Click any chart to filter the rest. It runs on my own machine, so it can be offline.</span></a>
 <a href="explorer/"><b>The run explorer</b><span>Replay real runs agent by agent: who was working, what it cost, and where a guardrail or a budget stopped it.</span></a>
 <a href="graph/"><b>The project graph</b><span>Every spec, the modules it builds, the tests that grade it and its latest result.</span></a>
 <a href="https://github.com/neo-bumblebee-ai/flowsmith/blob/main/docs/FAILURE_ANALYSIS.md"><b>Failure analysis</b><span>The first live run passed 3 of 7. Every fix was in the harness, not the model.</span></a>
+<a href="https://github.com/neo-bumblebee-ai/flowsmith/blob/main/docs/CODE_MAP.md"><b>The code map</b><span>Every source file with one line on what it is for, and each spec with its code and tests.</span></a>
 </div>
 </section>
 
