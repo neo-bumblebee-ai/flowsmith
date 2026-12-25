@@ -19,7 +19,7 @@ Data is synthetic. Do not put real data behind this gateway without a fresh revi
 
 ## Tailscale Funnel
 
-Free, and gives a fixed `https://<machine>.<tailnet>.ts.net` address. It works while this machine is on and awake.
+Free, and gives a fixed `https://<machine>.<tailnet>.ts.net` address. It works while this machine is on and awake. In our tests each of its two entry points took 20 open connections, so about 40 people at once if they spread evenly. A first visit downloads 2.8 MB, so with 25 people arriving within 20 seconds most waited 40 to 55 seconds on a home connection.
 
 ```bash
 tailscale funnel --bg 8090
