@@ -24,7 +24,6 @@ _VIZ = {
     "bar": "echarts_timeseries_bar",
     "combo": "mixed_timeseries",
     "heatmap": "heatmap_v2",
-    "sunburst": "sunburst_v2",
     "bubble": "bubble_v2",
     "score": "table",
     "table": "table",
@@ -171,8 +170,6 @@ def chart_params(chart: dict[str, Any], table: dict[str, Any]) -> dict[str, Any]
             "rich_tooltip": True,
             "truncate_metric": True,
         }
-    elif kind == "sunburst":
-        params |= {"columns": chart["by"], "metric": names[0], "number_format": fmt, "show_labels": True}
     elif kind == "bubble":
         x, y, size = chart["x"], chart["y"], chart["size"]
         params |= {

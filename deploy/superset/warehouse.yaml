@@ -161,7 +161,7 @@ charts:
   Days to pay: {type: number, table: claim, metric: days_to_pay, note: average to first payment}
   Paid loss triangle: {type: heatmap, table: claim_development, x: development, y: origin_month, metric: cumulative, down: true, scheme: northwind_blue}
   Claims reported by month and line: {type: bar, table: claim, metric: claims, series: line_of_business}
-  Incurred by line and status: {type: sunburst, table: claim, by: [line_of_business, claim_status], metric: incurred}
+  Incurred by line and status: {type: bar, table: claim, by: line_of_business, series: claim_status, metric: incurred, horizontal: true}
   Largest open claims:
     type: table
     table: claim
