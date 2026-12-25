@@ -772,7 +772,7 @@ def build_provider(
     num_ctx: int | None = None,
     keep_alive: str | None = None,
 ) -> LLMProvider:
-    selected = (name or os.environ.get("FLOWSITH_PROVIDER") or "mock").lower()
+    selected = (name or os.environ.get("FLOWSMITH_PROVIDER") or os.environ.get("FLOWSITH_PROVIDER") or "mock").lower()
     if selected == "mock":
         return MockProvider(project_root)
     if selected == "openai":

@@ -18,8 +18,8 @@ from mcp.server.mcpserver import MCPServer
 from flowsmith.guardrails import check_command, check_path, check_secrets, check_sql
 from flowsmith.policy import load_policy
 
-_WORKSPACE = Path(os.environ["FLOWSITH_WORKSPACE"]).resolve()
-_POLICY = load_policy(Path(os.environ["FLOWSITH_POLICY"]))
+_WORKSPACE = Path(os.environ["FLOWSMITH_WORKSPACE"]).resolve()
+_POLICY = load_policy(Path(os.environ["FLOWSMITH_POLICY"]))
 server = MCPServer("flowsmith", log_level="ERROR")
 
 

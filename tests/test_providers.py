@@ -29,10 +29,20 @@ def _request() -> CompletionRequest:
 
 
 def test_default_provider_is_mock(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("FLOWSMITH_PROVIDER", raising=False)
     monkeypatch.delenv("FLOWSITH_PROVIDER", raising=False)
     monkeypatch.setenv("OPENAI_API_KEY", "present-but-unused")
     provider = build_provider(None, find_repo_root())
     assert provider.name == "mock"
+
+
+@pytest.mark.parametrize("variable", ["FLOWSMITH_PROVIDER", "FLOWSITH_PROVIDER"])
+def test_provider_from_environment(monkeypatch: pytest.MonkeyPatch, variable: str) -> None:
+    monkeypatch.delenv("FLOWSMITH_PROVIDER", raising=False)
+    monkeypatch.delenv("FLOWSITH_PROVIDER", raising=False)
+    monkeypatch.setenv(variable, "openai")
+    monkeypatch.setenv("OPENAI_API_KEY", "present-but-unused")
+    assert build_provider(None, find_repo_root()).name == "openai"
 
 
 def test_openai_requires_a_key(monkeypatch: pytest.MonkeyPatch) -> None:
