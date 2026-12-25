@@ -88,3 +88,35 @@ def test_next_day_keeps_history_and_replays_safely(tmp_path: Path, data_dir: Pat
 
     empty = _run(tmp_path, data_dir, rules_path, "day-3")
     assert empty["policyholder_changes"] == [] and empty["claim_cdc"] == [] and empty["premiums"] == []
+
+
+def test_premium_only_inbox_files_its_result(tmp_path: Path, data_dir: Path, rules_path: Path) -> None:
+    inbox = _inbox(tmp_path, data_dir, ("premiums_drift_added.csv", "premiums_drift_types.csv"))
+    report = _run(tmp_path, data_dir, rules_path, "day-1")
+
+    assert report["policyholder_changes"] == [] and report["claim_cdc"] == []
+    added, mistyped = report["premiums"]
+    assert (added["file"], added["decision"]) == ("premiums_drift_added.csv", "warn")
+    assert added["premium_rows"] > 0
+    assert (mistyped["file"], mistyped["decision"]) == ("premiums_drift_types.csv", "block")
+    assert mistyped["reason"]
+    assert not list(inbox.glob("*.csv"))
+    assert (inbox / "processed" / "day-1" / "premiums_drift_added.csv").exists()
+    assert (inbox / "rejected" / "day-1" / "premiums_drift_types.csv").exists()
+
+
+def test_command_line_runs_the_load(tmp_path: Path, data_dir: Path, rules_path: Path) -> None:
+    from warehouse.daily import main
+
+    inbox = _inbox(tmp_path, data_dir, ("policyholder_changes.csv", "claim_cdc_1.csv"))
+    db = tmp_path / "warehouse.duckdb"
+    argv = ["--db", str(db), "--inbox", str(inbox), "--batch-id", "cli-1"]
+    argv += ["--data-dir", str(data_dir), "--rules", str(rules_path)]
+    main(argv)
+
+    assert not list(inbox.glob("*.csv"))
+    assert (inbox / "processed" / "cli-1" / "policyholder_changes.csv").exists()
+    assert (inbox / "processed" / "cli-1" / "claim_cdc_1.csv").exists()
+    con = connect(db)
+    assert scd2_overlap_count(con, "dim_policyholder", "policyholder_id") == 0
+    con.close()

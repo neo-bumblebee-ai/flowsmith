@@ -1,8 +1,8 @@
 {
   "mutants": 424,
-  "killed": 389,
-  "survived": 35,
-  "kill_rate": 0.917,
+  "killed": 396,
+  "survived": 28,
+  "kill_rate": 0.934,
   "not_mutated": {
     "kafka_io.py": "Docker demo only",
     "serving_postgres.py": "Docker demo only"
@@ -25,20 +25,8 @@
     },
     "daily.py": {
       "mutants": 12,
-      "killed": 8,
+      "killed": 11,
       "survivors": [
-        {
-          "line": 140,
-          "change": "Python True -> False"
-        },
-        {
-          "line": 182,
-          "change": "Python is -> is not"
-        },
-        {
-          "line": 182,
-          "change": "Python is -> is not"
-        },
         {
           "line": 182,
           "change": "Python or -> and"
@@ -203,7 +191,7 @@
     },
     "streaming.py": {
       "mutants": 30,
-      "killed": 18,
+      "killed": 22,
       "survivors": [
         {
           "line": 60,
@@ -212,22 +200,6 @@
         {
           "line": 71,
           "change": "Python True -> False"
-        },
-        {
-          "line": 148,
-          "change": "Python > -> >="
-        },
-        {
-          "line": 148,
-          "change": "Python and -> or"
-        },
-        {
-          "line": 273,
-          "change": "SQL > -> >="
-        },
-        {
-          "line": 312,
-          "change": "Python False -> True"
         },
         {
           "line": 400,
