@@ -51,7 +51,7 @@ Six named agents share one bounded loop: **Riya** (requirements), **Ava** (archi
 - **Earlier runs, tests visible to Dev:** 12/12 specs on Opus 5.5 for $15.88. [Record](#earlier-live-runs-dev-could-read-the-tests).
 - **The first live run passed 3/7.** The fixes were all in the harness, not the model or the tests: a budget that discarded paid work, a parser bug, and a launch gate that vetoed green builds. [Failure analysis](docs/FAILURE_ANALYSIS.md).
 - **Plan review was 30% of the spend and changed no outcome.** A cheaper, stricter reviewer moved cost onto the planner until its objections were bounded. [Ablations](docs/ABLATIONS.md).
-- **I tested the tests.** Planting small bugs in the reference code showed the hidden tests caught 71% of them. After strengthening them it is 92% (389 of 424). [What that means](#do-the-hidden-tests-catch-bugs).
+- **I tested the tests.** Planting small bugs in the reference code showed the hidden tests caught 71% of them. After strengthening them it is 93% (396 of 424). [What that means](#do-the-hidden-tests-catch-bugs).
 - **Offline by default.** The mock provider replays reference files, so CI runs the whole loop with no API key and no spend.
 - **Everything is synthetic.** The domain is Northwind Assurance, a fictional property, casualty and trade-credit insurer. The specs build one star schema: SCD2 dimensions, premium and claim facts, credit snapshots, declarative data-quality rules, restartable batches, and a streaming serving path.
 
@@ -233,16 +233,16 @@ A pass only means something if the test would fail on broken code, so I checked.
 
 **The first run caught 249 of 350 planted bugs (71%).** That was lower than I expected. Most gaps came from sample data with one row where a rule needs two: a `SUM` over a single row cannot tell `SUM` from `MAX`. So the live passes recorded before this point were graded by weaker tests than they should have been.
 
-**After strengthening the tests: 318 of 350 (91%). With the three hard-tier modules and their random-feed tests it is 389 of 424 (92%).** The new tests add rows the samples lacked (a second premium in a month, a claim paid twice, an exposure exactly on its limit), check boundaries, and assert whole tables instead of single cells. Spec 5 now states the rule keys the tests rely on. What still survives is listed in [`docs/mutation.json`](docs/mutation.json): changes no caller can see, command-line argument checks, and `streaming.py`, where the spec does not fix the event field names, so a stricter test would grade one implementation and not the behaviour. The two Docker-only modules are not mutated because no hidden test imports them.
+**After strengthening the tests: 318 of 350 (91%). With the three hard-tier modules and their random-feed tests it was 389 of 424 (92%). New tests for `streaming.py` and `daily.py` bring it to 396 of 424 (93%).** The new tests add rows the samples lacked (a second premium in a month, a claim paid twice, an exposure exactly on its limit), check boundaries, and assert whole tables instead of single cells. Spec 5 now states the rule keys the tests rely on. What still survives is listed in [`docs/mutation.json`](docs/mutation.json): changes no caller can see, folder creation the specs do not ask for, and command-line and environment handling in `streaming.py` and `daily.py` that the specs do not describe. A test for those would grade one implementation, not the spec. The two Docker-only modules are not mutated because no hidden test imports them.
 
 | Module | Planted bugs caught |
 | --- | ---: |
-| streaming.py | 18/30 |
-| daily.py | 8/12 |
+| streaming.py | 22/30 |
 | sqlutil.py | 3/4 |
 | schema_drift.py | 10/12 |
 | pipeline.py | 17/19 |
 | incremental.py | 28/31 |
+| daily.py | 11/12 |
 | snapshots.py | 49/53 |
 | reporting.py | 26/28 |
 | scd2_backdated.py | 26/28 |
