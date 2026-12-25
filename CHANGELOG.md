@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix: three environment variables were spelled `FLOWSITH_`. The provider override is now `FLOWSMITH_PROVIDER`; the old spelling still works. The MCP server's `FLOWSMITH_WORKSPACE` and `FLOWSMITH_POLICY` are set by the harness itself, so they were renamed outright.
 - Docs: corrected text that no longer matched the code. The README loop said Dev sees only the spec's interface section and Ava sees only `requirements.md`, `docs/ARCHITECTURE.md` said ten bundled specs (there are fifteen), both called every live result a single run (the hard tier has three rounds and `streaming_serving` a pass@5 run), roadmap item 3 did not say retries already use edits, and the README named `FLOWSITH_LIVE` where the test reads `FLOWSMITH_LIVE`.
 - Three Superset charts are now sorted, stacked bars: premium by broker and line, limit used by industry and grade, and incurred claims by line and status. The first two were treemaps that cut off names, and the third a ring with tilted labels. A click on one part of a split bar filters by both the bar and the part, narrow charts label months at even gaps, and the monthly chart no longer has bright grid lines on the dark theme.
 - A phone layout for the Superset dashboards. Charts take the full width, number tiles stand two in a row, and the filters open full screen. Narrow heatmaps no longer cut off their labels, on any screen.

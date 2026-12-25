@@ -67,8 +67,8 @@ class WorkspaceClient:
             args=["-m", "flowsmith.mcp_server"],
             cwd=str(self.workspace),
             env={
-                "FLOWSITH_WORKSPACE": str(self.workspace),
-                "FLOWSITH_POLICY": str(self.policy_path),
+                "FLOWSMITH_WORKSPACE": str(self.workspace),
+                "FLOWSMITH_POLICY": str(self.policy_path),
                 "PYTHONDONTWRITEBYTECODE": "1",
             },
         )
