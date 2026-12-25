@@ -24,7 +24,6 @@ _VIZ = {
     "bar": "echarts_timeseries_bar",
     "combo": "mixed_timeseries",
     "heatmap": "heatmap_v2",
-    "treemap": "treemap_v2",
     "sunburst": "sunburst_v2",
     "bubble": "bubble_v2",
     "score": "table",
@@ -133,11 +132,17 @@ def chart_params(chart: dict[str, Any], table: dict[str, Any]) -> dict[str, Any]
             "rich_tooltip": True,
             "truncate_metric": True,
         }
+        if chart.get("series") == "grade_rank":  # best grade first
+            params |= {"sort_series_type": "name", "sort_series_ascending": True}
         if "by" in chart:
             horizontal = chart.get("horizontal", False)
+            if "series" in chart:  # a split bar sorts by the sum of its parts
+                order = "name" if chart.get("by_name") else "sum"
+            else:
+                order = chart["by"] if chart.get("by_name") else names[0]
             params |= {
                 "orientation": "horizontal" if horizontal else "vertical",
-                "x_axis_sort": chart["by"] if chart.get("by_name") else names[0],
+                "x_axis_sort": order,
                 "x_axis_sort_asc": bool(horizontal or chart.get("by_name")),
                 "xAxisForceCategorical": True,
             }
@@ -165,15 +170,6 @@ def chart_params(chart: dict[str, Any], table: dict[str, Any]) -> dict[str, Any]
             "show_legend": True,
             "rich_tooltip": True,
             "truncate_metric": True,
-        }
-    elif kind == "treemap":
-        params |= {
-            "groupby": chart["by"],
-            "metric": names[0],
-            "number_format": fmt,
-            "show_labels": True,
-            "show_upper_labels": True,
-            "label_type": "key_value",
         }
     elif kind == "sunburst":
         params |= {"columns": chart["by"], "metric": names[0], "number_format": fmt, "show_labels": True}
