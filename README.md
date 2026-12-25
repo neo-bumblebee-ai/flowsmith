@@ -510,7 +510,7 @@ uv run flowsmith grade --spec staging_ingest --artifacts runs/eval/staging_inges
 
 ```bash
 uv run flowsmith autopilot --spec staging_ingest
-uv run flowsmith autopilot                # all specs; pauses at the token ceiling, see below
+uv run flowsmith autopilot                # all specs
 uv run flowsmith autopilot --resume
 ```
 
@@ -532,7 +532,7 @@ flowchart TD
 
 Policies in `flowsmith.toml` under `[autopilot]`: max iterations per stage, max iterations per spec, cost ceiling per run, cost ceiling per spec, token ceiling, wall-clock timeout, and max consecutive identical failures.
 
-The token ceiling is low on purpose: 40,000 for the whole run, mock provider included. The full queue reaches it on the fourth spec, pauses and says so. To run all fifteen, set `max_tokens = 200000` under `[autopilot]` and add `--resume`.
+The token ceiling is 200,000 for the whole run, mock provider included. The full queue on the mock provider uses about 188,000. A live run also stops at $2, or $1 on one spec, whichever limit comes first.
 
 When a live run finishes, it overwrites `docs/eval-results-<provider>-<model>.json` with pass/fail, review iterations, steps, tokens in and out, cached tokens, cost, wall time, and the role it stopped at. A crash does not replace that file and exits non-zero with `Live eval failed:`. The file is gitignored. Measured runs worth keeping are copied to `docs/live/`; `python scripts/plot_live_results.py <file> <svg>` draws the chart.
 
