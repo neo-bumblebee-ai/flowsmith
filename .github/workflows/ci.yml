@@ -31,6 +31,22 @@ jobs:
           inputs: requirements-audit.txt
           no-deps: true
 
+  containers:
+    # The stream path on real Redpanda and Postgres, started by testcontainers. The images
+    # match deploy/docker-compose.yml. No model calls and no secrets.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --extra stream --group containers
+      - run: uv run pytest -m containers -rs
+        env:
+          FLOWSMITH_CONTAINERS: "1"
+
   secrets:
     # contents: read is the default. pull-requests: read is only for the gitleaks
     # action, which lists commits on a pull request. It does not grant write.

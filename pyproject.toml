@@ -38,6 +38,9 @@ flowsmith = "flowsmith.cli:app"
 fs = "flowsmith.cli:app"
 
 [dependency-groups]
+containers = [
+    "testcontainers>=4.16",
+]
 dev = ["ruff>=0.8"]
 
 [tool.uv]
@@ -74,3 +77,4 @@ quote-style = "double"
 [tool.pytest.ini_options]
 testpaths = ["tests", "examples/northwind/tests"]
 addopts = "-q"
+markers = ["containers: starts Redpanda and Postgres in Docker; runs only with FLOWSMITH_CONTAINERS=1"]
