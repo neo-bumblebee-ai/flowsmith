@@ -52,4 +52,4 @@ The modules are ordinary Python: staging, SCD2 dimensions, facts, snapshots, qua
 - The model does not choose arbitrary tools. The harness does.
 - Lessons are appended text, not updated skill packs.
 - Most live results are one run per spec. The hard tier has three rounds per model and `streaming_serving` has a pass@5 run; both are small samples. CI regresses on the mock run only.
-- CI does not start Redpanda, Postgres, or Superset.
+- CI does not start the Docker demo or Superset. The `containers` job starts Redpanda and Postgres with testcontainers to test the stream path.

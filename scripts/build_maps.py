@@ -25,7 +25,7 @@ SECTIONS = (
     ("The reference warehouse", "examples/northwind/", "The solution the specs are graded against."),
     ("Dashboards and Docker", "deploy/", "Superset, the public gateway and the streaming demo."),
     ("Scripts", "scripts/", "Build the published pages and measure the tests. None of them calls a model."),
-    ("Tests of the harness", "tests/", "Run with `uv run pytest`. No Docker and no model calls."),
+    ("Tests of the harness", "tests/", "Run with `uv run pytest`. No model calls; Docker only in `make containers`."),
     ("Agent skills", "skills/", "What each role is told, and the short playbooks Dev and Tess load."),
     ("Project skills", ".claude/skills/", "Repeatable jobs on this repo for Claude Code."),
 )
