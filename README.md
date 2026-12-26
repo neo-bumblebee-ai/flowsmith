@@ -340,7 +340,7 @@ flowchart TD
   facts --> producer
 ```
 
-The batch warehouse is what `flowsmith eval` builds and tests. The Docker stack is a separate demo. CI does not start it. Stream tests use an in-memory broker.
+The batch warehouse is what `flowsmith eval` builds and tests. The Docker stack is a separate demo. CI does not start it. Stream tests use an in-memory broker; the `containers` CI job also runs the stream path on Redpanda and Postgres.
 
 ## What the loop does
 
@@ -375,7 +375,7 @@ The warehouse in `examples/northwind` is the reference build.
 - **Dimensions.** Date, country, currency, product, broker. SCD2 for policyholder, buyer (country, industry, risk grade), policy, and credit limit.
 - **Facts.** Premium transactions and claim movements with surrogate lookups. Credit-limit decisions (new, increase, reduce, cancel). Monthly credit exposure (approved limit, utilized exposure, utilization, over-limit flag). Periodic policy exposure. Accumulating claim lifecycle. A loss-ratio mart.
 - **Quality.** Declarative YAML rules, block versus warn, a `dq_result` table, quarantine, an outbox feedback file, and email/webhook notifiers that record a payload and do not send. Corrections re-validate, load, and write an audit row. See [docs/DATA_QUALITY.md](docs/DATA_QUALITY.md).
-- **Streaming.** An in-memory broker in tests. Optional Redpanda, Postgres, and Superset via `make demo`; Superset on the warehouse alone via `make superset`.
+- **Streaming.** An in-memory broker in tests, and Redpanda and Postgres in the `containers` CI job. Optional Redpanda, Postgres, and Superset via `make demo`; Superset on the warehouse alone via `make superset`.
 
 All names and rows are synthetic. Northwind Assurance is fictional.
 
@@ -546,14 +546,14 @@ Set `ANTHROPIC_MODEL` or pass `--model` to change the Claude model. Set `OLLAMA_
 - **Lessons are notes.** Appending a failure to a markdown file is not training.
 - **Agents cannot push.** `git push` and the GitHub API sit behind `--open-pr`, after tests and the approval gate. The token is not written into the trace.
 - **One sequence, one warehouse.** Specs run in filename order on one workspace. A later spec sees the modules the earlier specs wrote.
-- **Stream tests do not need Docker.** Kafka and Postgres are optional imports used by `make demo`.
+- **Stream tests do not need Docker.** Kafka and Postgres are optional imports used by `make demo`. A separate CI job, `containers`, runs the same stream path on real Redpanda and Postgres with testcontainers (`make containers`).
 
 ## Roadmap
 
 1. Repeat the live eval to report pass@k and cost variance, then more ablations, such as Dev on Sonnet. The mock eval stays the regression.
 2. Let Dev emit tool calls instead of the fixed role sequence.
 3. Switch warehouse edits to reviewed diffs. Retries already send search/replace edits; the first attempt still writes whole files.
-4. Add a testcontainers job for Redpanda and Postgres so the stream path is not only the in-memory broker.
+4. Done: the `containers` CI job runs the stream path on Redpanda and Postgres, not only the in-memory broker.
 5. Run `make demo` in that job. The Superset bootstrap already fails if a chart has no data.
 6. Schedule independent specs together when the dependency graph allows it.
 7. Cluster repeated `lessons.md` notes and turn the stable ones into skill packs by hand, then by a reviewed change.
@@ -577,7 +577,7 @@ No secrets belong in this repo. `.env` is gitignored. `.env.example` has placeho
 
 ## Scope
 
-This is a research harness, not a product. Most live results are one run per spec. The exceptions are the hard tier (three rounds per model) and pass@5 on `streaming_serving`; neither is a benchmark-sized sample. The warehouse is a DuckDB reference project on synthetic data. The Docker demo is a separate stack that CI does not start. The email and webhook notifiers are stubs.
+This is a research harness, not a product. Most live results are one run per spec. The exceptions are the hard tier (three rounds per model) and pass@5 on `streaming_serving`; neither is a benchmark-sized sample. The warehouse is a DuckDB reference project on synthetic data. The Docker demo is a separate stack that CI does not start. The `containers` CI job starts Redpanda and Postgres for the stream tests, not the demo. The email and webhook notifiers are stubs.
 
 ## License
 

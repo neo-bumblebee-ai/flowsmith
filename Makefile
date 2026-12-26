@@ -1,4 +1,4 @@
-.PHONY: install lint test eval graph maps daily-load initial-load report site mutation hard-tier fuzz-expected offline demo superset superset-down
+.PHONY: install lint test eval graph maps daily-load initial-load report site mutation hard-tier fuzz-expected offline containers demo superset superset-down
 
 install:
 	uv sync
@@ -55,6 +55,10 @@ superset:
 
 superset-down:
 	$(COMPOSE) down
+
+containers:
+	uv sync --extra stream --group containers
+	FLOWSMITH_CONTAINERS=1 uv run pytest -m containers -rs
 
 demo:
 	uv run python deploy/make_env.py

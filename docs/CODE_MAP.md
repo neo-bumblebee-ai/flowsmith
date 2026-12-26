@@ -190,7 +190,7 @@ Build the published pages and measure the tests. None of them calls a model.
 
 ## Tests of the harness
 
-Run with `uv run pytest`. No Docker and no model calls.
+Run with `uv run pytest`. No model calls; Docker only in `make containers`.
 
 | File | What it is |
 | --- | --- |
@@ -225,6 +225,7 @@ Run with `uv run pytest`. No Docker and no model calls.
 | [`test_site.py`](../tests/test_site.py) | The published pages must match the committed results and share one masthead. |
 | [`test_skill_harness.py`](../tests/test_skill_harness.py) | The callable skill registry and its workspace guard. |
 | [`test_skill_library.py`](../tests/test_skill_library.py) | Which playbook is loaded for a spec or a failure. |
+| [`test_stream_containers.py`](../tests/test_stream_containers.py) | The stream path on a real Redpanda broker and a real Postgres serving store. |
 | [`test_superset.py`](../tests/test_superset.py) | Superset must show what the warehouse report shows. Runs without Docker. |
 | [`test_tess_verdict.py`](../tests/test_tess_verdict.py) | Tess accepts a dict-shaped change list and does not abort on bad JSON. |
 
