@@ -340,7 +340,7 @@ flowchart TD
   facts --> producer
 ```
 
-The batch warehouse is what `flowsmith eval` builds and tests. The Docker stack is a separate demo. CI does not start it. Stream tests use an in-memory broker; the `containers` CI job also runs the stream path on Redpanda and Postgres.
+The batch warehouse is what `flowsmith eval` builds and tests. The Docker stack is a separate demo. Stream tests use an in-memory broker; the `containers` CI job also runs the stream path on Redpanda and Postgres, then starts the whole demo stack with `make demo`.
 
 ## What the loop does
 
@@ -446,7 +446,7 @@ Open http://127.0.0.1:8088 and sign in as `admin` with `SUPERSET_ADMIN_PASSWORD`
 
 **Sharing it.** `http://127.0.0.1:8090` serves the warehouse dashboard read only, without a login, and nothing else. That is the address to put behind a tunnel: see [docs/PUBLIC_DASHBOARD.md](docs/PUBLIC_DASHBOARD.md).
 
-Every port binds to `127.0.0.1`. CI tests the tables, the bundle and the gateway's rules but does not start the containers.
+Every port binds to `127.0.0.1`. CI tests the tables, the bundle and the gateway's rules, then runs `make demo` in the `containers` job. The bootstrap there fails if either dashboard is missing, a chart has no data, a dashboard page does not load, or a chart of the public dashboard returns no rows to a visitor without a login, through the gateway.
 
 Offline checks stay `uv run pytest` and `uv run flowsmith eval`.
 
@@ -554,7 +554,7 @@ Set `ANTHROPIC_MODEL` or pass `--model` to change the Claude model. Set `OLLAMA_
 2. Let Dev emit tool calls instead of the fixed role sequence.
 3. Switch warehouse edits to reviewed diffs. Retries already send search/replace edits; the first attempt still writes whole files.
 4. Done: the `containers` CI job runs the stream path on Redpanda and Postgres, not only the in-memory broker.
-5. Run `make demo` in that job. The Superset bootstrap already fails if a chart has no data.
+5. Done: that job also runs `make demo` and fails if a dashboard or chart does not load.
 6. Schedule independent specs together when the dependency graph allows it.
 7. Cluster repeated `lessons.md` notes and turn the stable ones into skill packs by hand, then by a reviewed change.
 8. Publish the harness, the warehouse, and the demo stack as separate milestones once each one stays green on its own.
@@ -577,7 +577,7 @@ No secrets belong in this repo. `.env` is gitignored. `.env.example` has placeho
 
 ## Scope
 
-This is a research harness, not a product. Most live results are one run per spec. The exceptions are the hard tier (three rounds per model) and pass@5 on `streaming_serving`; neither is a benchmark-sized sample. The warehouse is a DuckDB reference project on synthetic data. The Docker demo is a separate stack that CI does not start. The `containers` CI job starts Redpanda and Postgres for the stream tests, not the demo. The email and webhook notifiers are stubs.
+This is a research harness, not a product. Most live results are one run per spec. The exceptions are the hard tier (three rounds per model) and pass@5 on `streaming_serving`; neither is a benchmark-sized sample. The warehouse is a DuckDB reference project on synthetic data. The Docker demo is a separate stack. The `containers` CI job starts Redpanda and Postgres for the stream tests, then the demo with `make demo`; it checks that the dashboards load, not how they look. The email and webhook notifiers are stubs.
 
 ## License
 

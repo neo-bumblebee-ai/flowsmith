@@ -197,6 +197,7 @@ Run with `uv run pytest`. No model calls; Docker only in `make containers`.
 | [`conftest.py`](../tests/conftest.py) | Shared test setup. |
 | [`test_aliases.py`](../tests/test_aliases.py) | Old role identifiers still resolve and log one deprecation line. |
 | [`test_autopilot.py`](../tests/test_autopilot.py) | Autopilot policy: soft loops, hard alerts, ceilings, resume, and stuck detection. |
+| [`test_bootstrap.py`](../tests/test_bootstrap.py) | The Superset bootstrap's load checks, without Docker. CI runs the real thing in `containers`. |
 | [`test_cli.py`](../tests/test_cli.py) | The command line starts and explains itself. |
 | [`test_coercion.py`](../tests/test_coercion.py) | Structured model output is coerced into the string fields the schema names. |
 | [`test_cost_savers.py`](../tests/test_cost_savers.py) | Deterministic Tess, the Dev attempt cap, edit retries, the pass cache, and compare. |

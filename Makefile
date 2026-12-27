@@ -45,7 +45,7 @@ offline: eval
 
 DOCKER_COMPOSE ?= $(shell docker compose version >/dev/null 2>&1 && echo docker compose || echo docker-compose)
 COMPOSE = $(DOCKER_COMPOSE) --env-file .env -f deploy/docker-compose.yml
-BOOTSTRAP = uv run --extra stream --env-file .env python deploy/superset/bootstrap.py
+BOOTSTRAP = uv run --extra stream --env-file .env python deploy/superset/bootstrap.py $(BOOTSTRAP_ARGS)
 
 superset:
 	uv run python deploy/make_env.py
@@ -60,9 +60,10 @@ containers:
 	uv sync --extra stream --group containers
 	FLOWSMITH_CONTAINERS=1 uv run pytest -m containers -rs
 
+# docker wait works even once the consumer has exited, and prints its exit code.
 demo:
 	uv run python deploy/make_env.py
 	$(COMPOSE) up --build -d
 	$(COMPOSE) up -d --wait postgres superset gateway
-	$(COMPOSE) wait consumer
+	test "$$(docker wait $$($(COMPOSE) ps -aq consumer))" = 0
 	$(BOOTSTRAP)
