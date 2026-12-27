@@ -33,9 +33,11 @@ jobs:
 
   containers:
     # The stream path on real Redpanda and Postgres, started by testcontainers. The images
-    # match deploy/docker-compose.yml. No model calls and no secrets.
+    # match deploy/docker-compose.yml. Then the whole demo stack, which fails if a dashboard
+    # or chart does not load. No model calls and no secrets: make_env.py writes random
+    # passwords to a .env that lives only on the runner.
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -46,6 +48,11 @@ jobs:
       - run: uv run pytest -m containers -rs
         env:
           FLOWSMITH_CONTAINERS: "1"
+      - run: make demo BOOTSTRAP_ARGS="--require-stream --gateway http://127.0.0.1:8090"
+      - if: failure()
+        run: test ! -f .env || docker compose --env-file .env -f deploy/docker-compose.yml logs --no-color --tail 200
+      - if: always()
+        run: test ! -f .env || docker compose --env-file .env -f deploy/docker-compose.yml down --volumes
 
   secrets:
     # contents: read is the default. pull-requests: read is only for the gitleaks
