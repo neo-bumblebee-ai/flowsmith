@@ -73,6 +73,8 @@ To run the specs yourself, in order, on one workspace:
 uv run flowsmith run specs/*.md --approve
 ```
 
+`flowsmith eval --all --waves` builds the warehouse in eight waves instead of fifteen steps. A spec waits only for the specs whose modules or tests it imports (`src/flowsmith/schedule.py`), so specs that do not need each other run at the same time, at most `--jobs` at once (default 7). Each spec works on its own copy of the shared workspace, without the files of specs later in filename order, and its changes are merged back and committed in filename order when its wave ends. On the mock provider each spec gets the same result and step count as in the plain sequence, and the branch commits the same modules and tests; only the handoff notes (`requirements.md`, `design.md`, `contract.yaml`, `launch_report.md`) are the last committed spec's. `tests/test_waves.py` checks this on two subsets, one with a spec that runs ahead of filename order. The mock eval is CPU-bound, so waves do not make it faster on a laptop; the time saved is waiting on models, and no live run with `--waves` has been recorded yet.
+
 ## Live results with hidden tests
 
 ![Hard tier: pass rate against cost per spec for Haiku, Sonnet and Opus](docs/img/hard-tier.svg)
@@ -545,7 +547,7 @@ Set `ANTHROPIC_MODEL` or pass `--model` to change the Claude model. Set `OLLAMA_
 - **Full-file writes first, edits on retries.** Dev's first attempt writes whole files. Retries send search/replace edits that are applied all-or-nothing, then written through the same allowlist.
 - **Lessons are notes.** Appending a failure to a markdown file is not training.
 - **Agents cannot push.** `git push` and the GitHub API sit behind `--open-pr`, after tests and the approval gate. The token is not written into the trace.
-- **One sequence, one warehouse.** Specs run in filename order on one workspace. A later spec sees the modules the earlier specs wrote.
+- **One sequence, one warehouse.** Specs run in filename order on one workspace. A later spec sees the modules the earlier specs wrote. `--waves` keeps the one warehouse but runs independent specs together; a failure ends the run after its wave.
 - **Stream tests do not need Docker.** Kafka and Postgres are optional imports used by `make demo`. A separate CI job, `containers`, runs the same stream path on real Redpanda and Postgres with testcontainers (`make containers`).
 
 ## Roadmap
@@ -555,7 +557,7 @@ Set `ANTHROPIC_MODEL` or pass `--model` to change the Claude model. Set `OLLAMA_
 3. Switch warehouse edits to reviewed diffs. Retries already send search/replace edits; the first attempt still writes whole files.
 4. Done: the `containers` CI job runs the stream path on Redpanda and Postgres, not only the in-memory broker.
 5. Done: that job also runs `make demo` and fails if a dashboard or chart does not load.
-6. Schedule independent specs together when the dependency graph allows it.
+6. Done: `flowsmith eval --waves` runs independent specs together on one warehouse, proved on the mock provider. A live run with it is not recorded yet.
 7. Cluster repeated `lessons.md` notes and turn the stable ones into skill packs by hand, then by a reviewed change.
 8. Publish the harness, the warehouse, and the demo stack as separate milestones once each one stays green on its own.
 

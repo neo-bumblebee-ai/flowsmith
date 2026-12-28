@@ -42,6 +42,13 @@ def init_baseline(workspace: Path) -> None:
     _git(workspace, "commit", "-m", "baseline: Northwind Assurance skeleton")
 
 
+def changed_paths(workspace: Path) -> list[str]:
+    """Paths added, changed or deleted since the last commit, as ``git add -A`` sees them."""
+    _git(workspace, "add", "-A")
+    out = _git(workspace, "diff", "--cached", "--name-only", "--no-renames", "-z").stdout
+    return sorted(path for path in out.split("\0") if path)
+
+
 def commit_spec(workspace: Path, branch: str, spec_id: str, summary: str) -> str:
     _git(workspace, "checkout", "-B", branch)
     _git(workspace, "add", "-A")

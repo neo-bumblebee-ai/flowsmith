@@ -43,7 +43,7 @@ Selecting any provider other than `mock` runs live mode: each role calls the mod
 
 ## Warehouse
 
-`flowsmith eval` copies `examples/northwind` without the generated modules, then applies the specs in filename order. Each successful spec is a commit on `flowsmith/northwind`. The branch and `pr.md` stay in the run directory.
+`flowsmith eval` copies `examples/northwind` without the generated modules, then applies the specs in filename order. Each successful spec is a commit on `flowsmith/northwind`. With `--waves`, specs that do not import each other's modules or tests run side by side, each on a copy of the shared workspace without the files of specs later in filename order. Their changes come back without the reference copies the harness seeds for other specs in the run, and the commits land in filename order within each wave. The branch and `pr.md` stay in the run directory.
 
 The modules are ordinary Python: staging, SCD2 dimensions, facts, snapshots, quality rules, batch control, quarantine, corrections, and a stream consumer. DuckDB is the batch engine. The stream's default serving store is also DuckDB. Postgres is used when `SERVING_DSN` is set, which is how the Docker demo feeds Superset's Credit Risk Live dashboard. The Northwind Warehouse dashboard reads tables that `deploy/superset/marts.py` copies from DuckDB to the `bi` schema.
 

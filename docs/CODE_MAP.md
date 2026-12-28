@@ -71,6 +71,7 @@ The agents, the loop that runs them, and the limits on what they may do.
 | [`publish.py`](../src/flowsmith/publish.py) | Local git branch, pull-request markdown, and an optional GitHub open. |
 | [`role_config.py`](../src/flowsmith/role_config.py) | Per-role provider and model settings for a live eval. |
 | [`roles.py`](../src/flowsmith/roles.py) | Named personas, their prompts, and the contract artifact Ava owns. |
+| [`schedule.py`](../src/flowsmith/schedule.py) | Group specs into waves: every spec in a wave needs only specs from earlier waves. |
 | [`skeletons.py`](../src/flowsmith/skeletons.py) | Signature stubs for the two specs that kept inventing a different shape. |
 | [`skill_library.py`](../src/flowsmith/skill_library.py) | Short playbooks Dev and Tess load for a spec and for the latest failure. |
 | [`skills/__init__.py`](../src/flowsmith/skills/__init__.py) | Skill packs (SKILL.md) and the callable data-engineering skill library. |
@@ -229,6 +230,7 @@ Run with `uv run pytest`. No model calls; Docker only in `make containers`.
 | [`test_stream_containers.py`](../tests/test_stream_containers.py) | The stream path on a real Redpanda broker and a real Postgres serving store. |
 | [`test_superset.py`](../tests/test_superset.py) | Superset must show what the warehouse report shows. Runs without Docker. |
 | [`test_tess_verdict.py`](../tests/test_tess_verdict.py) | Tess accepts a dict-shaped change list and does not abort on bad JSON. |
+| [`test_waves.py`](../tests/test_waves.py) | Waves: specs that do not need each other run side by side on one warehouse, on the mock provider. |
 
 ## Agent skills
 
