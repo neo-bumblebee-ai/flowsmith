@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextvars
 import json
+import shutil
 import sys
 import threading
 from pathlib import Path
@@ -20,9 +21,12 @@ from flowsmith.loop import copy_skeleton, run_spec
 from flowsmith.models import SpecDoc, SpecReport
 from flowsmith.policy import Policy
 from flowsmith.providers import LLMProvider
-from flowsmith.publish import commit_spec, init_baseline, render_pr
+from flowsmith.publish import changed_paths, commit_spec, init_baseline, render_pr
+from flowsmith.schedule import plan_waves, spec_dependencies
 from flowsmith.skills import load_skills
 from flowsmith.tracing import Tracer
+
+_BRANCH = "flowsmith/northwind"
 
 
 def filter_spec_paths(
@@ -240,10 +244,42 @@ async def run_sequence(
     max_dev_attempts: int = 3,
     review: bool = False,
     show_tests: bool = False,
+    waves: bool = False,
 ) -> tuple[list[SpecReport], Path]:
+    """Run specs on one workspace in filename order, or side by side.
+
+    ``jobs`` above one gives each spec its own workspace with reference modules for
+    everything it needs. ``waves`` keeps one shared workspace and runs specs that do
+    not need each other at the same time, at most ``jobs`` at once.
+    """
     from flowsmith.team import ensure_dev_limit
 
     ensure_dev_limit()
+    if waves:
+        return await _run_waves(
+            spec_paths,
+            target=target,
+            out_dir=out_dir,
+            policy=policy,
+            policy_path=policy_path,
+            provider=provider,
+            skills_dir=skills_dir,
+            lessons_seed=lessons_seed,
+            project_root=project_root,
+            approve=approve,
+            open_pr=open_pr,
+            live=live,
+            max_output_tokens=max_output_tokens,
+            max_tokens=max_tokens,
+            max_cost_usd=max_cost_usd,
+            role_providers=role_providers,
+            dev_playbook=dev_playbook,
+            jobs=jobs,
+            grade=grade,
+            max_dev_attempts=max_dev_attempts,
+            review=review,
+            show_tests=show_tests,
+        )
     if jobs > 1:
         return await _run_parallel(
             spec_paths,
@@ -276,7 +312,7 @@ async def run_sequence(
     lessons = Lessons(out_dir / "lessons.md", seed)
     reports: list[SpecReport] = []
     decisions = []
-    branch = "flowsmith/northwind"
+    branch = _BRANCH
     active_policy = live_policy(policy, max_tokens=max_tokens, max_cost_usd=max_cost_usd) if live else policy
     planned = {load_spec(path).id for path in spec_paths}
     reference = project_root / "examples" / "northwind"
@@ -326,36 +362,7 @@ async def run_sequence(
         if grade:
             report.grade_summary = _grade_spec(spec.id, out_dir / spec.id / "artifacts" / "dev", project_root)
             promote_graded_pass(report)
-    approval = check_approval(
-        required=policy.require_human_approval,
-        approved=approve,
-        open_pr=open_pr,
-    )
-    pr_status = "ready" if approval.allowed else "pending_approval"
-    for report in reports:
-        report.pr_status = pr_status
-    body = render_pr(
-        title="Northwind Assurance warehouse",
-        reports=reports,
-        decisions=decisions[-12:],
-        approval=approval,
-        branch=branch,
-    )
-    pr_path = out_dir / "pr.md"
-    pr_path.write_text(body, encoding="utf-8")
-    summary = stable_summary(reports)
-    summary["pr_path"] = str(pr_path)
-    summary["pr_status"] = pr_status
-    summary["approval_reason"] = approval.reason
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    Tracer(out_dir / "sequence.jsonl", "sequence").event(
-        "guardrail",
-        approval.name,
-        ok=approval.allowed,
-        detail=approval.model_dump(),
-    )
-    write_failure_digest(out_dir, reports)
-    return reports, pr_path
+    return _finish(reports, decisions, out_dir=out_dir, policy=policy, approve=approve, open_pr=open_pr)
 
 
 _SPEC_NAME: contextvars.ContextVar[str] = contextvars.ContextVar("flowsmith_spec_name", default="")
@@ -504,6 +511,65 @@ def format_run_table(reports: list[SpecReport]) -> str:
     return "\n".join(lines)
 
 
+def _finish(
+    reports: list[SpecReport],
+    decisions: list,
+    *,
+    out_dir: Path,
+    policy: Policy,
+    approve: bool,
+    open_pr: bool,
+) -> tuple[list[SpecReport], Path]:
+    """Write the PR markdown, summary, approval trace and failure digest for a run."""
+    approval = check_approval(required=policy.require_human_approval, approved=approve, open_pr=open_pr)
+    pr_status = "ready" if approval.allowed else "pending_approval"
+    for report in reports:
+        report.pr_status = pr_status
+    body = render_pr(
+        title="Northwind Assurance warehouse",
+        reports=reports,
+        decisions=decisions[-12:],
+        approval=approval,
+        branch=_BRANCH,
+    )
+    pr_path = out_dir / "pr.md"
+    pr_path.write_text(body, encoding="utf-8")
+    summary = stable_summary(reports)
+    summary["pr_path"] = str(pr_path)
+    summary["pr_status"] = pr_status
+    summary["approval_reason"] = approval.reason
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    Tracer(out_dir / "sequence.jsonl", "sequence").event(
+        "guardrail",
+        approval.name,
+        ok=approval.allowed,
+        detail=approval.model_dump(),
+    )
+    write_failure_digest(out_dir, reports)
+    return reports, pr_path
+
+
+def _error_report(spec: SpecDoc, exc: Exception, out_dir: Path, live: bool) -> SpecReport:
+    print(f"pipeline: stopped at error ({type(exc).__name__}: {exc})", flush=True)
+    return SpecReport(
+        id=spec.id,
+        title=spec.title,
+        passed=False,
+        iterations=0,
+        steps=0,
+        cost_usd=0.0,
+        tokens=0,
+        wall_time_s=0.0,
+        stop_reason=f"error: {type(exc).__name__}: {exc}",
+        tests_passed=False,
+        review_approved=False,
+        trace_path=str(out_dir / spec.id / "trace.jsonl"),
+        pr_status="pending",
+        mode="live" if live else "replay",
+        stopped_role="",
+    )
+
+
 def _grade_spec(spec_id: str, artifacts: Path, project_root: Path) -> str:
     passed, failed, _output = grade_artifacts(spec_id, artifacts, project_root)
     summary = f"{passed} passed, {failed} failed"
@@ -589,31 +655,13 @@ async def _run_parallel(
                         review=review,
                     )
                 if report.passed:
-                    commit_spec(workspace, "flowsmith/northwind", spec.id, SCENARIOS[spec.id].summary)
+                    commit_spec(workspace, _BRANCH, spec.id, SCENARIOS[spec.id].summary)
                 if grade:
                     report.grade_summary = _grade_spec(spec.id, out_dir / spec.id / "artifacts" / "dev", project_root)
                     promote_graded_pass(report)
                 return report, spec_decisions
         except Exception as exc:
-            report = SpecReport(
-                id=spec.id,
-                title=spec.title,
-                passed=False,
-                iterations=0,
-                steps=0,
-                cost_usd=0.0,
-                tokens=0,
-                wall_time_s=0.0,
-                stop_reason=f"error: {type(exc).__name__}: {exc}",
-                tests_passed=False,
-                review_approved=False,
-                trace_path=str(out_dir / spec.id / "trace.jsonl"),
-                pr_status="pending",
-                mode="live" if live else "replay",
-                stopped_role="",
-            )
-            print(f"pipeline: stopped at error ({type(exc).__name__}: {exc})", flush=True)
-            return report, []
+            return _error_report(spec, exc, out_dir, live), []
         finally:
             _SPEC_NAME.reset(token)
 
@@ -624,29 +672,216 @@ async def _run_parallel(
         sys.stdout = previous
     reports = [item[0] for item in packed]
     decisions = [decision for item in packed for decision in item[1]]
-    approval = check_approval(required=policy.require_human_approval, approved=approve, open_pr=open_pr)
-    pr_status = "ready" if approval.allowed else "pending_approval"
-    for report in reports:
-        report.pr_status = pr_status
-    body = render_pr(
-        title="Northwind Assurance warehouse",
-        reports=reports,
-        decisions=decisions[-12:],
-        approval=approval,
-        branch="flowsmith/northwind",
-    )
-    pr_path = out_dir / "pr.md"
-    pr_path.write_text(body, encoding="utf-8")
-    summary = stable_summary(reports)
-    summary["pr_path"] = str(pr_path)
-    summary["pr_status"] = pr_status
-    summary["approval_reason"] = approval.reason
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    Tracer(out_dir / "sequence.jsonl", "sequence").event(
-        "guardrail",
-        approval.name,
-        ok=approval.allowed,
-        detail=approval.model_dump(),
-    )
-    write_failure_digest(out_dir, reports)
-    return reports, pr_path
+    return _finish(reports, decisions, out_dir=out_dir, policy=policy, approve=approve, open_pr=open_pr)
+
+
+async def _run_waves(
+    spec_paths: list[Path],
+    *,
+    target: Path,
+    out_dir: Path,
+    policy: Policy,
+    policy_path: Path,
+    provider: LLMProvider,
+    skills_dir: Path,
+    lessons_seed: Path,
+    project_root: Path,
+    approve: bool,
+    open_pr: bool,
+    live: bool,
+    max_output_tokens: int,
+    max_tokens: int | None,
+    max_cost_usd: float | None,
+    role_providers: dict[str, LLMProvider] | None,
+    dev_playbook: bool,
+    jobs: int,
+    grade: bool,
+    max_dev_attempts: int = 3,
+    review: bool = False,
+    show_tests: bool = False,
+) -> tuple[list[SpecReport], Path]:
+    """Run specs on one warehouse, wave by wave, with the specs of a wave side by side.
+
+    Each spec in a wave builds on its own copy of the shared workspace as the earlier
+    waves left it. When the wave ends, the files each passing spec changed are copied
+    back and committed, one commit per spec in filename order. A failure ends the run
+    after its wave, as a failure ends the plain sequence. Two specs in a wave that
+    change one file differently both fail rather than one silently winning; the
+    handoff notes every spec rewrites are the exception (``HANDOFF_FILES``).
+    """
+    out_dir.mkdir(parents=True, exist_ok=True)
+    specs = {spec.id: spec for spec in (load_spec(path) for path in spec_paths)}
+    order = list(specs)
+    reference = project_root / "examples" / "northwind"
+    schedule = plan_waves(order, spec_dependencies(reference))
+    for number, wave in enumerate(schedule, start=1):
+        print(f"wave {number}/{len(schedule)}: {', '.join(wave)}", flush=True)
+    workspace = out_dir / "workspace"
+    copy_skeleton(target, workspace)
+    init_baseline(workspace)
+    seed = lessons_seed.read_text(encoding="utf-8") if lessons_seed.exists() else "# Lessons\n"
+    lessons = Lessons(out_dir / "lessons.md", seed)
+    active_policy = live_policy(policy, max_tokens=max_tokens, max_cost_usd=max_cost_usd) if live else policy
+    planned = set(order)
+    semaphore = asyncio.Semaphore(max(1, jobs))
+    reports: list[SpecReport] = []
+    decisions: list = []
+
+    async def _one(spec: SpecDoc) -> tuple[SpecReport, list, list[str]]:
+        token = _SPEC_NAME.set(spec.id)
+        try:
+            async with semaphore:
+                own = out_dir / spec.id / "workspace"
+                if own.exists():
+                    shutil.rmtree(own)
+                shutil.copytree(workspace, own)
+                _hide_later_specs(spec.id, own)
+                if live:
+                    report, spec_decisions = await run_spec_live(
+                        spec,
+                        workspace=own,
+                        policy=active_policy,
+                        policy_path=policy_path,
+                        provider=provider,
+                        skills=load_skills(skills_dir, spec.skills),
+                        lessons=lessons,
+                        out_dir=out_dir / spec.id,
+                        reference=reference,
+                        max_output_tokens=max_output_tokens,
+                        role_providers=role_providers,
+                        dev_playbook=dev_playbook,
+                        max_dev_attempts=max_dev_attempts,
+                        review=review,
+                        show_tests=show_tests,
+                    )
+                else:
+                    report, spec_decisions = await run_spec(
+                        spec,
+                        workspace=own,
+                        policy=policy,
+                        policy_path=policy_path,
+                        provider=provider,
+                        skills_dir=skills_dir,
+                        lessons=lessons,
+                        out_dir=out_dir / spec.id,
+                        project_root=project_root,
+                        dev_playbook=dev_playbook,
+                        max_dev_attempts=max_dev_attempts,
+                        review=review,
+                    )
+                return report, spec_decisions, _own_changes(spec.id, own, planned) if report.passed else []
+        except Exception as exc:
+            return _error_report(spec, exc, out_dir, live), [], []
+        finally:
+            _SPEC_NAME.reset(token)
+
+    previous = sys.stdout
+    sys.stdout = _PrefixStdout(previous)  # type: ignore[assignment]
+    try:
+        for wave in schedule:
+            if live:
+                for spec_id in wave:
+                    seed_missing_dependencies(workspace, reference, spec_id, planned)
+            packed = await asyncio.gather(*[_one(specs[spec_id]) for spec_id in wave])
+            _mark_clashes(wave, packed, out_dir)
+            for spec_id, (report, spec_decisions, changed) in zip(wave, packed, strict=True):
+                reports.append(report)
+                decisions.extend(spec_decisions)
+                if not report.passed:
+                    continue
+                _copy_changes(out_dir / spec_id / "workspace", workspace, changed)
+                commit_spec(workspace, _BRANCH, spec_id, SCENARIOS[spec_id].summary)
+                if grade:
+                    token = _SPEC_NAME.set(spec_id)
+                    try:
+                        report.grade_summary = _grade_spec(
+                            spec_id, out_dir / spec_id / "artifacts" / "dev", project_root
+                        )
+                    finally:
+                        _SPEC_NAME.reset(token)
+                    promote_graded_pass(report)
+            if not all(report.passed for report, _d, _c in packed):
+                break
+    finally:
+        sys.stdout.flush()
+        sys.stdout = previous
+    reports.sort(key=lambda report: order.index(report.id))
+    return _finish(reports, decisions, out_dir=out_dir, policy=policy, approve=approve, open_pr=open_pr)
+
+
+# The team's handoff notes. Every spec writes them fresh, so they are not a clash.
+# The copy left in the shared workspace is the last committed spec's.
+HANDOFF_FILES = frozenset({"requirements.md", "design.md", "contract.yaml", "launch_report.md"})
+
+
+def _owned_paths(spec_id: str) -> tuple[str, ...]:
+    scenario = SCENARIOS[spec_id]
+    return (*scenario.files, *scenario.tests)
+
+
+def _hide_later_specs(spec_id: str, workspace: Path) -> None:
+    """Remove the files of specs later in filename order, as the plain sequence never has them.
+
+    A later spec can run in an earlier wave. Without this, its modules and tests would
+    sit in this spec's workspace and run in this spec's test suite.
+    """
+    order = list(SCENARIOS)
+    for later in order[order.index(spec_id) + 1 :]:
+        for relative in _owned_paths(later):
+            path = workspace / relative
+            if path.is_file():
+                path.unlink()
+
+
+def _own_changes(spec_id: str, workspace: Path, planned: set[str]) -> list[str]:
+    """Changed paths a spec may hand to the shared workspace.
+
+    The harness seeds reference copies of every earlier spec's modules and tests (in
+    filename order) into a spec's workspace. Copies for a spec in this run never go
+    back: that spec may not have run yet and would find its own reference module and
+    hidden tests on disk. Copies for a spec outside the run do go back, as the plain
+    sequence commits them too. Removals of other specs' files never go back.
+    """
+    keep: list[str] = []
+    owners = {relative: other for other in SCENARIOS for relative in _owned_paths(other)}
+    for relative in changed_paths(workspace):
+        owner = owners.get(relative)
+        if owner is None or owner == spec_id:
+            keep.append(relative)
+        elif owner not in planned and (workspace / relative).is_file():
+            keep.append(relative)
+    return keep
+
+
+def _mark_clashes(wave: list[str], packed: list[tuple[SpecReport, list, list[str]]], out_dir: Path) -> None:
+    """Fail both specs when two passing specs in a wave change one file differently."""
+    written: dict[str, tuple[str, bytes | None]] = {}
+    clashes: dict[str, str] = {}
+    for spec_id, (report, _decisions, changed) in zip(wave, packed, strict=True):
+        if not report.passed:
+            continue
+        for relative in changed:
+            if relative in HANDOFF_FILES:
+                continue
+            source = out_dir / spec_id / "workspace" / relative
+            content = source.read_bytes() if source.is_file() else None
+            if relative in written and written[relative][1] != content:
+                other = written[relative][0]
+                clashes[spec_id] = f"{relative} also changed by {other}"
+                clashes.setdefault(other, f"{relative} also changed by {spec_id}")
+            written.setdefault(relative, (spec_id, content))
+    for spec_id, (report, _decisions, _changed) in zip(wave, packed, strict=True):
+        if spec_id in clashes:
+            report.passed = False
+            report.stop_reason = f"conflict: {clashes[spec_id]}"
+            print(f"[{spec_id}] wave: {report.stop_reason}", flush=True)
+
+
+def _copy_changes(source_root: Path, workspace: Path, changed: list[str]) -> None:
+    for relative in changed:
+        source, dest = source_root / relative, workspace / relative
+        if source.is_file():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, dest)
+        elif dest.is_file():
+            dest.unlink()

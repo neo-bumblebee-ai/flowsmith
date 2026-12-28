@@ -205,6 +205,12 @@ def eval(
         "--jobs",
         help="How many specs to run at once. Default 7 with --all --live, otherwise 1.",
     ),
+    waves: bool = typer.Option(
+        False,
+        "--waves",
+        help="One shared warehouse, with specs that do not need each other run at the same time "
+        "(at most --jobs at once, default 7).",
+    ),
     grade: bool = typer.Option(False, "--grade", help="Grade each spec's Dev output in this same command."),
     profile: str | None = typer.Option(
         None,
@@ -319,7 +325,7 @@ def eval(
     role_providers = None
     mix_results: Path | None = None
     several = all_specs or bool(only) or failed
-    resolved_jobs = jobs if jobs is not None else (7 if several and live else 1)
+    resolved_jobs = jobs if jobs is not None else (7 if (several and live) or waves else 1)
     if max_tokens is None:
         max_tokens = build_token_budget(root / "flowsmith.toml")
     try:
@@ -393,6 +399,7 @@ def eval(
                 max_dev_attempts=max_dev_attempts,
                 review=review,
                 show_tests=show_tests,
+                waves=waves,
             )
         )
         by_id = {report.id: report for report in fresh}
