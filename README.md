@@ -357,6 +357,8 @@ Each role's full output is saved under `runs/eval/<spec>/artifacts/`. A live run
 
 Failed iterations append a note to the run's `lessons.md`. The next prompt includes that note. FlowSmith does not rewrite `SKILL.md`. That promotion is a person's job. See `skills/lessons.md`.
 
+`uv run flowsmith lessons propose runs/` groups notes that repeat across runs and prints a draft of skill-pack changes for a person to review (`--out FILE` saves it; it refuses a path under `skills/`). It edits no skill pack. A group counts as stable at 3 notes from 2 runs (`--min-notes`, `--min-runs`); an identical note in one run counts once. A repeated hidden-test failure points at the spec, not a skill pack, and the draft names the test without quoting its output, so Dev is never tuned to the hidden tests. Point it at live runs: mock-provider notes are scripted.
+
 ## Guardrails
 
 | Guardrail | What it stops | Where it is configured |
@@ -558,7 +560,7 @@ Set `ANTHROPIC_MODEL` or pass `--model` to change the Claude model. Set `OLLAMA_
 4. Done: the `containers` CI job runs the stream path on Redpanda and Postgres, not only the in-memory broker.
 5. Done: that job also runs `make demo` and fails if a dashboard or chart does not load.
 6. Done: `flowsmith eval --waves` runs independent specs together on one warehouse, proved on the mock provider. A live run with it is not recorded yet.
-7. Cluster repeated `lessons.md` notes and turn the stable ones into skill packs by hand, then by a reviewed change.
+7. Started: `flowsmith lessons propose` groups repeated `lessons.md` notes and drafts skill-pack changes for review. Next: a person turns the stable ones into skill packs by hand, then by a reviewed change.
 8. Publish the harness, the warehouse, and the demo stack as separate milestones once each one stays green on its own.
 
 ## Security

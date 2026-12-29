@@ -506,6 +506,38 @@ def spec_check(path: Path) -> None:
     typer.echo(f"{spec.id}: {spec.title}")
 
 
+lessons_app = typer.Typer(
+    help="Read the notes kept from failed iterations.", no_args_is_help=True, add_completion=False
+)
+app.add_typer(lessons_app, name="lessons")
+
+
+@lessons_app.command("propose")
+def lessons_propose(
+    paths: list[Path] | None = typer.Argument(None, help="lessons.md files or run folders. Default: runs/."),
+    min_notes: int = typer.Option(3, "--min-notes", min=1, help="Notes a group needs to count as stable."),
+    min_runs: int = typer.Option(2, "--min-runs", min=1, help="Runs a group needs to count as stable."),
+    out: Path | None = typer.Option(None, "--out", help="Write the draft here instead of printing it."),
+) -> None:
+    """Group repeated notes and draft skill-pack changes. Writes only the draft; a person reviews it."""
+    from flowsmith.lesson_clusters import cluster, proposal, read_runs
+
+    targets = paths or [find_repo_root() / "runs"]
+    missing = [str(path) for path in targets if not path.exists()]
+    if missing:
+        typer.echo(f"not found: {', '.join(missing)}", err=True)
+        raise typer.Exit(2)
+    if out is not None and out.resolve().is_relative_to((find_repo_root() / "skills").resolve()):
+        typer.echo("--out may not write into skills/: a person changes skill packs by hand.", err=True)
+        raise typer.Exit(2)
+    text = proposal(cluster(read_runs(targets)), min_notes=min_notes, min_runs=min_runs)
+    if out is None:
+        typer.echo(text, nl=False)
+    else:
+        _overwrite_text(out, text)
+        typer.echo(f"wrote {out}")
+
+
 skills_app = typer.Typer(help="Run a versioned data-engineering skill.", no_args_is_help=True, add_completion=False)
 app.add_typer(skills_app, name="skills")
 
