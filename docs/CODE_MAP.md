@@ -53,6 +53,7 @@ The agents, the loop that runs them, and the limits on what they may do.
 | [`evals.py`](../src/flowsmith/evals.py) | Run the Northwind specs in order and summarize the real results. |
 | [`grade.py`](../src/flowsmith/grade.py) | Grade a Dev artifact directory with the hidden reference tests. |
 | [`guardrails.py`](../src/flowsmith/guardrails.py) | Guardrail checks. Every decision includes the reason it fired or passed. |
+| [`lesson_clusters.py`](../src/flowsmith/lesson_clusters.py) | Group repeated `lessons.md` notes and draft skill-pack changes for a person to review. |
 | [`lessons.py`](../src/flowsmith/lessons.py) | Append-only notes captured after a failed iteration. |
 | [`lint.py`](../src/flowsmith/lint.py) | Deterministic Ruff fix and check. No model calls and no budget steps. |
 | [`live.py`](../src/flowsmith/live.py) | Live-model helpers and the hidden-test contract check. |
@@ -210,6 +211,7 @@ Run with `uv run pytest`. No model calls; Docker only in `make containers`.
 | [`test_hard_tier.py`](../tests/test_hard_tier.py) | The committed hard-tier summary and chart must match the result files in docs/live/hard-tier. |
 | [`test_hidden_tests.py`](../tests/test_hidden_tests.py) | The reference tests are a hidden oracle: Dev's prompt never contains them unless asked. |
 | [`test_initial_load.py`](../tests/test_initial_load.py) | The bulk history load must leave exactly the tables the row-at-a-time load leaves. |
+| [`test_lesson_clusters.py`](../tests/test_lesson_clusters.py) | `flowsmith lessons propose`: group repeated notes into a draft and change nothing. |
 | [`test_live.py`](../tests/test_live.py) | Live-model prompts, prices, keys and dry runs, without calling a model. |
 | [`test_live_team.py`](../tests/test_live_team.py) | Offline live path: fake HTTP through Riya, Ava, Dev, Tess, Dex, and Leo. |
 | [`test_maps.py`](../tests/test_maps.py) | The code map and the run list must be current, and every link in the docs must lead somewhere. |
